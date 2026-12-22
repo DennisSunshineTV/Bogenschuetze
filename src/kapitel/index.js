@@ -19,6 +19,8 @@ import { nebelmoor } from './nebelmoor.js'
 import { palast } from './palast.js'
 import { schattenhain } from './schattenhain.js'
 import { schwarzburg } from './schwarzburg.js'
+import * as versteck from './versteck.js'
+import { waldversteck } from './waldversteck.js'
 
 /** Alle fertigen Kapitel. baue() erzeugt die Karte. */
 export const KAPITEL_LISTE = [
@@ -34,4 +36,8 @@ export const KAPITEL_LISTE = [
   { ...kapitel10, baue: schwarzburg, endeFilm },
 ]
 
-export const kapitelNummer = (nummer) => KAPITEL_LISTE[nummer - 1]
+/** Lorians Versteck: ein eigenes Gebiet mit der Nummer 0, kein Kapitel. Frei ab Kapitel 2. */
+export const VERSTECK = { ...versteck, baue: waldversteck }
+export const VERSTECK_AB = 2
+
+export const kapitelNummer = (nummer) => (nummer === 0 ? VERSTECK : KAPITEL_LISTE[nummer - 1])

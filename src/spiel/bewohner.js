@@ -142,12 +142,12 @@ export class Bewohner {
   #abschnitt() {
     const h = this.spiel.himmelslauf?.stunde ?? 12
     const x = (h - this.versatz + 24) % 24
-    const t = x < 5.5 ? x + 24 : x
+    const t = x < 5 ? x + 24 : x
     const k = this.spiel.kap.KAPITEL.alltag ?? {}
-    const schlaf = this.kind ? 20.5 : (k.schlaf ?? 22.5) + (this.nachteule ? 2 : 0)
-    if (this.art === 'bettler') return t >= schlaf + 1 || t < 6.5 ? 'schlaf' : 'arbeit'
-    if (t < 6.5 || t >= schlaf) return 'schlaf'
-    if (t >= 12 && t < 13) return 'mittag'
+    const schlaf = this.kind ? 20.5 : (k.schlaf ?? 22) + (this.nachteule ? 2 : 0)
+    if (this.art === 'bettler') return t >= schlaf + 1 || t < 6 ? 'schlaf' : 'arbeit'
+    if (t < 6 || t >= schlaf) return 'schlaf'
+    if (t >= 12 && t < 13.5) return 'mittag'
     if (t < 18) return 'arbeit'
     if (t < 20) return this.kind ? 'arbeit' : 'feierabend'
     return 'abend'

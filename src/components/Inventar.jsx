@@ -69,11 +69,15 @@ function Feld({ e, gewaehlt, waehle }) {
 }
 
 /** Das Inventar: links das Angelegte und Lorians Werte, rechts die Tasche nach Fächern. */
-export default function Inventar({ spiel, neu }) {
+// Die Ausrüstung zeigt nur, was Lorian anlegen kann.
+const AUSRUESTUNGSFAECHER = ['waffen', 'boegen', 'pfeile', 'ruestungen', 'kleidung']
+
+export default function Inventar({ spiel, neu, ausruestung = false }) {
   const s = spiel.stand
   const [fach, setFach] = useState(null)
   const [wahl, setWahl] = useState(s.bogen)
-  const alle = eintraege(spiel)
+  const alle = eintraege(spiel).filter((x) => !ausruestung || AUSRUESTUNGSFAECHER.includes(x.fach))
+  const faecher = ausruestung ? FAECHER.filter((f) => AUSRUESTUNGSFAECHER.includes(f.id)) : FAECHER
   const sichtbar = fach ? alle.filter((e) => e.fach === fach) : alle
   const e = sichtbar.find((x) => x.key === wahl) ?? sichtbar[0]
   const an = spiel.angelegt()
@@ -92,7 +96,7 @@ export default function Inventar({ spiel, neu }) {
   const geschmiedet = VERBESSERUNGEN.filter((v) => s.verbessert[v.id])
   const zubehoer = s.ausruestung.filter((id) => !AUSRUESTUNG[id].art)
   return (
-    <div className="inventar" role="tabpanel" aria-label="Inventar">
+    <div className={`inventar ${ausruestung ? 'nur-ausruestung' : ''}`} role="tabpanel" aria-label={ausruestung ? 'Ausrüstung' : 'Inventar'}>
       <section className="angelegt">
         <h3>Angelegt</h3>
         <ul className="plaetze">
@@ -130,7 +134,7 @@ export default function Inventar({ spiel, neu }) {
       <section className="tasche">
         <div className="faecher" role="group" aria-label="Fächer">
           <button type="button" aria-pressed={!fach} onClick={() => setFach(null)}>Alle <small>{alle.length}</small></button>
-          {FAECHER.map((f) => {
+          {faecher.map((f) => {
             const n = alle.filter((x) => x.fach === f.id).length
             return (
               <button key={f.id} type="button" className={`fach-${f.id}`} aria-pressed={fach === f.id} disabled={!n} onClick={() => setFach(f.id)}>
@@ -140,14 +144,15 @@ export default function Inventar({ spiel, neu }) {
           })}
         </div>
         <div className="tasche-innen">
-          <ul className="raster" aria-label={fach ? FACH[fach] : 'Alle Gegenstände'}>
+          <ul className="raster" aria-label={fach ? FACH[fach] : ausruestung ? 'Alle Ausrüstung' : 'Alle Gegenstände'}>
             {sichtbar.map((x) => <Feld key={x.key} e={x} gewaehlt={x.key === e?.key} waehle={() => setWahl(x.key)} />)}
             {Array.from({ length: Math.max(40, Math.ceil(sichtbar.length / 10) * 10) - sichtbar.length }, (_, i) => <li key={`leer${i}`} className="frei" aria-hidden="true" />)}
           </ul>
           {e && <Beschreibung e={e} spiel={spiel} tu={tu} />}
         </div>
         <p className="geld">
-          <b className="muenzen">{s.muenzen}</b> Münzen · <kbd>Tab</kbd> öffnet das Inventar, <kbd>K</kbd> isst, <kbd>L</kbd> legt eine Falle aus
+          <span className="muenzchip"><i aria-hidden="true" /><b className="muenzen">{s.muenzen}</b> Münzen</span>
+          <span className="tasten">{ausruestung ? 'Gegenstand wählen und „Anlegen“ drücken' : <><kbd>I</kbd> öffnet Inventar / Ausrüstung · <kbd>K</kbd> isst · <kbd>L</kbd> legt eine Falle aus</>}</span>
         </p>
       </section>
     </div>

@@ -3,8 +3,9 @@ import { AUSRUESTUNG, LAEDEN, PLAETZE, angelegtAus, fachVon, rueckkauf } from '.
 import { FALLE, HANDWERK, NAHRUNG, QUESTSACHEN, ZUSATZBEUTE } from '../charakter/handwerk.js'
 import { BAUARTEN, GRUND, PFEILARTEN, PFEILE, REZEPTE, besser, boegenVon, bogenVon, fall, munition } from '../charakter/bogen.js'
 import { AUSDAUER, KLINGEN, klingeVon, klingenVon, schaerfer } from '../charakter/klingen.js'
-import { BAEUME, HERAUSFORDERUNGEN, MAX_STUFE, PUNKTE_JE_STUFE, zaehlerVon, TALENTE, VERBESSERUNGEN, VERBESSERUNG_MAX, anteil, freiePunkte, gesamtwirkung, lernbar, neuAb, stufeVon, verbesserungsPreis, wandleTalente } from '../charakter/koennen.js'
-import { kapitelNummer } from '../kapitel/index.js'
+import { BAEUME, HERAUSFORDERUNGEN, MAX_STUFE, PUNKTE_JE_STUFE, zaehlerVon, TALENTE, VERBESSERUNGEN, VERBESSERUNG_MAX, anteil, epFuer, freiePunkte, gesamtwirkung, istAusgeruht, lernbar, neuAb, stufeVon, verbesserungsPreis, wandleTalente } from '../charakter/koennen.js'
+import { AUSBAUTEN, AUSGERUHT, ERNTE_ALLE, ERNTE_MAX, ERTRAG, LAGERBAR, LAGERPLATZ, SCHLAF, ausbauStufe, ausbauVon, vorbereitungVon } from '../charakter/versteck.js'
+import { VERSTECK_AB, kapitelNummer } from '../kapitel/index.js'
 import { NACH_DEM_ENDE, mitRueckkehr, versprengte } from '../kapitel/rueckkehr.js'
 import { malrec, verraeter } from '../three/figuren/leute.js'
 import { lorian } from '../three/figuren/lorian.js'
@@ -32,6 +33,8 @@ import { Verbuendeter } from './verbuendete.js'
 import { Wildtier } from './wildtiere.js'
 import { Wirkungen } from './wirkungen.js'
 import { Zerbrechliches } from './zerbrechlich.js'
+import { leseGrafik, pixeldichte, setzeSchatten, speichereGrafik } from './grafik.js'
+import { Nachbild } from './nachbild.js'
 
 const { damp, clamp, lerp, smoothstep } = THREE.MathUtils
 
@@ -104,6 +107,26 @@ const KOECHERFUND = {
 }
 const SPUR_GEDULD = 100 // Sekunden, bis der Kompass bei der Fährte hilft
 const SICHERN_ALLE = 60 // Sekunden zwischen zwei automatischen Speicherungen
+const TAGESZEIT_MELDUNG = {
+  Morgendämmerung: 'Morgendämmerung: Noch schlafen die meisten',
+  'Früher Morgen': 'Früher Morgen: Die Wachen lösen sich ab',
+  Morgen: 'Morgen: Die Bewohner sind bei der Arbeit',
+  Vormittag: 'Vormittag: Die Sonne steigt',
+  Mittag: 'Mittag: Im hellen Licht fällst du leichter auf',
+  Nachmittag: 'Nachmittag: Die Schatten werden länger',
+  Abend: 'Es wird Abend: Lange Schatten bieten Deckung',
+  Nacht: 'Nacht: Wachwechsel, danach schlafen viele',
+}
+// Zweiter Text: nachts
+const WETTER_MELDUNG = {
+  klar: ['Die Wolken reißen auf: Sonnenschein', 'Der Himmel klart auf, die Sterne kommen hervor'],
+  wolkig: 'Wolken ziehen auf',
+  nebel: 'Nebel zieht auf: Die Wachen sehen dich später',
+  regen: 'Regen: dämpft Schritte, nimmt den Wachen die Sicht',
+  gewitter: 'Gewitter: Donner übertönt dich, Blitze verraten dich',
+  schnee: 'Schneefall: verschluckt Sicht und Geräusche',
+  sturm: 'Starker Wind: übertönt Schritte, treibt Pfeile ab',
+}
 /** Wo ein befreiter Gefangener steht: neben dem Käfig oder vor der Zellentür am Gang. */
 const befreitBei = (d) => (d.personX !== undefined ? [d.x, d.z + 1.4] : [d.x + 1.6, d.z])
 
@@ -124,7 +147,7 @@ export class Spiel {
   constructor(container, stand) {
     this.container = container
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+    this.grafik = leseGrafik() // Auflösung und Schatten aus den Optionen
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.1
     this.renderer.shadowMap.enabled = true
@@ -136,6 +159,9 @@ export class Spiel {
     const { START, SOLDATEN, TIERE, SPUR, BEWOHNER = [], VERBUENDETE = [] } = this.kap
     neueOrte()
     this.welt = this.kap.baue(this.renderer)
+    setzeSchatten(this.renderer, this.welt.szene, this.grafik.schatten)
+    this.nachbild = new Nachbild(this.renderer, this.welt.szene, this.kamera)
+    this.aufraeumen.push(() => this.nachbild.dispose())
     this.stand = {
       ...kapitelStart(this.kap.KAPITEL.nummer),
       leben: 100, x: START.x, z: START.z, blick: START.blick, spielzeit: 0,
@@ -145,6 +171,9 @@ export class Spiel {
       orte: new Set(stand?.orte ?? []),
     }
     const s = this.stand
+    // Lorians Versteck hat keine Geschichte, die zu Ende gehen könnte.
+    this.imVersteck = Boolean(this.kap.KAPITEL.versteck)
+    if (this.imVersteck) s.fertig = true
     if (s.fertig) s.erledigt.add(NACH_DEM_ENDE)
     // Malrec ist besiegt: In Valenfurt beginnt eine neue Zeit.
     const heimkehr = s.frei > LETZTES && s.fertig && this.kap.KAPITEL.nummer === 7
@@ -161,8 +190,24 @@ export class Spiel {
     s.angelegt = { ...s.angelegt }
     /** Ausgelegte Fallen: { pos, bild, scharf, zu }. Ungesprungene zählen weiter zum Vorrat. */
     this.gelegt = []
+    s.ausbau = { ...s.ausbau }
+    s.lager = { ...s.lager }
+    s.studiert = [...(s.studiert ?? [])]
+    // Eine Vorbereitung gilt für den Weg hinaus und endet mit der Rückkehr ins Versteck.
+    const plan = vorbereitungVon(s.vorbereitung)
+    if (this.imVersteck && plan && s.unterwegs) {
+      s.vorbereitung = null
+      this.nachricht(`Zurück im Versteck: „${plan.name}“ ist aufgebraucht`)
+    }
+    s.unterwegs = !this.imVersteck && Boolean(s.vorbereitung)
     this.bonus = gesamtwirkung(s)
+    this.ausgeruht = istAusgeruht(s)
     s.leben = Math.min(s.leben, this.maxLeben)
+    if (this.imVersteck) s.versteckBekannt = true
+    else if ((s.frei ?? 1) >= VERSTECK_AB && !s.versteckBekannt) {
+      s.versteckBekannt = true
+      this.nachricht('Neu auf der Reisekarte: Lorians Versteck (Esc, dann Reisen)')
+    }
     // Was ein älterer Spielstand schon erreicht hat, zählt gleich für die Herausforderungen.
     this.zaehle('stufe', stufeVon(s.ep), true)
     this.zaehle('waffen', boegenVon(s).length + klingenVon(s).length, true)
@@ -205,6 +250,8 @@ export class Spiel {
     this.spur = SPUR ? new Spur(this.welt.szene, this.welt.hoehe, SPUR.wege) : null
     this.spurZeit = 0
     this.#punkteAufstellen()
+    this.welt.zeigeAusbau?.((id) => ausbauStufe(s, id))
+    if (this.imVersteck) this.#ernte()
     for (const p of this.kap.PUNKTE) if (p.schalter && s.erledigt.has(p.id)) this.welt.schalte?.(p.schalter, true)
     for (const e of this.kap.EREIGNISSE ?? []) {
       if (e.schalterAn && s.erledigt.has(`${e.id}:an`)) this.welt.schalte?.(e.schalterAn, true)
@@ -265,6 +312,19 @@ export class Spiel {
     return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
   }
 
+  /** Für die Anzeige: "Tageszeit|Wetter|Art|Windrichtung in Grad auf dem Bildschirm oder leer". */
+  #wetterAnzeige() {
+    const h = this.himmelslauf
+    if (!h) return ''
+    let pfeil = ''
+    if (h.wert.wind > 0.35 && h.innen < 0.5) {
+      // Der Wind weht in Richtung windWinkel; 0 Grad: vom Betrachter weg in das Bild hinein.
+      const grad = THREE.MathUtils.radToDeg(winkelDiff(this.gier, h.windWinkel + Math.PI))
+      pfeil = String(Math.round(grad / 15) * 15)
+    }
+    return `${h.tageszeit}|${h.wettername}|${h.lage}|${pfeil}`
+  }
+
   #hud() {
     const s = this.stand
     const sp = this.spieler
@@ -302,10 +362,14 @@ export class Spiel {
       fallen: Math.max(0, (s.fallen ?? 0) - this.gelegt.length),
       muenzen: s.muenzen,
       tageszeit: this.#tageszeit(),
+      wetter: this.#wetterAnzeige(),
       // Ältere Spielstände kennen nur die Zeit des einzelnen Kapitels.
       zeit: Math.floor(Math.max(s.gesamtzeit || 0, s.spielzeit || 0)),
       ausruestung: s.ausruestung.length,
       waffe: AUSRUESTUNG[s.klinge].name,
+      klinge: s.klinge,
+      // Erfahrung auf dieser Stufe als „gesammelt/nötig“, auf der Höchststufe leer
+      ep: stufeVon(s.ep) >= MAX_STUFE ? '' : `${s.ep - epFuer(stufeVon(s.ep))}/${epFuer(stufeVon(s.ep) + 1) - epFuer(stufeVon(s.ep))}`,
       ausdauer: Math.round((this.nahkampf.ausdauer / this.nahkampf.voll) * 50) * 2,
       deckt: this.nahkampf.deckt,
       laedt: this.nahkampf.laedt > 0 ? Math.min(1, Math.round(this.nahkampf.laedt * 10) / 9) : 0,
@@ -328,6 +392,8 @@ export class Spiel {
       treffer: this.treffer > 0 ? this.trefferArt : null,
       kopftreffer: this.kopfBis > this.zeit ? this.kopfWeite : 0,
       verletzt: this.blutung > 0,
+      // Was aus dem Versteck nachwirkt: Vorbereitung und Erholung
+      nachwirkung: [vorbereitungVon(s.vorbereitung)?.name, this.ausgeruht && 'Ausgeruht'].filter(Boolean).join(' · '),
       dialog: this.dialog ? `${this.dialog.punkt.id}:${this.dialog.seite}:${this.dialog.waehlt ? 'wahl' : ''}:${this.dialog.option ? 'antwort' : ''}` : null,
       lauscht: this.lauscht ?? null,
     }
@@ -470,14 +536,27 @@ export class Spiel {
   }
 
   /** Das Können-Fenster, mit I bei den Fähigkeiten, mit Tab im Inventar. */
-  oeffneKoennen(reiter = null) {
+  /** reiter: dieser Bereich zuerst. allein: nur dieser Bereich, ohne die anderen Reiter (aus dem Pausenmenü). */
+  oeffneKoennen(reiter = null, allein = false) {
     this.koennenReiter = reiter
+    this.koennenAllein = allein
     this.pausiere('koennen')
+  }
+
+  /** Schließt Tagebuch, Können, Inventar, Karte oder Reisekarte: zurück ins Pausenmenü, wenn es von dort kam, sonst weiterspielen. */
+  schliesseMenue() {
+    if (!this.ausPause) return this.spiele()
+    this.ausPause = false
+    this.zustand = 'pause'
+    this.tasten.clear()
   }
 
   pausiere(zustand = 'pause') {
     // Von einem Menü ins nächste, zum Beispiel von der Pause zur Reisekarte
     if (!['laeuft', 'pause', 'karte', 'koennen', 'tagebuch'].includes(this.zustand) || (this.zustand !== 'laeuft' && zustand === 'pause')) return
+    // Aus dem Pausenmenü geöffnet? Dann führt Schließen dorthin zurück.
+    if (this.zustand === 'laeuft') this.ausPause = false
+    else if (this.zustand === 'pause') this.ausPause = true
     this.zustand = zustand
     this.tasten.clear()
     this.schleichen.wurf = null
@@ -511,9 +590,14 @@ export class Spiel {
         this.filmWeiter(e.code === 'Escape')
         return
       }
-      if (this.zustand === 'koennen' && ['KeyI', 'Escape'].includes(e.code)) return this.spiele()
-      if (this.zustand === 'tagebuch' && ['KeyJ', 'Escape'].includes(e.code)) return this.spiele()
-      if (this.zustand === 'reise' && e.code === 'Escape') return this.spiele()
+      // I öffnet das Inventar und schließt es auch wieder; Tab tut dort nichts
+      if (this.zustand === 'koennen' && e.code === 'Tab') return e.preventDefault()
+      if (this.zustand === 'koennen' && ['KeyI', 'Escape'].includes(e.code)) {
+        e.preventDefault()
+        return this.schliesseMenue()
+      }
+      if (this.zustand === 'tagebuch' && ['KeyJ', 'Escape'].includes(e.code)) return this.schliesseMenue()
+      if (this.zustand === 'reise' && e.code === 'Escape') return this.schliesseMenue()
       if (this.zustand === 'dialog' && this.dialog.waehlt) {
         const n = Number(/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1])
         if (n) this.waehle(n - 1)
@@ -524,8 +608,9 @@ export class Spiel {
         this.dialogWeiter()
         return
       }
-      if (this.zustand === 'karte' && ['KeyM', 'Escape'].includes(e.code)) return this.spiele()
+      if (this.zustand === 'karte' && ['KeyM', 'Escape'].includes(e.code)) return this.schliesseMenue()
       if (this.zustand === 'handel' && ['KeyE', 'Escape'].includes(e.code)) return this.schliesseLaden()
+      if (this.zustand === 'versteck' && ['KeyE', 'Escape'].includes(e.code)) return this.schliesseStation()
       if (this.zustand !== 'laeuft') return
       if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault()
       this.tasten.add(e.code)
@@ -537,7 +622,14 @@ export class Spiel {
       if (e.code === 'KeyH') this.#heile()
       if (e.code === 'KeyU') this.#trinke()
       if (e.code === 'KeyO') this.#verhuelle()
-      if (e.code === 'KeyC') this.geduckt = !this.geduckt
+      if (e.code === 'KeyC') {
+        this.geduckt = !this.geduckt
+        this.strgDuckt = false
+      }
+      if ((e.code === 'ControlLeft' || e.code === 'ControlRight') && !document.fullscreenElement && !this.strgHinweis) {
+        this.strgHinweis = true
+        this.nachricht('Strg+W schließt im Fenster den Tab: Vollbild sperrt das')
+      }
       if (e.code === 'KeyX' || (e.code === 'Space' && this.spieler.zielen >= 0.5)) this.#weicheAus()
       if (e.code === 'KeyQ') this.wechslePfeil()
       if (e.code === 'KeyR') this.#legeNach()
@@ -545,8 +637,8 @@ export class Spiel {
       if (e.code === 'KeyG') this.wechsleKlinge()
       if (e.code === 'KeyF') this.nahkampf.schlage(true)
       if (e.code === 'KeyM') this.pausiere('karte')
-      if (e.code === 'KeyI') this.oeffneKoennen()
-      if (e.code === 'Tab') this.oeffneKoennen('Inventar')
+      if (e.code === 'KeyI') this.oeffneKoennen('Inventar')
+      if (e.code === 'Tab') this.wechsleWaffe()
       if (e.code === 'KeyK') this.iss()
       if (e.code === 'KeyL') this.#legeFalle()
       if (e.code === 'KeyJ') this.pausiere('tagebuch')
@@ -586,7 +678,12 @@ export class Spiel {
     an(flaeche, 'wheel', (e) => {
       e.preventDefault()
       if (this.zustand !== 'laeuft') return
-      if (!this.rechtsGedrueckt) return this.wechsleKlinge(undefined, e.deltaY < 0 ? -1 : 1)
+      // Ohne zu zielen wählt das Mausrad den Pfeiltyp, beim Zielen zoomt es.
+      if (!this.rechtsGedrueckt) {
+        if (!e.deltaY || performance.now() - (this.radZuletzt ?? 0) < 140) return
+        this.radZuletzt = performance.now()
+        return this.wechslePfeil(undefined, e.deltaY < 0 ? -1 : 1, true)
+      }
       const grenze = BAUARTEN[AUSRUESTUNG[this.stand.bogen].bauart].zoom
       this.zoom = clamp(this.zoom * (e.deltaY < 0 ? 1.18 : 1 / 1.18), 1, grenze)
     }, { passive: false })
@@ -602,10 +699,20 @@ export class Spiel {
     })
   }
 
+  /** Grafik aus den Optionen übernehmen und speichern. */
+  stelleGrafik(grafik) {
+    this.grafik = grafik
+    speichereGrafik(grafik)
+    this.#groesse()
+    setzeSchatten(this.renderer, this.welt.szene, grafik.schatten)
+  }
+
   #groesse() {
     const { clientWidth: b, clientHeight: h } = this.container
     if (!b || !h) return
+    this.renderer.setPixelRatio(pixeldichte(this.grafik.aufloesung, b, h))
     this.renderer.setSize(b, h)
+    this.nachbild?.setSize(b, h)
     this.kamera.aspect = b / h
     this.kamera.updateProjectionMatrix()
   }
@@ -641,9 +748,11 @@ export class Spiel {
     if (this.welt.donner && this.welt.donner <= this.zeit) {
       this.welt.donner = 0
       this.ton.spiele('donner', 0.5 + Math.random() * 0.5)
+      this.himmelslauf.grollt = this.zeit + 2.5 // Solange der Donner rollt, hört niemand etwas
     }
     this.#melde()
-    this.renderer.render(this.welt.szene, this.kamera)
+    if (this.grafik.effekte === 'aus') this.renderer.render(this.welt.szene, this.kamera)
+    else this.nachbild.render(this.zeit)
   }
 
   /** Der Ort, um den herum die Welt gezeichnet wird: Lorian, im Film die Kamera. */
@@ -660,7 +769,7 @@ export class Spiel {
     for (const f of this.welt.feuer.quellen) feuer = Math.min(feuer, Math.hypot(f.x - p.x, f.z - p.z))
     const { himmelslauf: h } = this
     this.ton.umgebung(this.zeit, clamp(1 - feuer / 22, 0, 1), this.welt.rauschen?.(p.x, p.z) ?? 0, {
-      regen: h.rauschen, nacht: h.nacht, natur: [1, 2, 3, 5, 9].includes(this.kap.KAPITEL.nummer) ? 1 : 0.3, innen: h.dach ? 1 : 0,
+      regen: h.rauschen, nacht: h.nacht, natur: [0, 1, 2, 3, 5, 9].includes(this.kap.KAPITEL.nummer) ? 1 : 0.3, innen: h.dach ? 1 : 0, wind: h.wert.wind,
     })
     if (this.zustand === 'film') this.ton.stimmung(this.film?.einstellungen[this.film.nr]?.musik ?? 'ruhig', this.kap.KAPITEL.nummer)
     else {
@@ -670,6 +779,27 @@ export class Spiel {
     }
   }
 
+
+  /** Meldet neue Tageszeiten, Wetterumschwünge, den Wachwechsel und die Nachtwache. */
+  #himmelsMeldungen() {
+    const h = this.himmelslauf
+    if (this.zustand !== 'laeuft') return
+    const streifen = this.gegner.filter((g) => g.lebt && !g.wartet && g.weg.length > 1 && !g.fest && g.zustand === 'ruhig')
+    if (this.letzteTageszeit && h.tageszeit !== this.letzteTageszeit) this.nachricht(TAGESZEIT_MELDUNG[h.tageszeit])
+    this.letzteTageszeit = h.tageszeit
+    if (this.letztesWetter && h.lage !== this.letztesWetter) {
+      const m = WETTER_MELDUNG[h.lage]
+      this.nachricht(Array.isArray(m) ? m[h.nacht > 0.5 ? 1 : 0] : m)
+    }
+    this.letztesWetter = h.lage
+    const wechselt = streifen.some((g) => g.wechseltWache)
+    if (wechselt && !this.wachwechselGemeldet) this.nachricht('Wachwechsel! Die Streifen stehen still und sind abgelenkt')
+    this.wachwechselGemeldet = h.wachwechsel && (this.wachwechselGemeldet || wechselt)
+    if (this.nachtwache !== undefined && h.nachtwache !== this.nachtwache && streifen.some((g) => g.weg.length > 2)) {
+      this.nachricht(h.nachtwache ? 'Nachtwache: Streifen laufen andersherum und langsamer' : 'Tagwache: Die Streifen gehen ihre gewohnten Runden')
+    }
+    this.nachtwache = h.nachtwache
+  }
   #schritt(dt) {
     this.zeit += dt
     this.stand.spielzeit += dt
@@ -682,6 +812,12 @@ export class Spiel {
     this.treffer = Math.max(0, this.treffer - dt)
     this.blutung = Math.max(0, (this.blutung ?? 0) - dt)
     this.#erhole(dt)
+    if (this.ausgeruht && !istAusgeruht(this.stand)) {
+      this.ausgeruht = false
+      this.bonus = gesamtwirkung(this.stand)
+      this.stand.leben = Math.min(this.stand.leben, this.maxLeben)
+      this.nachricht('Die Erholung aus dem Versteck lässt nach')
+    }
     if (this.meldungen.some((m) => m.bis < this.zeit)) this.meldungen = this.meldungen.filter((m) => m.bis >= this.zeit)
     if (this.ortMeldung?.bis < this.zeit) this.ortMeldung = null
 
@@ -690,6 +826,7 @@ export class Spiel {
     const weg = Math.hypot(this.spieler.pos.x - altX, this.spieler.pos.z - altZ)
     if (weg < 1.5 && this.zustand === 'laeuft') this.zaehle('weg', weg)
     if (this.himmelslauf.nacht > 0.5 && this.zustand === 'laeuft') this.zaehle('nacht', dt / 75)
+    this.#himmelsMeldungen()
     if ((this.stand.muenzen ?? 0) > (this.stand.zaehler.besitz ?? 0)) this.zaehle('besitz', this.stand.muenzen, true)
     this.schleichen.update(dt)
     this.gegner.forEach((g) => g.update(dt))
@@ -830,7 +967,7 @@ export class Spiel {
 
   // ---------- Handel ----------
   #oeffneLaden(p) {
-    this.handel = { punkt: p, laden: LAEDEN[p.laden] ?? { werkbank: true, waren: [], ankauf: {} } }
+    this.handel = { punkt: p, laden: p.eigenerLaden ?? LAEDEN[p.laden] ?? { werkbank: true, waren: [], ankauf: {} } }
     this.zustand = 'handel'
     this.tasten.clear()
     this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
@@ -1022,7 +1159,10 @@ export class Spiel {
   verbesserung(v) {
     const rang = this.stand.verbessert[v.id] ?? 0
     if (rang >= VERBESSERUNG_MAX) return { rang, fertig: true }
-    const preis = verbesserungsPreis(rang, v)
+    const preis = { ...verbesserungsPreis(rang, v) }
+    // Die Schmiedeecke im Versteck spart Münzen.
+    const nachlass = this.handel?.laden.versteck ? [0, 0.2, 0.35][ausbauStufe(this.stand, 'schmiede')] : 0
+    preis.muenzen = Math.round(preis.muenzen * (1 - nachlass))
     return { rang, preis, moeglich: this.stand.muenzen >= preis.muenzen && this.stand[preis.art] >= preis.material }
   }
 
@@ -1151,6 +1291,15 @@ export class Spiel {
     const zielt = this.rechtsGedrueckt && sp.ausweichen <= 0 && sp.schlag < 0
     const { deckt, benommen } = this.nahkampf
     const rennt = t.has('ShiftLeft') && vor > 0 && !zielt && !deckt && benommen <= 0 && !this.schleichen.traegt
+    // Strg gehalten: schleichen, solange die Taste unten ist. C schaltet dauerhaft um.
+    const strg = t.has('ControlLeft') || t.has('ControlRight')
+    if (strg && !rennt && !this.geduckt) {
+      this.geduckt = true
+      this.strgDuckt = true
+    } else if (!strg && this.strgDuckt) {
+      this.geduckt = false
+      this.strgDuckt = false
+    }
     if (rennt) this.geduckt = false
     sp.ducken = damp(sp.ducken, this.geduckt ? 1 : 0, 9, dt)
     sp.zielen = damp(sp.zielen, zielt ? 1 : 0, 11, dt)
@@ -1312,15 +1461,15 @@ export class Spiel {
     sp.lege = 0.001
   }
 
-  /** Q: die nächste Pfeilart, von der noch etwas im Köcher steckt. */
-  wechslePfeil(art) {
+  /** Q oder Mausrad: der nächste vorhandene Pfeiltyp, mit richtung -1 der vorige. Mit art: dieser. rad: ohne Meldung bei nur einer Sorte. */
+  wechslePfeil(art, richtung = 1, rad = false) {
     const s = this.stand
-    if (this.#armbrust) return this.nachricht('Die Armbrust verschießt nur Bolzen. Bogen wechseln: B')
+    if (this.#armbrust) return rad || this.nachricht('Die Armbrust verschießt nur Bolzen. Bogen wechseln: B')
     const da = PFEILARTEN.filter((k) => s[k] > 0)
-    const neu = art ?? da[(da.indexOf(s.pfeilart) + 1) % da.length]
+    const neu = art ?? da[(da.indexOf(s.pfeilart) + richtung + da.length) % da.length]
     if (!neu || !(s[neu] > 0)) return this.nachricht('Dein Köcher ist leer')
     if (neu === s.pfeilart) {
-      if (!art) this.nachricht('Du hast nur noch diese Pfeile')
+      if (!art && !rad) this.nachricht('Du hast nur noch diese Pfeile')
       return
     }
     s.pfeilart = neu
@@ -1349,7 +1498,21 @@ export class Spiel {
     this.nachricht(`${name}: ${BAUARTEN[bauart].text}`)
   }
 
-  /** G oder Mausrad: die nächste Nahkampfwaffe. Mit id: diese. */
+  /** Tab: die nächste Waffe, die Lorian dabeihat, erst Bögen und Armbrust, dann die Nahkampfwaffen. */
+  wechsleWaffe() {
+    const s = this.stand
+    const liste = [...boegenVon(s).map((id) => ['bogen', id]), ...klingenVon(s).map((id) => ['klinge', id])]
+    const start = ((this.waffenFolge ?? -1) + 1) % liste.length
+    for (let i = 0; i < liste.length; i++) {
+      const [art, id] = liste[(start + i) % liste.length]
+      if (s[art] === id) continue
+      this.waffenFolge = (start + i) % liste.length
+      return art === 'bogen' ? this.wechsleBogen(id) : this.wechsleKlinge(id)
+    }
+    this.nachricht('Keine andere Waffe dabei')
+  }
+
+  /** G: die nächste Nahkampfwaffe. Mit id: diese. */
   wechsleKlinge(id, schritt = 1) {
     const s = this.stand
     const alle = klingenVon(s)
@@ -1573,7 +1736,7 @@ export class Spiel {
 
   /** Wer es hört, sieht hin. Nur die Nächsten gehen nachsehen, so lässt sich eine einzelne Wache weglocken. */
   laerm(ort, weite, nurGegner = false, schritte = false, grund = 'geraeusch') {
-    weite *= 1 - 0.35 * this.himmelslauf.wert.regen * (1 - this.himmelslauf.innen) // Regen schluckt Geräusche
+    weite *= this.himmelslauf.stille // Regen, Wind und Schnee schlucken Geräusche
     const ohr = ort.clone().setY(ort.y + 1)
     this.gegner
       // Schläfer weckt nur, was nah oder laut ist.
@@ -1711,6 +1874,10 @@ export class Spiel {
     if (this.hochsitze.bei(sp.pos)) this.moeglich = { text: 'Keine Leiter. Ein Seilpfeil in den Strohballen am Balken würde halten', tun: () => {} }
     for (const p of this.punkte) {
       if (p.werkbank) pruefe(p.pos, 2.6, 'Pfeile fertigen', () => this.#oeffneWerkbank(p))
+      if (p.station) {
+        pruefe(p.pos, p.radius ?? 2, p.aktion, () => this.#station(p))
+        continue
+      }
       if (p.angeln) pruefe(p.pos, 2.4, this.#angelText(), () => this.#angle(p))
       if (p.laden && erledigt.has(p.id)) pruefe(p.pos, p.radius ?? 2.3, `Handeln: ${p.wer}`, () => this.#oeffneLaden(p), 0.4)
       if (erledigt.has(p.id) || !p.aktion || (p.nach && !erledigt.has(p.nach)) || (p.quest && !this.quests.offen(p))) continue
@@ -1778,6 +1945,188 @@ export class Spiel {
     return offen?.text ?? null
   }
 
+  // ---------- Lorians Versteck ----------
+  /** Werkbank, Kräutertisch und Schleifstein öffnen die Fenster der Läden, Waffenwand das Inventar, alles andere das Versteck-Fenster. */
+  #station(p) {
+    const daheim = { versteck: true, waren: [], ankauf: {} }
+    if (p.station === 'waffen') return this.oeffneKoennen('Inventar')
+    if (p.station === 'pfeile') return this.#oeffneLaden({ ...p, wer: 'Werkbank im Versteck', eigenerLaden: { ...daheim, werkbank: true, gruppen: ['pfeile', 'material', 'verbesserung'] } })
+    if (p.station === 'traenke') return this.#oeffneLaden({ ...p, wer: 'Kräutertisch', eigenerLaden: { ...daheim, werkbank: true, gruppen: ['trank', 'kochen'] } })
+    if (p.station === 'schmiede') return this.#oeffneLaden({ ...p, wer: ausbauStufe(this.stand, 'schmiede') ? 'Schmiedeecke im Versteck' : 'Schleifstein im Versteck', eigenerLaden: { ...daheim, schmiede: true } })
+    this.station = p.station
+    this.schlafBericht = null
+    this.zustand = 'versteck'
+    this.tasten.clear()
+    this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+    if (document.pointerLockElement) document.exitPointerLock()
+  }
+
+  schliesseStation() {
+    if (this.zustand !== 'versteck') return
+    this.station = null
+    this.zustand = 'laeuft'
+    this.#fangeMaus()
+    this.speichere()
+  }
+
+  /** Schlafen im Bett: heilt, stellt die Uhr vor, bringt die Ernte ein und speichert. */
+  schlafe(id) {
+    const art = SCHLAF.find((a) => a.id === id)
+    if (!art || this.imKampf) return
+    const s = this.stand
+    const h = this.himmelslauf
+    const vorher = h.stunde
+    h.stunde = art.bis ?? (vorher + art.dauer) % 24
+    const stunden = Math.round((h.stunde - vorher + 24) % 24) || 24
+    const bericht = [art.dauer ? `Du hast ${stunden} Stunden gerastet.` : `Du hast ${stunden} ${stunden === 1 ? 'Stunde' : 'Stunden'} geschlafen. Es ist ${art.bis < 8 ? 'früher Morgen' : art.bis < 12 ? 'Morgen' : 'Abend'}.`]
+    const kammer = ausbauStufe(s, 'schlafkammer')
+    if (kammer && !art.dauer) {
+      s.ausgeruhtBis = s.gesamtzeit + AUSGERUHT.dauer
+      this.ausgeruht = true
+      bericht.push(`Ausgeruht: +${AUSGERUHT.leben[kammer]} Lebensenergie für die nächsten 30 Minuten.`)
+    }
+    this.bonus = gesamtwirkung(s)
+    s.leben = this.maxLeben
+    this.nahkampf.ausdauer = this.nahkampf.voll
+    bericht.push('Lebensenergie voll.')
+    bericht.push(...this.#ernte())
+    this.speichere()
+    bericht.push('Spielstand gespeichert.')
+    this.ton.spiele('aufgabe', 0.6)
+    this.schlafBericht = bericht
+  }
+
+  /** Garten, Stollen und Küche bringen alle 10 Minuten Spielzeit etwas ins Lager. */
+  #ernte() {
+    const s = this.stand
+    s.ernte ??= s.gesamtzeit
+    const mal = Math.min(ERNTE_MAX, Math.floor((s.gesamtzeit - s.ernte) / ERNTE_ALLE))
+    if (mal < 1) return []
+    s.ernte = mal === ERNTE_MAX ? s.gesamtzeit : s.ernte + mal * ERNTE_ALLE
+    const texte = []
+    for (const [id, [art, je]] of Object.entries(ERTRAG)) {
+      const n = je[ausbauStufe(s, id)] * mal
+      if (!n) continue
+      const rein = Math.max(0, Math.min(n, this.lagerPlatz - (s.lager[art] ?? 0)))
+      s.lager[art] = (s.lager[art] ?? 0) + rein
+      texte.push(`${ausbauVon(id).name}: ${rein ? `${this.menge(art, rein)} ins Lager` : 'das Lager ist voll'}${rein && rein < n ? ', mehr passt nicht hinein' : ''}.`)
+    }
+    for (const t of texte) this.nachricht(t)
+    return texte
+  }
+
+  get lagerPlatz() {
+    return LAGERPLATZ[ausbauStufe(this.stand, 'lager')]
+  }
+
+  /** Was Lorian dabeihat und was im Lager liegt, je Sorte. Ausgelegte Fallen bleiben draußen. */
+  lagerListe() {
+    const s = this.stand
+    return LAGERBAR.map((art) => ({ art, name: VORRAT[art][1], dabei: this.#dabei(art), lager: s.lager[art] ?? 0, voll: (s[art] ?? 0) >= this.#grenze(art), grenze: this.#grenze(art) }))
+  }
+
+  #dabei(art) {
+    return Math.max(0, (this.stand[art] ?? 0) - (art === 'fallen' ? this.gelegt.length : 0))
+  }
+
+  /** n > 0: einlagern, n < 0: herausnehmen. Infinity heißt alles, was geht. */
+  lagere(art, n) {
+    const s = this.stand
+    const im = s.lager[art] ?? 0
+    const k = n > 0 ? Math.min(n, this.#dabei(art), this.lagerPlatz - im) : Math.min(-n, im, this.#grenze(art) - (s[art] ?? 0))
+    if (!(k >= 1)) return 0
+    s[art] = (s[art] ?? 0) + (n > 0 ? -k : k)
+    s.lager = { ...s.lager, [art]: im + (n > 0 ? k : -k) }
+    return k
+  }
+
+  /** Alles Material ins Lager: Holz, Federn, Feuersteine, Felle, Seile, Gift, Erz, Fisch und Fleisch. */
+  lagereMaterial(arten) {
+    const n = arten.reduce((summe, art) => summe + this.lagere(art, Infinity), 0)
+    if (n) this.ton.spiele('nocke', 0.6)
+    return n
+  }
+
+  /** Vorrat zum Bezahlen von Ausbauten und Vorbereitungen: Gepäck und Lager zusammen. */
+  vorrat(art) {
+    return art === 'muenzen' ? this.stand.muenzen : this.#dabei(art) + (this.stand.lager[art] ?? 0)
+  }
+
+  bezahlbar(kosten) {
+    return Object.entries(kosten).every(([k, n]) => this.vorrat(k) >= n)
+  }
+
+  #bezahle(kosten) {
+    const s = this.stand
+    for (const [k, n] of Object.entries(kosten)) {
+      if (k === 'muenzen') {
+        s.muenzen -= n
+        this.zaehle('ausgeben', n)
+        continue
+      }
+      const ausGepaeck = Math.min(n, this.#dabei(k))
+      s[k] -= ausGepaeck
+      if (n > ausGepaeck) s.lager = { ...s.lager, [k]: (s.lager[k] ?? 0) - (n - ausGepaeck) }
+    }
+  }
+
+  /** Alle Ausbauten mit erreichter Stufe und dem nächsten Schritt. */
+  ausbauListe() {
+    const s = this.stand
+    return AUSBAUTEN.map((a) => {
+      const stufe = ausbauStufe(s, a.id)
+      const naechste = a.stufen[stufe] ?? null
+      return { ...a, stufe, naechste, geschenkt: Boolean(a.quest && s.versteck?.includes(a.quest)), moeglich: Boolean(naechste) && this.bezahlbar(naechste.kosten) }
+    })
+  }
+
+  baueAus(id) {
+    const a = this.ausbauListe().find((x) => x.id === id)
+    if (!a?.moeglich) return
+    const s = this.stand
+    this.#bezahle(a.naechste.kosten)
+    s.ausbau = { ...s.ausbau, [id]: a.stufe + 1 }
+    this.welt.zeigeAusbau?.((q) => ausbauStufe(s, q))
+    this.bonus = gesamtwirkung(s)
+    this.ton.spiele('amboss')
+    this.nachricht(`Ausgebaut: ${a.name}, Stufe ${a.stufe + 1}`)
+    this.erfahre(50)
+    this.zaehle('ausbau')
+    this.speichere()
+  }
+
+  /** Für die nächste Mission vorbereiten. Eine neue Wahl ersetzt die alte. */
+  bereiteVor(id) {
+    const v = vorbereitungVon(id)
+    const s = this.stand
+    if (!v || s.vorbereitung === id || !this.bezahlbar(v.kosten)) return
+    this.#bezahle(v.kosten)
+    s.vorbereitung = id
+    s.unterwegs = false
+    this.bonus = gesamtwirkung(s)
+    s.leben = Math.min(s.leben, this.maxLeben)
+    this.ton.spiele('nocke')
+    this.nachricht(`Vorbereitet: ${v.name}. Gilt, bis du ins Versteck zurückkehrst`)
+  }
+
+  /** Die Karte eines Gebiets studieren: Geheime Orte erscheinen dort auf der Karte (M). Kostet eine Stunde. */
+  studiere(n) {
+    const s = this.stand
+    if (s.studiert.includes(n) || n < 1 || n > (s.frei ?? 1)) return
+    s.studiert = [...s.studiert, n]
+    this.himmelslauf.stunde = (this.himmelslauf.stunde + 1) % 24
+    this.erfahre(20)
+    this.ton.spiele('fund', 0.5)
+    this.speichere()
+  }
+
+  /** Was die studierte Karte des aktuellen Gebiets zeigt: geheime Orte, mit dem Ausguck auch versteckte Truhen. */
+  get kartenwissen() {
+    const s = this.stand
+    const studiert = !this.imVersteck && s.studiert.includes(this.kap.KAPITEL.nummer)
+    return { orte: studiert, truhen: studiert && ausbauStufe(s, 'ausguck') > 0 }
+  }
+
   // ---------- Handwerk am Lagerfeuer ----------
   /** Das Lagerfeuer öffnet dasselbe Fenster wie ein Laden, nur mit Rezepten. */
   #oeffneWerkbank(p) {
@@ -1788,15 +2137,21 @@ export class Spiel {
   rezepte() {
     const s = this.stand
     const kann = (aus) => Object.entries(aus).every(([k, n]) => s[k] >= n)
+    // Im Versteck: Die Werkstatt gibt mehr Pfeile, die Lagerküche spart ein Heilkraut je Trank.
+    const daheim = Boolean(this.handel?.laden.versteck)
+    const mehr = daheim ? [1, 1.5, 2][ausbauStufe(s, 'werkstatt')] : 1
+    const spart = daheim ? ausbauStufe(s, 'kueche') : 0
     const liste = REZEPTE.map((r) => {
-      const [[art, n]] = Object.entries(r.gibt)
-      return { ...r, gruppe: 'pfeile', name: `${n} ${VORRAT[art][n === 1 ? 0 : 1]}`, text: PFEILE[art].text, moeglich: kann(r.aus), voll: s[art] >= this.#grenze(art) }
+      const [[art, roh]] = Object.entries(r.gibt)
+      const n = Math.round(roh * mehr)
+      return { ...r, gibt: { [art]: n }, gruppe: 'pfeile', name: `${n} ${VORRAT[art][n === 1 ? 0 : 1]}`, text: PFEILE[art].text, moeglich: kann(r.aus), voll: s[art] >= this.#grenze(art) }
     })
     // Tränke herstellen: ab Rang 1 Heiltrank, ab Rang 2 Nebeltrank, mit Rang 3 aus weniger Kräutern.
     const t = this.bonus.traenke
     const trank = (id, art, aus, text) => ({ id, gruppe: 'trank', gibt: { [art]: 1 }, aus, trank: true, name: `1 ${VORRAT[art][0]}`, text, moeglich: kann(aus), voll: s[art] >= this.#grenze(art) })
-    if (t >= 1) liste.push(trank('heiltrank', 'traenke', { kraeuter: t >= 3 ? 2 : 3 }, 'Füllt die Lebensenergie ganz auf (U)'))
-    if (t >= 2) liste.push(trank('nebeltrank', 'nebeltraenke', { kraeuter: t >= 3 ? 1 : 2, steine: 1 }, 'Gegner sehen dich eine Weile nur aus der Nähe (O)'))
+    const kraut = (n) => Math.max(1, n - spart)
+    if (t >= 1) liste.push(trank('heiltrank', 'traenke', { kraeuter: kraut(t >= 3 ? 2 : 3) }, 'Füllt die Lebensenergie ganz auf (U)'))
+    if (t >= 2) liste.push(trank('nebeltrank', 'nebeltraenke', { kraeuter: kraut(t >= 3 ? 1 : 2), steine: 1 }, 'Gegner sehen dich eine Weile nur aus der Nähe (O)'))
     for (const h of HANDWERK) {
       if (h.stueck) {
         const hat = s.ausruestung.includes(h.stueck)

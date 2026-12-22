@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { ERDE, KOPFTREFFER, PFEILE } from '../charakter/bogen.js'
 import { pfeilModell } from '../three/figuren/waffen.js'
 
+const WINDZUG = 0.32 // wie stark der Wind am Pfeil zieht, je m/s Wind
+
 const OBEN = new THREE.Vector3(0, 1, 0)
 const LAENGE = 0.82
 const HOLZ = PFEILE.pfeile
@@ -68,12 +70,19 @@ export class Pfeile {
         else if (p.alter > 90) this.#entferne(p)
         continue
       }
+      // Starker Wind treibt den Pfeil seitlich ab.
+      const wind = this.spiel.himmelslauf?.windVektor
+      const treibt = wind && Math.hypot(wind.x, wind.z) > 2
       const schritte = Math.ceil((p.v.length() * dt) / (p.eigen ? 0.2 : 0.35))
       const h = dt / schritte
       for (let i = 0; i < schritte && !p.steckt; i++) {
         // Luftwiderstand wächst mit dem Quadrat des Tempos, dazu zieht die Erde.
         if (p.eigen) p.v.multiplyScalar(1 - p.daten.luft * p.v.length() * h)
         p.v.y -= (p.eigen ? ERDE : SCHWERE_ANDERER) * h
+        if (treibt) {
+          p.v.x += wind.x * WINDZUG * h
+          p.v.z += wind.z * WINDZUG * h
+        }
         p.pos.addScaledVector(p.v, h)
         this.#pruefe(p)
       }

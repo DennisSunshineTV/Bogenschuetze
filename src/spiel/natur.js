@@ -190,6 +190,7 @@ export class Boden {
     geo.computeVertexNormals()
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: textur, bumpMap: textur, bumpScale: 0.8, vertexColors: true, roughness: 1 }))
     m.receiveShadow = true
+    m.name = 'boden' // das Wetter macht ihn bei Regen nass
     return m
   }
 }

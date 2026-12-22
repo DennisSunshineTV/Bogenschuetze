@@ -19,10 +19,13 @@ export default function Handel({ spiel }) {
     <div className="schleier">
       <h2>{punkt.wer}</h2>
       <p>
-        Du hast <b className="muenzen">{stand.muenzen}</b> {stand.muenzen === 1 ? 'Münze' : 'Münzen'}.{stand.rabatt > 0 && ` Dein Ruf bringt dir ${stand.rabatt} % Rabatt.`}
+        Du hast <b className="muenzen">{stand.muenzen}</b> {stand.muenzen === 1 ? 'Münze' : 'Münzen'}.
+        {laden.versteck
+          ? ' Hier verbesserst du Bogen, Klinge und Rüstung selbst, so gut wie beim Schmied. Mit der Schmiedeecke wird es billiger.'
+          : stand.rabatt > 0 && ` Dein Ruf bringt dir ${stand.rabatt} % Rabatt.`}
       </p>
-      <div className="handel">
-        <section>
+      <div className={laden.versteck ? 'handel allein' : 'handel'}>
+        {!laden.versteck && <section>
           <h3>Kaufen</h3>
           <ul>
             {laden.waren.map((w) => {
@@ -41,7 +44,7 @@ export default function Handel({ spiel }) {
               )
             })}
           </ul>
-        </section>
+        </section>}
         {laden.schmiede && (
           <section>
             <h3>Verbessern</h3>
@@ -63,7 +66,7 @@ export default function Handel({ spiel }) {
             </ul>
           </section>
         )}
-        <section>
+        {!laden.versteck && <section>
           <h3>Verkaufen</h3>
           {verkauf.length === 0 && stuecke.length === 0 && <p>Du hast nichts dabei, was hier gesucht wird.</p>}
           <ul>
@@ -82,7 +85,7 @@ export default function Handel({ spiel }) {
                 <li key={id}>
                   <span>
                     {AUSRUESTUNG[id].name}
-                    <small>{angelegt ? 'Angelegt, erst etwas anderes anlegen (Tab)' : preis ? 'Gebraucht' : 'Das kauft hier niemand'}</small>
+                    <small>{angelegt ? 'Angelegt, erst etwas anderes anlegen (I)' : preis ? 'Gebraucht' : 'Das kauft hier niemand'}</small>
                   </span>
                   <button type="button" disabled={!preis} aria-label={`${AUSRUESTUNG[id].name} verkaufen${preis ? ` für ${preis} Münzen` : ''}`} onClick={() => { spiel.verkaufeStueck(id); neu((n) => n + 1) }}>
                     {preis ? `${preis} Münzen` : angelegt ? 'Angelegt' : 'Unverkäuflich'}
@@ -91,9 +94,9 @@ export default function Handel({ spiel }) {
               )
             })}
           </ul>
-        </section>
+        </section>}
       </div>
-      <button type="button" className="haupt" onClick={() => spiel.schliesseLaden()} autoFocus>Laden verlassen</button>
+      <button type="button" className="haupt" onClick={() => spiel.schliesseLaden()} autoFocus>{laden.versteck ? 'Zurück' : 'Laden verlassen'}</button>
     </div>
   )
 }
@@ -105,10 +108,10 @@ function Werkbank({ spiel }) {
   const vorrat = ['holz', 'federn', 'steine', 'felle', 'seil', 'gift', 'kraeuter', 'fische', 'fleisch', 'pfeile'].filter((k) => stand[k] > 0).map((k) => spiel.menge(k))
   return (
     <div className="schleier">
-      <h2>Handwerk am Lagerfeuer</h2>
+      <h2>{spiel.handel.punkt.wer}</h2>
       <p>{vorrat.length ? `Du hast ${vorrat.join(', ')}.` : 'Du hast kein Material dabei. Holz, Federn, Feuersteine, Felle und Kräuter findest du unterwegs oder bei Händlern.'}</p>
       <div className="handel werkbank">
-        {WERKBANK.map((g) => {
+        {WERKBANK.filter((g) => !spiel.handel.laden.gruppen || spiel.handel.laden.gruppen.includes(g.id)).map((g) => {
           const liste = rezepte.filter((r) => r.gruppe === g.id)
           if (g.id === 'trank' && !liste.length) {
             return (

@@ -543,8 +543,13 @@ export class Schleichen {
     const { spieler: sp, gegner, geduckt } = this.spiel
     if (!sp.lebt || sp.klettert) return null
     if (!geduckt && !sp.versteck && !gegner.some((g) => g.lebt && !g.wartet && g.zustand !== 'kampf' && g.pos.distanceTo(sp.pos) < 32)) return null
-    const text = sp.versteck ? `Verborgen ${sp.versteck.name}` : sp.versteckt ? 'Verborgen im Gebüsch' : this.mauer ? 'Hinter Deckung' : this.hell < 0.4 ? 'Im Schatten' : sp.ducken > 0.5 ? 'Geduckt' : 'Gut sichtbar'
-    return `${Math.round(Math.min(1, this.weite / 30) * 20) * 5}|${Math.min(4, Math.ceil(this.laut / 4))}|${text}`
+    const h = this.spiel.himmelslauf
+    const draussen = h.innen < 0.5
+    const wetter = !draussen ? null : h.wert.dunst > 0.6 && h.wert.schnee < 0.3 ? 'Im Nebel verborgen' : h.wert.schnee > 0.5 ? 'Im Schneetreiben' : h.wert.regen > 0.5 ? 'Im Regen kaum zu sehen' : null
+    const text = sp.versteck ? `Verborgen ${sp.versteck.name}` : sp.versteckt ? 'Verborgen im Gebüsch' : this.mauer ? 'Hinter Deckung' : this.hell < 0.4 ? 'Im Schatten' : wetter ?? (sp.ducken > 0.5 ? 'Geduckt' : 'Gut sichtbar')
+    // So weit sehen die Wachen wirklich: Licht, Gebiet und Wetter.
+    const weite = this.weite * (this.spiel.kap.KAPITEL.sicht ?? 1) * (draussen ? h.sicht : 1)
+    return `${Math.round(Math.min(1, weite / 30) * 20) * 5}|${Math.min(4, Math.ceil(this.laut / 4))}|${text}`
   }
 
   update(dt) {

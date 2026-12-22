@@ -69,28 +69,6 @@
   justify-content: center;
 }
 
-.steuerung {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 0.3rem 3rem;
-  margin: 0;
-  font-size: 1.1rem;
-  text-align: left;
-}
-
-.steuerung div {
-  display: grid;
-  grid-template-columns: 11.5rem 1fr;
-}
-
-.steuerung dt {
-  color: #ffb570;
-}
-
-.steuerung dd {
-  margin: 0;
-}
-
 .kompass {
   position: absolute;
   top: 1.1rem;
@@ -761,10 +739,6 @@
 }
 
 @media (max-width: 760px) {
-  .steuerung {
-    grid-template-columns: 1fr;
-  }
-
   .aufgaben {
     top: 5.5rem;
     max-width: min(20rem, 60vw);
@@ -1222,8 +1196,8 @@
 
 .pause {
   display: grid;
-  grid-template-columns: 15rem 1fr;
-  gap: 1.2rem 2.2rem;
+  grid-template-columns: 14.6rem 1fr;
+  gap: 1.2rem 1.6rem;
   text-align: left;
 }
 
@@ -1261,27 +1235,6 @@
   color: #ffb570;
   font-size: 1.2rem;
   font-weight: 500;
-}
-
-.pause .steuerung {
-  gap: 0.45rem 1.6rem;
-  grid-template-columns: repeat(2, 1fr);
-  font-size: 1rem;
-}
-
-.pause .steuerung div {
-  grid-template-columns: 8.6rem 1fr;
-  gap: 0.7rem;
-  align-items: center;
-  line-height: 1.2;
-}
-
-.pause .steuerung dt {
-  justify-self: start;
-  padding: 0.18rem 0.55rem;
-  border: 1px solid rgb(230 235 242 / 0.22);
-  border-radius: 6px;
-  background: rgb(230 235 242 / 0.07);
 }
 
 .optionen {
@@ -1351,12 +1304,6 @@
 .optionen nav {
   justify-content: space-between;
   margin-top: 0.4rem;
-}
-
-@media (max-width: 980px) {
-  .pause .steuerung {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1801,27 +1748,52 @@
   align-items: center;
 }
 
-.siegel {
-  padding: 0.1rem 0.7rem;
-  border-radius: 99px;
-  background: #6b4a2a;
-  color: #fbf0d6;
+/* Status einer Quest als Stempel im Buch: farbiger Rand und Schrift auf hellem Grund */
+.siegel,
+.tagebuch .merkmale .siegel {
+  --farbe: #6b4a2a;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.65rem 0.1rem;
+  border: 1.5px solid var(--farbe);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--farbe) 12%, #fff8e6);
+  box-shadow: inset 0 0 0 2px rgb(255 248 230 / 0.6);
+  color: var(--farbe);
+  font-size: 0.82em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.siegel.aktiv {
-  background: #25506e;
+.siegel::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--farbe);
 }
 
-.siegel.offen {
-  background: #7a4300;
+.tagebuch .siegel.aktiv {
+  --farbe: #1f5580;
 }
 
-.siegel.fertig {
-  background: #3c5a2c;
+.tagebuch .siegel.offen {
+  --farbe: #9a5200;
 }
 
-.siegel.fehl {
-  background: #99210f;
+.tagebuch .siegel.fertig {
+  --farbe: #3b6b2a;
+}
+
+.tagebuch .siegel.fehl {
+  --farbe: #a3220f;
+}
+
+.tagebuch .siegel.verborgen {
+  --farbe: #6e6458;
 }
 
 .fortschritt {
@@ -2553,8 +2525,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.45rem;
-  margin-bottom: 0.7rem;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
 }
 
 .gruppen .gruppe-stufe { --farbe: #f0c060; }
@@ -2568,17 +2540,17 @@
 .gruppen button {
   display: flex;
   align-items: baseline;
-  gap: 0.45rem;
-  min-height: 0;
-  padding: 0.25rem 0.8rem;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 1.1rem;
   border-color: color-mix(in srgb, var(--farbe) 50%, transparent);
   color: var(--farbe);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
 }
 
 .gruppen button small {
   color: #e6ebf2;
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
@@ -2591,17 +2563,18 @@
 
 @media (max-width: 1250px) {
   .gruppen {
-    gap: 0.3rem;
+    gap: 0.4rem;
   }
 
   .gruppen button {
-    gap: 0.3rem;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.82rem;
+    gap: 0.35rem;
+    min-height: 2.2rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.98rem;
   }
 
   .gruppen button small {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -2953,4 +2926,4442 @@
   .handel.werkbank {
     grid-template-columns: repeat(2, minmax(0, 23rem));
   }
+}
+
+/* ---------- Lorians Versteck ---------- */
+.fenster.versteck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: min(54rem, 100%);
+  max-height: calc(100vh - 3rem);
+  overflow: hidden;
+  text-align: left;
+}
+
+.fenster.versteck h2 {
+  text-align: center;
+}
+
+.fenster.versteck h3 {
+  margin: 0.4rem 0 0;
+  color: #ffb570;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.fenster.versteck p {
+  margin: 0;
+}
+
+.fenster.versteck .leise {
+  font-size: 0.95rem;
+  opacity: 0.72;
+}
+
+.fenster.versteck nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.versteck .liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.versteck .liste li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.45rem 0.2rem;
+  border-bottom: 1px solid rgb(255 181 112 / 0.12);
+}
+
+.versteck .liste li > span {
+  flex: 1;
+}
+
+.versteck .liste li.aktiv {
+  background: rgb(46 140 58 / 0.18);
+}
+
+.versteck .liste small {
+  display: block;
+  opacity: 0.75;
+  font-size: 0.95rem;
+}
+
+.versteck .liste small.naechste {
+  color: #ffd9a8;
+  opacity: 0.9;
+}
+
+.versteck .liste em {
+  margin-left: 0.4rem;
+  color: #ffb570;
+  font-size: 0.9rem;
+  font-style: normal;
+}
+
+.versteck .liste button,
+.versteck table button {
+  flex-shrink: 0;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.versteck button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.versteck > button {
+  align-self: flex-start;
+}
+
+.versteck table.lager {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.02rem;
+}
+
+.versteck table.lager th,
+.versteck table.lager td {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid rgb(255 181 112 / 0.12);
+  text-align: left;
+  font-weight: 400;
+}
+
+.versteck table.lager thead th {
+  color: #ffb570;
+}
+
+.versteck table.lager td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: flex-end;
+}
+
+.versteck table.lager small {
+  color: #ffb570;
+}
+
+.versteck .mission {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid #9c2a1c;
+  background: rgb(214 196 151 / 0.08);
+}
+
+.versteck .mission p {
+  margin: 0.3rem 0;
+}
+
+.versteck .schlaf {
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.45);
+  animation: aufwachen 1.6s ease-out;
+}
+
+.versteck .schlaf p + p {
+  margin-top: 0.3rem;
+}
+
+@keyframes aufwachen {
+  from {
+    background: rgb(0 0 0 / 1);
+    color: transparent;
+  }
+}
+
+.werte .nachwirkung {
+  grid-column: 1 / -1;
+  color: #a8e0a0;
+  font-size: 0.95rem;
+}
+
+.handel.allein {
+  grid-template-columns: minmax(0, 32rem);
+}
+
+.karte.nah text {
+  font-size: 5.2px;
+}
+
+.karte.nah .nord {
+  font-size: 8px;
+}
+
+.karte.nah polyline {
+  stroke-width: 1.2;
+}
+
+.karte .huette {
+  fill: #5a3e22;
+}
+
+.karte .truhe {
+  fill: #e8b830;
+  stroke: #5a3a08;
+  stroke-width: 0.8;
+}
+
+.legende .truhe {
+  color: #e8b830;
+}
+
+.weltkarte ol .versteckzeile {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgb(255 181 112 / 0.2);
+}
+
+/* Titel und Zurück bleiben stehen, nur der Inhalt rollt. */
+.versteck .inhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.4rem;
+}
+
+.versteck .inhalt > button {
+  align-self: flex-start;
+}
+
+/* Tageszeit und Wetter unter der Uhr */
+.wetter {
+  position: absolute;
+  top: 4.9rem;
+  right: 10.5rem;
+  box-sizing: border-box;
+  width: 8.6rem;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid rgb(200 210 230 / 0.45);
+  background: rgb(10 8 6 / 0.72);
+  color: #dfe6f2;
+  font-size: 0.92rem;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wetter small {
+  display: block;
+  margin-bottom: 0.05rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  opacity: 0.8;
+}
+
+.wetter span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 1.3rem;
+}
+
+.wetter i {
+  font-style: normal;
+}
+
+.wetter.klar i { color: #ffd45e; }
+.wetter.regen i,
+.wetter.gewitter i { color: #8fc4ff; }
+.wetter.schnee i { color: #ffffff; }
+.wetter.nebel i { color: #b9c3cf; }
+.wetter.sturm i { color: #c7d79a; }
+
+.windpfeil {
+  display: inline-block;
+  color: #c7d79a;
+  font-size: 1.05rem;
+  transition: transform 0.3s;
+}
+
+/* Steuerung: Karten nach Themen mit Tastenkappen */
+.steuerung {
+  --tasten: 8.6rem;
+  --zeile: 2.35rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+  width: min(66rem, 100%);
+  text-align: left;
+}
+
+.pause .steuerung {
+  --tasten: 7.4rem;
+  --zeile: 2.05rem;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.pause .steuergruppe {
+  padding: 0.5rem 0.65rem 0.55rem;
+}
+
+.pause .steuergruppe h4 {
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.pause .steuergruppe h4 span {
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.8rem;
+}
+
+.pause .steuergruppe dl {
+  gap: 0.05rem 0.5rem;
+}
+
+.pause .steuergruppe dd {
+  font-size: 0.9rem;
+}
+
+.pause .steuergruppe dd small {
+  font-size: 0.72rem;
+}
+
+.pause .steuergruppe kbd {
+  min-width: 1.55rem;
+  height: 1.55rem;
+  font-size: 0.78rem;
+}
+
+.pause .steuergruppe .maus svg {
+  width: 0.95rem;
+  height: 1.3rem;
+}
+
+.steuergruppe {
+  margin: 0;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border: 1px solid rgb(255 181 112 / 0.18);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgb(255 181 112 / 0.07), rgb(255 255 255 / 0.02));
+}
+
+.steuergruppe h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.45rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(255 181 112 / 0.18);
+  color: #ffb570;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.steuergruppe h4 span {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: rgb(255 181 112 / 0.16);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.steuergruppe dl {
+  display: grid;
+  grid-template-columns: var(--tasten) minmax(0, 1fr);
+  grid-auto-rows: minmax(var(--zeile), auto);
+  gap: 0.1rem 0.6rem;
+  align-items: center;
+  margin: 0;
+}
+
+.steuergruppe dl div {
+  display: contents;
+}
+
+
+.steuergruppe dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.steuergruppe .folge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.steuergruppe .folge em {
+  margin-right: 0.15rem;
+  color: rgb(230 235 242 / 0.5);
+  font-size: 0.72rem;
+  font-style: normal;
+}
+
+.steuergruppe dd {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+
+.steuergruppe dd small {
+  display: block;
+  margin-top: 0.08rem;
+  color: rgb(230 235 242 / 0.55);
+  font-size: 0.78rem;
+}
+
+.steuergruppe kbd {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.4rem;
+  border: 1px solid rgb(255 214 170 / 0.35);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #3a2f25, #231c16);
+  color: #ffe2c2;
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1;
+  font-family: inherit;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+.steuergruppe kbd.lang {
+  font-size: 0.78rem;
+}
+
+.steuergruppe kbd.maus {
+  position: relative;
+  min-width: 1.75rem;
+  padding: 0 0.2rem;
+}
+
+.steuergruppe .maus svg {
+  width: 1.1rem;
+  height: 1.5rem;
+}
+
+.steuergruppe .maus path,
+.steuergruppe .maus rect {
+  fill: rgb(255 226 194 / 0.06);
+  stroke: rgb(255 226 194 / 0.7);
+  stroke-width: 1.2;
+}
+
+.steuergruppe .maus .an {
+  fill: #ffb570;
+  stroke: #ffb570;
+}
+
+.steuergruppe .maus .rad {
+  position: absolute;
+  right: -0.15rem;
+  top: -0.35rem;
+  color: #ffb570;
+  font-size: 0.7rem;
+}
+
+.steuergruppe .halten {
+  color: rgb(255 214 170 / 0.75);
+  font-size: 0.7rem;
+  font-style: italic;
+}
+
+/* Kleinere Bildschirme: Kapitelanfang mit Steuerung passt ohne Scrollen */
+@media (max-height: 860px) {
+  .schleier:has(.steuerung) {
+    gap: 0.7rem;
+    padding-block: 0.8rem;
+  }
+
+  .schleier:has(.steuerung) h2 {
+    font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  }
+
+  .schleier .steuerung {
+    --zeile: 2.05rem;
+    gap: 0.75rem;
+  }
+
+  .schleier .steuergruppe {
+    padding: 0.4rem 0.65rem 0.5rem;
+  }
+
+  .schleier .steuergruppe h4 {
+    margin-bottom: 0.35rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.82rem;
+  }
+
+  .schleier .steuergruppe h4 span {
+    width: 1.3rem;
+    height: 1.3rem;
+    font-size: 0.78rem;
+  }
+
+  .schleier .steuergruppe dl {
+    gap: 0.05rem 0.6rem;
+  }
+
+  .schleier .steuergruppe dd {
+    font-size: 0.9rem;
+  }
+
+  .schleier .steuergruppe dd small {
+    font-size: 0.7rem;
+  }
+
+  .schleier .steuergruppe kbd {
+    min-width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.76rem;
+  }
+
+  .schleier .steuergruppe .maus svg {
+    width: 0.9rem;
+    height: 1.25rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .schleier .steuergruppe dd small,
+  .pause .steuergruppe dd small {
+    display: none;
+  }
+}
+
+.fenster.pause {
+  width: min(78rem, 100%);
+}
+
+.pause nav button {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .steuerung {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 680px) {
+  .steuerung,
+  .pause .steuerung,
+  .schleier .steuerung {
+    --zeile: 1.65rem;
+    gap: 0.55rem;
+  }
+
+  .steuergruppe kbd,
+  .pause .steuergruppe kbd,
+  .schleier .steuergruppe kbd {
+    min-width: 1.35rem;
+    height: 1.35rem;
+    border-bottom-width: 2px;
+    font-size: 0.72rem;
+  }
+
+  .steuergruppe .maus svg,
+  .pause .steuergruppe .maus svg,
+  .schleier .steuergruppe .maus svg {
+    width: 0.8rem;
+    height: 1.1rem;
+  }
+
+  .steuergruppe h4,
+  .pause .steuergruppe h4,
+  .schleier .steuergruppe h4 {
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .schleier:has(.steuerung) h2 {
+    font-size: clamp(1.4rem, 3vw, 2.1rem);
+  }
+
+  .schleier:has(.steuerung) h2 small {
+    margin-bottom: 0.25em;
+  }
+
+  .fenster.pause {
+    padding-block: 1rem;
+  }
+}
+
+.steuergruppe .folge .strich {
+  display: none;
+}
+
+@media (max-height: 680px) {
+  .pause {
+    gap: 0.6rem 1.2rem;
+  }
+
+  .pause header {
+    padding-bottom: 0.5rem;
+  }
+
+  .pause h3 {
+    margin-bottom: 0.35rem;
+  }
+
+  .pause .steuerung {
+    --zeile: 1.5rem;
+  }
+}
+
+/* Schmale Fenster: Pausenmenü enger, „oder“ wird zum Schrägstrich */
+@media (max-width: 1150px) {
+  .pause nav button {
+    min-height: 2.3rem;
+    padding-inline: 0.7rem;
+    font-size: 0.92rem;
+    white-space: normal;
+  }
+
+  .pause {
+    grid-template-columns: 10.5rem 1fr;
+    gap: 0.8rem 1rem;
+  }
+
+  .fenster.pause {
+    padding-inline: 1.1rem;
+  }
+
+  .pause .steuerung {
+    --tasten: 6.4rem;
+    gap: 0.5rem;
+  }
+
+  .pause .steuergruppe {
+    padding-inline: 0.5rem;
+  }
+
+  .pause .steuergruppe dd {
+    font-size: 0.8rem;
+  }
+
+  .pause .steuergruppe kbd {
+    min-width: 1.35rem;
+    height: 1.35rem;
+    font-size: 0.72rem;
+  }
+
+  .pause .steuergruppe .maus svg {
+    width: 0.8rem;
+    height: 1.1rem;
+  }
+
+  .pause .steuergruppe .folge .wort {
+    display: none;
+  }
+
+  .pause .steuergruppe .folge .strich {
+    display: inline;
+  }
+}
+
+/* Vollbild: Knopf unten rechts im Titelbild, im Pausenmenü ganz unten */
+.vollbildknopf {
+  position: fixed;
+  right: 1.6rem;
+  bottom: 1.4rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vollbildknopf span {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.pause nav .vollbildwechsel {
+  margin-top: 0.6rem;
+  border-style: dashed;
+}
+
+@media (max-height: 760px) {
+  .pause nav {
+    gap: 0.4rem;
+  }
+
+  .pause nav button {
+    min-height: 2.2rem;
+    padding-block: 0.25rem;
+  }
+
+  .pause nav .vollbildwechsel {
+    margin-top: 0.3rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .pause nav {
+    gap: 0.28rem;
+  }
+
+  .pause nav button {
+    min-height: 1.95rem;
+    padding-block: 0.15rem;
+    font-size: 0.95rem;
+  }
+
+  .pause nav .vollbildwechsel {
+    margin-top: 0.2rem;
+  }
+}
+
+/* Herausforderungen: größere Schrift in den Kästchen */
+.karten.herausforderungen li {
+  gap: 0.3rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.karten.herausforderungen strong {
+  font-size: 1.16rem;
+}
+
+.karten.herausforderungen small {
+  font-size: 0.96rem;
+  opacity: 0.85;
+}
+
+.karten.herausforderungen li .gruppe {
+  font-size: 0.78rem;
+}
+
+.karten.herausforderungen .zahl {
+  font-size: 1rem;
+}
+
+.karten.herausforderungen .lohn {
+  font-size: 0.98rem;
+}
+
+.karten.herausforderungen .fortschritt {
+  height: 0.45rem;
+}
+
+@media (max-width: 1250px) {
+  .karten.herausforderungen li {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .karten.herausforderungen strong {
+    font-size: 1.04rem;
+  }
+
+  .karten.herausforderungen small {
+    font-size: 0.86rem;
+  }
+
+  .karten.herausforderungen li .gruppe {
+    font-size: 0.68rem;
+  }
+
+  .karten.herausforderungen .zahl,
+  .karten.herausforderungen .lohn {
+    font-size: 0.86rem;
+  }
+}
+
+/* Lange Zahlen: die Belohnung rutscht rechtsbündig in eine zweite Zeile statt überzustehen. */
+.karten.herausforderungen .fuss,
+.karten.herausforderungen li .fuss {
+  flex-wrap: wrap;
+  row-gap: 0.1rem;
+}
+
+.karten.herausforderungen .lohn {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.karten.herausforderungen .zahl {
+  white-space: nowrap;
+}
+
+/* ── HUD (Punkt 14): Zustand unten links, Minimap oben rechts ── */
+.werte {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: 22.5rem;
+  padding: 0.75rem 0.9rem 0.7rem;
+  border: 1px solid rgb(214 178 110 / 0.45);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgb(24 18 12 / 0.84), rgb(10 8 6 / 0.78));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 0 18px rgb(0 0 0 / 0.55), 0 6px 18px rgb(0 0 0 / 0.35);
+}
+
+.werte kbd {
+  display: inline-block;
+  margin-left: 0.2rem;
+  padding: 0 0.28rem;
+  border: 1px solid rgb(230 235 242 / 0.45);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.92em;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.lebenszeile {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.lebensbalken {
+  display: grid;
+  flex: 1;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.werte .stufe {
+  flex: none;
+  width: 3.9rem;
+  height: 3.9rem;
+  gap: 0.1rem;
+  background:
+    radial-gradient(closest-side, #1b140d 82%, transparent 85%),
+    conic-gradient(#f0c36a calc(var(--ep) * 1turn), rgb(230 235 242 / 0.18) 0);
+  box-shadow: 0 0 0 1px rgb(214 178 110 / 0.55), 0 0 10px rgb(240 195 106 / 0.25);
+}
+
+.werte .stufe small {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.werte .stufe b {
+  color: #f6dca4;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.5rem;
+}
+
+.werte .leben,
+.werte .ausdauer,
+.erfahrung {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid rgb(214 178 110 / 0.45);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.werte .leben {
+  height: 1.55rem;
+}
+
+.werte .leben i {
+  background: linear-gradient(#e2604a, #a3291b 60%, #6e140c);
+}
+
+.werte .leben.knapp i {
+  animation: lebenPuls 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes lebenPuls {
+  to { filter: brightness(1.45); }
+}
+
+.werte .leben span,
+.werte .ausdauer span,
+.erfahrung span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0.5rem;
+  line-height: 1;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+}
+
+.werte .leben span {
+  font-size: 0.92rem;
+}
+
+.werte em,
+.werte .ausdauer span {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 0.66rem;
+  font-style: normal;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.werte .ausdauer {
+  height: 0.95rem;
+}
+
+.werte .ausdauer i {
+  background: linear-gradient(#7fc463, #3f7a2c);
+}
+
+.werte .ausdauer.knapp i {
+  background: linear-gradient(#e0803e, #a84a1c);
+}
+
+.erfahrung {
+  height: 1.1rem;
+}
+
+.erfahrung i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6d4f18, #e8b85a);
+  transition: width 0.4s;
+}
+
+.erfahrung span {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.waffen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.werte .waffe {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid rgb(230 235 242 / 0.18);
+  background: rgb(0 0 0 / 0.3);
+}
+
+.waffe .symbol {
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: #e9d3a5;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.waffe span {
+  display: grid;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.15;
+}
+
+.waffe small,
+.koecher .gewaehlt small {
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.koecher .gewaehlt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.koecher .gewaehlt span {
+  display: grid;
+  line-height: 1.2;
+}
+
+.koecher .gewaehlt b {
+  color: #ffb570;
+  font-size: 1.1rem;
+}
+
+.koecher .gewaehlt strong {
+  display: grid;
+  justify-items: end;
+  color: #fff4dc;
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.koecher .gewaehlt strong.leer {
+  color: #ff6a50;
+}
+
+.koecher .gewaehlt strong small {
+  font-size: 0.6rem;
+  font-weight: 400;
+}
+
+.werte .vorrat {
+  margin-top: 0;
+  font-size: 0.98rem;
+}
+
+/* Oben rechts: Uhrzeit, Wetter, Geld und Spielzeit links neben der Minimap */
+.rechtsoben {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.4rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  pointer-events: none;
+}
+
+/* Vier Kästchen im Raster 2 × 2 wie zuvor: Uhrzeit und Geld, darunter Wetter und Spielzeit */
+.infospalte {
+  display: grid;
+  grid-template-columns: repeat(2, 8.6rem);
+  gap: 0.5rem;
+}
+
+.infospalte > p {
+  position: static;
+  margin: 0;
+}
+
+.minimap {
+  --d: calc(12.5rem * var(--hud-minimap, 1));
+  position: relative;
+  flex: none;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  container-type: inline-size;
+  box-shadow:
+    0 0 0 2px rgb(214 178 110 / 0.75),
+    0 0 0 5px rgb(10 8 6 / 0.8),
+    0 0 0 6px rgb(214 178 110 / 0.35),
+    0 6px 18px rgb(0 0 0 / 0.6);
+}
+
+.minimap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.minimap .nord {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-content: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid rgb(214 178 110 / 0.8);
+  border-radius: 50%;
+  background: #14100c;
+  color: #ffb570;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gespeichert {
+  top: calc(2.5rem + 12.5rem * var(--hud-minimap, 1));
+}
+
+@media (max-height: 760px) {
+  .minimap { --d: calc(10.2rem * var(--hud-minimap, 1)); }
+  .infospalte { gap: 0.25rem; }
+  .infospalte > p { padding-block: 0.2rem; font-size: 1rem; }
+  .gespeichert { top: calc(2.3rem + 10.2rem * var(--hud-minimap, 1)); }
+  .werte { gap: 0.35rem; padding: 0.55rem 0.75rem; }
+}
+
+/* Der Kompass bleibt frei zwischen Aufgaben und dem Block oben rechts. */
+/* zoom vergrößert den Kompass; die Breite wird davor durch den Faktor geteilt, damit er in die Lücke passt. */
+.kompass {
+  --rechts: calc(2.8rem + 17.7rem * var(--hud-info, 1) + 12.5rem * var(--hud-minimap, 1));
+  --links: calc(1.6rem + 20rem * var(--hud-aufgaben, 1));
+  zoom: var(--hud-kompass, 1);
+  width: calc(max(10rem, min(34rem * var(--hud-kompass, 1), 44vw, 100vw - 2 * max(var(--rechts), var(--links)))) / var(--hud-kompass, 1));
+}
+
+.heimlich {
+  zoom: var(--hud-heimlich, 1);
+}
+
+/* Wird es eng (schmales Fenster oder große Anzeigen), rücken die vier Kästchen unter die Minimap. Die Klasse setzt hudgroesse.js. */
+.hud-eng .rechtsoben {
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.hud-eng .kompass {
+  --rechts: calc(2.8rem + max(17.7rem * var(--hud-info, 1), 12.5rem * var(--hud-minimap, 1)));
+}
+
+.hud-eng .gespeichert {
+  top: calc(2.9rem + 12.5rem * var(--hud-minimap, 1) + 5.6rem * var(--hud-info, 1));
+}
+
+@media (max-height: 760px) {
+  .hud-eng .gespeichert {
+    top: calc(2.9rem + 10.2rem * var(--hud-minimap, 1) + 4.6rem * var(--hud-info, 1));
+  }
+}
+
+/* Pausenmenü mit 14 Knöpfen: Höhe und Abstände richten sich nach der Fensterhöhe, damit nichts scrollt. */
+.pause nav {
+  gap: clamp(0.2rem, 0.75vh, 0.55rem);
+}
+
+.pause nav button {
+  min-height: clamp(1.8rem, 4.1vh, 2.6rem);
+  padding-block: 0.1rem;
+  font-size: clamp(0.88rem, 2.05vh, 1.1rem);
+}
+
+.pause nav .vollbildwechsel {
+  margin-top: clamp(0.15rem, 0.8vh, 0.6rem);
+}
+
+/* Größen aus den Optionen (Reiter HUD), 1 = Standard */
+.werte {
+  zoom: var(--hud-werte, 1);
+}
+
+.aufgaben {
+  zoom: var(--hud-aufgaben, 1);
+}
+
+.infospalte {
+  zoom: var(--hud-info, 1);
+}
+
+/* Optionen mit Reitern: Sounds und HUD */
+.optionen .reiter {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.optionen .reiter [aria-selected='true'] {
+  border-color: #ffb570;
+  background: rgb(255 181 112 / 0.16);
+  color: #ffb570;
+}
+
+.optionen .einstellungen {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.optionen .einstellungen > .leise {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.75;
+}
+
+/* HUD-Regler in zwei Spalten, damit das Fenster nicht scrollt */
+.optionen .einstellungen.hud {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.8rem;
+}
+
+.optionen .einstellungen.hud > .leise {
+  grid-column: 1 / -1;
+}
+
+@media (max-height: 700px) {
+  .optionen,
+  .optionen .einstellungen {
+    gap: 0.8rem;
+  }
+}
+
+/* Die Prozentzahl hat immer dieselbe Breite, damit die Beschriftung beim Schieben nicht umspringt. */
+.optionen .regler output {
+  min-width: 3.4em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Optionen, modern: Segment-Reiter, Reglerkarten mit Symbol und Wertplakette ── */
+.fenster.optionsfenster {
+  width: min(44rem, 100%);
+  border-color: rgb(255 181 112 / 0.22);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 181 112 / 0.08), transparent 60%),
+    linear-gradient(180deg, rgb(26 22 19 / 0.97), rgb(15 13 12 / 0.97));
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  backdrop-filter: blur(6px);
+}
+
+.optionsfenster h2 {
+  margin-bottom: 0;
+}
+
+.optionen {
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Segment-Reiter */
+.optionen .reiter {
+  display: inline-flex;
+  justify-self: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.optionen .reiter button {
+  min-width: 7.5rem;
+  padding: 0.45rem 1.4rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(230 235 242 / 0.75);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+}
+
+.optionen .reiter button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.optionen .reiter [aria-selected='true'],
+.optionen .reiter [aria-selected='true']:hover {
+  background: linear-gradient(180deg, #ffc48a, #f0a05a);
+  color: #1c130b;
+  box-shadow: 0 2px 10px rgb(255 160 80 / 0.3);
+}
+
+.optionen .erklaerung {
+  margin: 0;
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.optionen .einstellungen,
+.optionen .einstellungen.hud {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+/* Eine Karte je Regler */
+.optionen .regler {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'zeichen name wert'
+    'spur spur spur';
+  align-items: center;
+  gap: 0.55rem 0.7rem;
+  padding: 0.75rem 0.9rem 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.optionen .regler:hover,
+.optionen .regler:focus-within {
+  border-color: rgb(255 181 112 / 0.35);
+  background: rgb(255 181 112 / 0.05);
+}
+
+.optionen .regler .zeichen {
+  grid-area: zeichen;
+  box-sizing: border-box;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0.42rem;
+  border-radius: 9px;
+  background: rgb(255 181 112 / 0.12);
+  fill: none;
+  stroke: #ffb570;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.optionen .regler label {
+  grid-area: name;
+  display: grid;
+  min-width: 0;
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.optionen .regler label small {
+  overflow: hidden;
+  color: rgb(230 235 242 / 0.5);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.optionen .regler output {
+  grid-area: wert;
+  min-width: 3.6em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.4);
+  color: #ffb570;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.optionen .regler.geaendert output {
+  background: rgb(255 181 112 / 0.18);
+}
+
+.optionen .spur {
+  grid-area: spur;
+  position: relative;
+}
+
+.optionen .spur input {
+  display: block;
+  height: 1.3rem;
+}
+
+.optionen .spur input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #c97a36, #ffb570 var(--wert), rgb(255 255 255 / 0.1) var(--wert));
+}
+
+.optionen .spur input::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: none;
+  border-radius: 50%;
+  background: #ffcf9c;
+  box-shadow: 0 0 0 4px rgb(255 181 112 / 0.22), 0 2px 6px rgb(0 0 0 / 0.5);
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.optionen .spur input:hover::-webkit-slider-thumb,
+.optionen .spur input:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 6px rgb(255 181 112 / 0.3), 0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.optionen .spur input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #c97a36, #ffb570 var(--wert), rgb(255 255 255 / 0.1) var(--wert));
+}
+
+.optionen .spur input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: #ffcf9c;
+  box-shadow: 0 0 0 4px rgb(255 181 112 / 0.22), 0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+.optionen .spur input:focus-visible {
+  outline: none;
+}
+
+/* Strich an der Stelle von 100 %. Der Griff ist 18 px breit, daher die Verschiebung. */
+.optionen .standardmarke {
+  position: absolute;
+  top: 50%;
+  left: calc(9px + (100% - 18px) * var(--standard));
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.45);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.optionen nav {
+  margin-top: 0.2rem;
+}
+
+.optionen nav .neben {
+  border-color: rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.optionen nav .neben:disabled {
+  opacity: 0.4;
+}
+
+.optionen nav .haupt {
+  border-radius: 999px;
+  padding-inline: 1.8rem;
+}
+
+@media (max-width: 620px) {
+  .optionen .einstellungen,
+  .optionen .einstellungen.hud {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Optionen: größere Schrift */
+.fenster.optionsfenster {
+  width: min(48rem, 100%);
+}
+
+.optionen .reiter button {
+  font-size: 1.12rem;
+}
+
+.optionen .erklaerung {
+  font-size: 1.02rem;
+}
+
+.optionen .regler label {
+  font-size: 1.18rem;
+}
+
+.optionen .regler label small {
+  font-size: 0.92rem;
+}
+
+.optionen .regler output {
+  font-size: 1rem;
+}
+
+/* Optionen, Reiter Grafik: Auswahl als Kartenreihe */
+.optionen .einstellungen.grafik {
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+.wahlgruppe h4 {
+  margin: 0 0 0.5rem;
+  color: #ffb570;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.wahlgruppe [role='radiogroup'] {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.optionen .wahl {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  min-height: 5rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+  color: inherit;
+  text-align: left;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.optionen .wahl:hover {
+  border-color: rgb(255 181 112 / 0.35);
+  background: rgb(255 181 112 / 0.05);
+}
+
+.optionen .wahl[aria-checked='true'] {
+  border-color: #ffb570;
+  background: linear-gradient(180deg, rgb(255 181 112 / 0.16), rgb(255 181 112 / 0.06));
+  box-shadow: 0 0 0 1px rgb(255 181 112 / 0.35), 0 4px 14px rgb(255 160 80 / 0.12);
+}
+
+/* Häkchen oben rechts in der gewählten Karte */
+.optionen .wahl[aria-checked='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  display: grid;
+  place-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #ffb570;
+  color: #1c130b;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.optionen .wahl b {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.optionen .wahl[aria-checked='true'] b {
+  color: #ffb570;
+}
+
+.optionen .wahl small {
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.optionen .wahl em {
+  justify-self: start;
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(230 235 242 / 0.75);
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 620px) {
+  .wahlgruppe [role='radiogroup'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.optionen nav .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.optionen .gezeichnet {
+  margin: 0.55rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #ffb570;
+  border-radius: 0 8px 8px 0;
+  background: rgb(255 181 112 / 0.07);
+  color: rgb(230 235 242 / 0.8);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.optionen .gezeichnet b {
+  color: #ffb570;
+  font-variant-numeric: tabular-nums;
+}
+
+.optionen .gezeichnet span {
+  color: rgb(230 235 242 / 0.6);
+}
+
+/* Grafik-Reiter auf niedrigen Fenstern kompakter */
+@media (max-height: 880px) {
+  .optionen .einstellungen.grafik {
+    gap: 0.7rem;
+  }
+
+  .optionen .wahl {
+    min-height: 0;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .optionen .wahl em {
+    display: none;
+  }
+
+  .wahlgruppe h4 {
+    margin-bottom: 0.3rem;
+  }
+
+  .optionen .gezeichnet {
+    margin-top: 0.4rem;
+    padding-block: 0.3rem;
+  }
+
+  .optionen .gezeichnet span {
+    display: none;
+  }
+}
+
+.optionen .gezeichnet {
+  max-width: none;
+  text-wrap: wrap;
+}
+
+/* Bildeffekte: nur zwei breite Karten, Name und Text in einer Zeile */
+.optionen .einstellungen.grafik .wahlgruppe:last-child .wahl {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: baseline;
+  gap: 0.8rem;
+  min-height: 0;
+  padding-right: 2.6rem; /* rechts bleibt Platz für das Häkchen, „Standard“ rückt davor */
+}
+
+/* Sehr niedrige Fenster: Erklärung im Grafik-Reiter weglassen, Ränder enger */
+@media (max-height: 700px) {
+  .optionen:has(.einstellungen.grafik) .erklaerung {
+    display: none;
+  }
+
+  .fenster.optionsfenster {
+    padding-block: 1rem;
+  }
+
+  .optionen {
+    margin-top: 0.6rem;
+  }
+}
+
+/* Tipps auf niedrigen Fenstern: Reiter stehen zweizeilig, Tabelle etwas niedriger */
+@media (max-height: 700px) {
+  .tipps .inhalt {
+    height: 48vh;
+  }
+}
+
+/* Grafik-Reiter auf sehr niedrigen Fenstern: Karten unter der Auflösung nur mit Namen (Text steht im Tooltip) */
+@media (max-height: 700px) {
+  .optionen .einstellungen.grafik .wahlgruppe + .wahlgruppe .wahl small {
+    display: none;
+  }
+}
+
+/* Optionen auf niedrigen Fenstern: engere Ränder */
+@media (max-height: 880px) {
+  .fenster.optionsfenster {
+    padding-block: 1.1rem;
+  }
+
+  .optionen {
+    margin-top: 0.6rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .optionen .einstellungen.grafik {
+    gap: 0.5rem;
+  }
+}
+
+/* Große Karte im Stil der Minimap: gemalte Leinwand, darüber das SVG */
+.kartenbild {
+  position: relative;
+  flex-shrink: 1;
+  width: min(78vh, 92vw);
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: #0f0c09;
+  box-shadow:
+    0 0 0 1px rgb(214 178 110 / 0.45),
+    0 10px 30px rgb(0 0 0 / 0.6);
+}
+
+.kartenbild canvas,
+.kartenbild .karte {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+
+.kartenbild .karte {
+  background: none;
+}
+
+.kartenbild .karte text {
+  fill: #e8dcc4;
+  font-family: 'EB Garamond', Georgia, serif;
+  stroke: rgb(12 9 6 / 0.85);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.kartenbild .karte .ort circle {
+  fill: rgb(20 16 12 / 0.35);
+  stroke: rgb(214 178 110 / 0.85);
+  stroke-width: 1.3;
+}
+
+.kartenbild .karte .ort.besucht circle {
+  fill: rgb(96 170 104 / 0.22);
+  stroke: #8fd49a;
+}
+
+.kartenbild .karte .ort.besucht text {
+  fill: #b4e8bc;
+  font-weight: 600;
+}
+
+.kartenbild .karte .nord {
+  fill: #ffb570;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+}
+
+.kartenbild .karte rect.marke {
+  fill: #ffb570;
+  stroke: rgb(0 0 0 / 0.75);
+  stroke-width: 1px;
+}
+
+.kartenbild .karte rect.marke.quest {
+  fill: #7fd0ff;
+}
+
+.kartenbild .karte text.neu {
+  fill: #ffd633;
+  font-weight: 700;
+}
+
+.kartenbild .karte .lorian {
+  fill: #fff4dc;
+  stroke: rgb(0 0 0 / 0.8);
+  stroke-width: 1.4px;
+}
+
+.kartenbild .karte .huette {
+  fill: rgb(150 128 100 / 0.85);
+  stroke: rgb(20 16 12 / 0.9);
+  stroke-width: 0.4;
+}
+
+/* Grundriss: Räume als helle Flächen auf dem dunklen Pergament */
+.kartenbild .karte .raum {
+  fill: rgb(214 190 150 / 0.1);
+  stroke: rgb(214 178 110 / 0.6);
+}
+
+.kartenbild .karte .raum.besucht {
+  fill: rgb(96 170 104 / 0.2);
+  stroke: #8fd49a;
+}
+
+.kartenbild .karte.plan g:not(.besucht) text {
+  fill: #d8c8a8;
+}
+
+.kartenbild .karte.plan text {
+  stroke-width: 1.2px;
+}
+
+.kartenbild .karte polyline {
+  stroke: rgb(196 164 112 / 0.55);
+}
+
+/* Legende passend zur Karte: Aufgaben golden */
+.legende b {
+  color: #ffb570;
+}
+
+/* Strich vom Ort zu seinem Namen, wenn der Name abseits steht */
+.kartenbild .karte .zeiger {
+  stroke: rgb(232 205 150 / 0.9);
+  stroke-width: 1.1;
+}
+
+/* Dein Weg: Spielweise oben links im Fähigkeitenfenster */
+.wegkasten {
+  display: grid;
+  gap: 0.2rem;
+  justify-self: start;
+  width: clamp(12rem, 19vw, 18rem);
+  padding: 0.4rem 0.9rem 0.5rem;
+  border: 1px solid rgb(255 181 112 / 0.55);
+  background: rgb(10 8 6 / 0.85);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.wegkasten small {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.wegkasten b {
+  font-size: 1.08rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--weg, #e8dcc4);
+}
+
+.wegkasten.bogenschuetze { --weg: #f0c060; }
+.wegkasten.assassine { --weg: #b59cf0; }
+.wegkasten.krieger { --weg: #f08a76; }
+.wegkasten.abenteurer { --weg: #8fd88a; }
+
+.wegbalken {
+  display: flex;
+  gap: 2px;
+  height: 0.45rem;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.wegbalken i,
+.weglegende em::before {
+  background: var(--f);
+}
+
+.wegbalken i {
+  flex-basis: 0;
+}
+
+.wegkasten .bogenschuetze { --f: #f0c060; }
+.wegkasten .assassine { --f: #b59cf0; }
+.wegkasten .krieger { --f: #f08a76; }
+.wegkasten .abenteurer { --f: #8fd88a; }
+
+.weglegende {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.5rem;
+  font-size: 0.68rem;
+  text-align: left;
+  opacity: 0.85;
+}
+
+.weglegende em {
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.weglegende em::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+}
+
+/* Leitspruch auf dem Titelbild */
+.titelbild .leitspruch {
+  max-width: 38rem;
+  margin: -1rem 0 0;
+  color: rgb(232 220 196 / 0.85);
+  font-size: clamp(1rem, 1.6vw, 1.3rem);
+  font-style: italic;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.9);
+}
+
+/* ---------- Kapitelübersicht (Avaron): moderne Karten ---------- */
+.weltkarte {
+  grid-template-columns: minmax(0, 29rem) minmax(0, 29rem);
+  align-items: start;
+  gap: 1.2rem 2.2rem;
+}
+
+.weltkarte ol button {
+  grid-template-columns: 2.1rem 1fr 4rem 2.8rem;
+  gap: 0.7rem;
+  min-height: 0;
+  margin-bottom: 0.35rem;
+  padding: 0.38rem 0.8rem 0.38rem 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 1.05rem;
+  line-height: 1.2;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.weltkarte ol button:hover:not(:disabled) {
+  border-color: rgb(255 181 112 / 0.35);
+  background: rgb(255 181 112 / 0.05);
+}
+
+.weltkarte ol button[aria-pressed='true'] {
+  border-color: #ffb570;
+  background: linear-gradient(90deg, rgb(255 181 112 / 0.16), rgb(255 181 112 / 0.04));
+  box-shadow: 0 0 0 1px rgb(255 181 112 / 0.3), 0 4px 14px rgb(255 160 80 / 0.12);
+  color: #ffd9a8;
+}
+
+.weltkarte ol button:disabled {
+  border-style: dashed;
+  background: none;
+  opacity: 0.5;
+}
+
+/* Kapitelnummer mit Fortschrittsring */
+.weltkarte .nummer {
+  --p: 0;
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: conic-gradient(#ffb570 calc(var(--p) * 1%), rgb(255 255 255 / 0.1) 0);
+  color: #e8dcc4;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.weltkarte .nummer::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #16120d;
+}
+
+.weltkarte .nummer {
+  isolation: isolate;
+}
+
+.weltkarte button[aria-pressed='true'] .nummer {
+  color: #ffb570;
+}
+
+.weltkarte button.voll .nummer {
+  background: #6ee07a;
+  color: #b4f0bc;
+}
+
+.weltkarte .nummer svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.weltkarte ol small {
+  display: inline-block;
+  margin-top: 0.15rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: rgb(255 181 112 / 0.16);
+  color: #ffb570;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  opacity: 1;
+}
+
+.weltkarte ol i {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.weltkarte ol u {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d98a40, #ffb570);
+}
+
+.weltkarte button.voll u {
+  background: #6ee07a;
+}
+
+.weltkarte ol em {
+  color: rgb(230 235 242 / 0.75);
+  font-size: 0.95rem;
+}
+
+.weltkarte ol .versteckzeile {
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgb(255 181 112 / 0.15);
+}
+
+.weltkarte .versteckzeile .nummer {
+  background: rgb(255 255 255 / 0.1);
+  font-family: inherit;
+  font-size: 1.1rem;
+}
+
+/* Rechts: Details als Panel */
+.gebietsdetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.2rem 1.4rem;
+  border: 1px solid rgb(255 181 112 / 0.22);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(28 22 16 / 0.9), rgb(14 11 8 / 0.9));
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
+}
+
+.gebietsdetails > * {
+  margin: 0 !important;
+}
+
+.weltkarte .kapitelmarke {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kapitelmarke span {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.kapitelmarke .hierplakette {
+  background: rgb(255 181 112 / 0.18);
+  color: #ffb570;
+}
+
+.kapitelmarke .haendler {
+  background: rgb(143 208 255 / 0.14);
+  color: #8fd0ff;
+}
+
+.gebietsdetails h3 {
+  margin-top: -0.35rem !important;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gebietsdetails .beschreibung {
+  color: rgb(230 235 242 / 0.8);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.kennzahlen.zwei {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.kennzahl {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+}
+
+.kennzahl small {
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.78rem;
+}
+
+.kennzahl b {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kennzahl b span {
+  color: rgb(230 235 242 / 0.5);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.kennzahl i {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.kennzahl u {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #ffb570;
+}
+
+.kennzahl.voll b {
+  color: #8fe09a;
+}
+
+.kennzahl.voll u {
+  background: #6ee07a;
+}
+
+.zielgruppe h4 {
+  margin: 0 0 0.35rem;
+  color: #ffb570;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.weltkarte .zielgruppe .ziele {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.weltkarte .zielgruppe .ziele li {
+  position: relative;
+  padding-left: 1.6rem;
+  line-height: 1.3;
+}
+
+.weltkarte .zielgruppe .ziele li::before {
+  content: '';
+  position: absolute;
+  top: 0.22em;
+  left: 0;
+  float: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: 0;
+  border: 1.5px solid rgb(230 235 242 / 0.45);
+  border-radius: 50%;
+}
+
+.weltkarte .zielgruppe .ziele li.fertig::before {
+  content: '✓';
+  display: grid;
+  place-content: center;
+  border-color: #6ee07a;
+  background: rgb(110 224 122 / 0.18);
+  color: #6ee07a;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.weltkarte .zielgruppe .ziele em {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 0.72rem;
+}
+
+.weltkarte .zielgruppe .ziele .fertig em {
+  background: rgb(110 224 122 / 0.14);
+}
+
+.chronikzeile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: rgb(230 235 242 / 0.65);
+  font-size: 0.92rem;
+}
+
+.chronikzeile b {
+  color: #e8dcc4;
+  font-variant-numeric: tabular-nums;
+}
+
+.gebietsdetails nav {
+  gap: 0.6rem;
+}
+
+/* Niedrige Fenster: Liste enger */
+@media (max-height: 820px) {
+  .weltkarte ol button {
+    margin-bottom: 0.2rem;
+    padding-block: 0.22rem;
+  }
+
+  .weltkarte .nummer {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .gebietsdetails {
+    gap: 0.55rem;
+    padding: 0.9rem 1.1rem;
+  }
+}
+
+.weltkarte h2 {
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+}
+
+.weltkarte ol button span {
+  min-width: 0;
+}
+
+.weltkarte ol small {
+  display: block;
+  width: fit-content;
+}
+
+.weltkarte ol button:disabled i {
+  visibility: hidden;
+}
+
+/* Gesperrte Kapitel: Nummer im Kreis, kleines Schloss vor dem Text */
+.weltkarte ol span > svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.45rem;
+  vertical-align: -0.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Rückfrage vor dem Neubeginn */
+.rueckfrage {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgb(255 120 90 / 0.45);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: rgb(255 120 90 / 0.08);
+}
+
+.rueckfrage p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.rueckfrage b {
+  display: block;
+  color: #ffb59c;
+  font-weight: 600;
+}
+
+.rueckfrage small {
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.85rem;
+}
+
+.gebietsdetails nav button {
+  min-width: 5.5rem;
+}
+
+.weltkarte .rueckfrage p {
+  margin: 0;
+}
+
+/* Nebenquests in der Kapitelübersicht: Status als farbige Plakette */
+.weltkarte .ziele .quest-verborgen {
+  color: rgb(230 235 242 / 0.4);
+  font-style: italic;
+}
+
+.weltkarte .ziele .quest-verborgen::before {
+  border-style: dashed;
+}
+
+.weltkarte .ziele .quest-offen em {
+  background: rgb(255 214 51 / 0.14);
+  color: #ffe08a;
+}
+
+.weltkarte .ziele .quest-aktiv em {
+  background: rgb(255 181 112 / 0.16);
+  color: #ffb570;
+}
+
+.weltkarte .ziele .quest-fehl {
+  color: rgb(255 140 120 / 0.8);
+}
+
+.weltkarte .ziele .quest-fehl em {
+  background: rgb(255 120 90 / 0.14);
+}
+
+/* Kapitelliste links im gleichen Panel wie die Details */
+.weltkarte > ol {
+  padding: 0.8rem;
+  border: 1px solid rgb(255 181 112 / 0.22);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(28 22 16 / 0.9), rgb(14 11 8 / 0.9));
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
+}
+
+.weltkarte > ol li:last-child button {
+  margin-bottom: 0;
+}
+
+@media (max-height: 820px) {
+  .weltkarte > ol {
+    padding: 0.55rem;
+  }
+
+  .weltkarte {
+    row-gap: 0.8rem;
+  }
+}
+
+/* Orte als Plaketten */
+.weltkarte .ortliste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.ortliste span {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid rgb(110 224 122 / 0.35);
+  border-radius: 999px;
+  background: rgb(110 224 122 / 0.1);
+  color: #b4e8bc;
+  font-size: 0.82rem;
+}
+
+.ortliste .unentdeckt {
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.2);
+  background: none;
+  color: rgb(230 235 242 / 0.45);
+  font-style: italic;
+}
+
+/* Kapitelübersicht auf niedrigen Fenstern: Details kompakter */
+@media (max-height: 700px) {
+  .gebietsdetails {
+    gap: 0.45rem;
+  }
+
+  .gebietsdetails h3 {
+    font-size: 1.2rem;
+  }
+
+  .kennzahl {
+    padding: 0.35rem 0.6rem;
+  }
+
+  .kennzahl b {
+    font-size: 1.15rem;
+  }
+
+  .weltkarte .zielgruppe .ziele {
+    gap: 0.1rem;
+    font-size: 0.92rem;
+  }
+
+  .zielgruppe h4 {
+    margin-bottom: 0.2rem;
+  }
+}
+
+/* ---------- Tagebuch, verfeinert ---------- */
+/* Seiten: feinere Papierstruktur und ein Lesebändchen */
+.blatt {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgb(255 248 225 / 0.6), transparent 60%),
+    radial-gradient(ellipse at 85% 95%, rgb(140 98 50 / 0.3), transparent 55%),
+    repeating-linear-gradient(0deg, rgb(120 80 40 / 0.025) 0 1px, transparent 1px 3px),
+    #e8d6ae;
+}
+
+.blatt.rechts::before {
+  content: '';
+  position: absolute;
+  top: -0.9rem;
+  right: 2.2rem;
+  width: 0.8rem;
+  height: 4.2rem;
+  background: linear-gradient(#8a2a1c, #6a1d12);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.3);
+}
+
+/* Überschriften mit Zierlinie */
+.tagebuch h2 {
+  padding-bottom: 0.7rem;
+  background: linear-gradient(90deg, #8a5a2c, rgb(138 90 44 / 0)) bottom left / 70% 1px no-repeat;
+}
+
+.tagebuch article > h3:first-child {
+  padding-bottom: 0.55rem;
+  background:
+    radial-gradient(circle, #8a5a2c 0 3px, transparent 3.5px) left calc(35% - 3px) bottom -3px / 7px 7px no-repeat,
+    linear-gradient(90deg, #8a5a2c, rgb(138 90 44 / 0)) bottom left / 70% 1px no-repeat;
+}
+
+.tagebuch .links h3 {
+  margin: 1rem 0 0.3rem;
+  color: #7c2f22;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+}
+
+/* Questliste: Punkt links, Name, darunter Status und Fortschritt */
+.tagebuch .links li button {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr;
+  column-gap: 0.55rem;
+  align-items: center;
+  margin-bottom: 0.2rem;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid transparent;
+  border-bottom-color: rgb(90 53 32 / 0.18);
+  border-radius: 6px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tagebuch .links li button[aria-pressed='true'] {
+  border-color: rgb(124 47 34 / 0.45);
+  background: linear-gradient(90deg, rgb(124 47 34 / 0.14), rgb(124 47 34 / 0.04));
+}
+
+.tagebuch .links .punkt {
+  grid-row: span 2;
+  display: grid;
+  place-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1.5px solid #8a6a48;
+  border-radius: 50%;
+  color: #fff8e6;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.tagebuch .links .aktiv .punkt { border-color: #1f5580; background: radial-gradient(circle, #1f5580 0 35%, transparent 40%); }
+.tagebuch .links .offen .punkt { border-color: #9a5200; background: radial-gradient(circle, #c87a1e 0 35%, transparent 40%); }
+.tagebuch .links .fertig .punkt { border-color: #3b6b2a; background: #3b6b2a; }
+.tagebuch .links .fehl .punkt { border-color: #a3220f; background: #a3220f; }
+.tagebuch .links .verborgen .punkt { border-style: dashed; color: #8a7a64; }
+.tagebuch .links .verfolgt .punkt { box-shadow: 0 0 0 3px rgb(200 140 40 / 0.35); }
+
+.tagebuch .links li small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.tagebuch .links li .siegel {
+  padding: 0 0.4rem;
+  font-size: 0.66rem;
+  box-shadow: none;
+}
+
+.tagebuch .links li .siegel::before {
+  display: none;
+}
+
+.tagebuch .links .fertig span {
+  text-decoration-color: rgb(59 107 42 / 0.6);
+}
+
+.minibalken {
+  display: inline-block;
+  width: 4.5rem;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(90 53 32 / 0.2);
+}
+
+.minibalken u {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8782e, #d9a24e);
+}
+
+.verfolgtzeichen {
+  color: #8a4b00;
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Gesamtfortschritt unten links */
+.tagebuch .summe {
+  display: grid;
+  gap: 0.25rem;
+  margin: auto 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgb(90 53 32 / 0.25);
+}
+
+.tagebuch .summe small {
+  color: #7c2f22;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tagebuch .summe p {
+  display: grid;
+  grid-template-columns: 7rem 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.tagebuch .summe .minibalken {
+  width: 100%;
+}
+
+.tagebuch .summe em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rechte Seite */
+
+.tagebuch .zielzeile {
+  padding: 0.45rem 0.7rem;
+  border-left: 3px solid #7c2f22;
+  border-radius: 0 6px 6px 0;
+  background: rgb(124 47 34 / 0.07);
+}
+
+.tagebuch .zielzeile b {
+  display: block;
+  color: #7c2f22;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tagebuch .schritte {
+  padding-left: 0;
+  list-style: none;
+}
+
+.tagebuch .schritte li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.tagebuch .schritte li::before {
+  content: '';
+  position: absolute;
+  top: 0.3em;
+  left: 0.1rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1.5px solid #8a6a48;
+  border-radius: 3px;
+}
+
+.tagebuch .schritte li.fertig::before {
+  content: '✓';
+  display: grid;
+  place-content: center;
+  border-color: #3b6b2a;
+  background: #3b6b2a;
+  color: #fff8e6;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.tagebuch .lohn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tagebuch .lohn li {
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid rgb(138 90 44 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 248 230 / 0.55);
+  font-size: 0.95rem;
+}
+
+.tagebuch .buchnotiz {
+  color: #6b5238;
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.fortschritt {
+  height: 1.2rem;
+  border-color: rgb(107 74 42 / 0.6);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fortschritt i {
+  background: linear-gradient(90deg, #b8782e, #d9a24e);
+}
+
+.fortschritt span {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Quest verfolgen: auffälliger Knopf mit Zielzeichen */
+.tagebuch .verfolgen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  margin: 0.1rem 0 0.8rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid #2f4a3a;
+  border-radius: 6px;
+  background: #2f4a3a;
+  color: #f3e2bd;
+  font-weight: 600;
+}
+
+.tagebuch .verfolgen span {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.tagebuch .verfolgen:hover {
+  background: #3d5f4b;
+}
+
+.tagebuch .verfolgen.an {
+  border-color: #8a4b00;
+  background: #ecd096;
+  color: #6a3a00;
+}
+
+.tagebuch .verfolgen.an:hover {
+  background: #f2dba8;
+}
+
+.tagebuch article {
+  display: flex;
+  flex-direction: column;
+}
+
+.tagebuch .zu {
+  border-radius: 6px;
+}
+
+/* ---------- Kompass: verfolgtes Ziel ---------- */
+.kompass .marke.verfolgt {
+  z-index: 2;
+  color: #fff1d6;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.kompass .marke.verfolgt::before {
+  top: 0.15rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1.5px solid #fff4dc;
+  box-shadow: 0 0 10px 2px rgb(255 190 110 / 0.8);
+  animation: zielpuls 1.4s ease-in-out infinite;
+}
+
+.kompass .marke.quest.verfolgt::before {
+  box-shadow: 0 0 10px 2px rgb(143 208 255 / 0.8);
+}
+
+@keyframes zielpuls {
+  50% {
+    box-shadow: 0 0 16px 5px rgb(255 190 110 / 0.45);
+  }
+}
+
+.kompass .randziel {
+  bottom: auto;
+  top: 100%;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid rgb(255 181 112 / 0.8);
+  border-radius: 999px;
+  background: rgb(10 8 6 / 0.75);
+  color: #fff1d6;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: randpuls 1.4s ease-in-out infinite;
+}
+
+@keyframes randpuls {
+  50% {
+    border-color: rgb(255 181 112 / 0.3);
+  }
+}
+
+/* Große Karte: verfolgtes Ziel */
+.kartenbild .karte rect.marke.verfolgt {
+  stroke: #fff4dc;
+  stroke-width: 1.4px;
+  filter: drop-shadow(0 0 3px rgb(255 190 110 / 0.9));
+}
+
+.legende .verfolgt {
+  color: #fff1d6;
+  text-shadow: 0 0 6px rgb(255 190 110 / 0.9);
+}
+
+/* Linke Seite kompakter, Gesamtfortschritt in einer Zeile */
+.tagebuch .links li button {
+  padding-block: 0.26rem;
+}
+
+.tagebuch .summe {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.2rem;
+}
+
+.tagebuch .summe small {
+  grid-column: 1 / -1;
+}
+
+.tagebuch .summe p {
+  grid-template-columns: auto 1fr auto;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+}
+
+/* Fußzeile der rechten Seite: Quest verfolgen links neben Buch schließen */
+.tagebuch .buchfuss {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
+}
+
+.tagebuch .buchfuss .verfolgen,
+.tagebuch .buchfuss .zu {
+  align-self: auto;
+  margin: 0;
+}
+
+.tagebuch .buchfuss .verfolgen[aria-pressed='true'] {
+  border-color: #8a4b00;
+  background: #ecd096;
+  color: #6a3a00;
+}
+
+.tagebuch .buchfuss .verfolgen[aria-pressed='true']:hover {
+  background: #f2dba8;
+}
+
+/* ==========================================================================
+   Tagebuch, dunkler Stil: Ledereinband mit Goldprägung, gealterte dunkle Seiten,
+   helle Schrift, goldene Überschriften
+   ========================================================================== */
+.tagebuch {
+  --tinte: #e4d5b7;
+  --tinte-leise: rgb(228 213 183 / 0.62);
+  --gold: #d9a75a;
+  --gold-hell: #f0c987;
+  --rot: #c0533c;
+  --linie: rgb(217 167 90 / 0.22);
+  background:
+    linear-gradient(90deg, transparent 49.2%, rgb(0 0 0 / 0.55) 50%, transparent 50.8%),
+    radial-gradient(ellipse at 30% 20%, #3a2618, #1f140d 70%);
+  box-shadow:
+    0 0 0 1px #0d0805,
+    0 0 0 3px #6e5128,
+    0 0 0 4px #1a110a,
+    inset 0 0 0 6px rgb(217 167 90 / 0.18),
+    0 30px 80px rgb(0 0 0 / 0.8);
+  color: var(--tinte);
+}
+
+.blatt {
+  background:
+    radial-gradient(ellipse at 25% 8%, rgb(120 90 55 / 0.22), transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgb(0 0 0 / 0.35), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(255 230 190 / 0.018) 0 1px, transparent 1px 3px),
+    #2a2017;
+  scrollbar-color: rgb(217 167 90 / 0.4) transparent;
+}
+
+.blatt.links {
+  box-shadow: inset -30px 0 34px -20px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(217 167 90 / 0.08);
+}
+
+.blatt.rechts {
+  box-shadow: inset 30px 0 34px -20px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(217 167 90 / 0.08);
+}
+
+.blatt.rechts::before {
+  background: linear-gradient(#9c2f20, #5e170d);
+}
+
+/* Lesezeichen oben: dunkles Leder, das offene golden */
+.lesezeichen button {
+  background: #3b241a;
+  color: #cdb48a;
+  box-shadow: inset 0 1px 0 rgb(217 167 90 / 0.15);
+}
+
+.lesezeichen button:hover:not(:disabled) {
+  background: #523222;
+}
+
+.lesezeichen button[aria-pressed='true'] {
+  background: linear-gradient(#e2b86c, #b98a42);
+  color: #1e130b;
+}
+
+.lesezeichen button:disabled {
+  background: #1e1510;
+  color: #5d4d3c;
+}
+
+.lesezeichen .ruhm {
+  background: #24382c;
+  color: #cfe0c4;
+}
+
+.lesezeichen .ruhm:hover {
+  background: #2f4a3a;
+}
+
+/* Schrift und Überschriften */
+.tagebuch h2,
+.tagebuch h3,
+.tagebuch h4 {
+  color: var(--gold);
+}
+
+.tagebuch h2 small {
+  color: var(--tinte-leise);
+}
+
+.tagebuch h2 {
+  background: linear-gradient(90deg, var(--gold), rgb(217 167 90 / 0)) bottom left / 70% 1px no-repeat;
+}
+
+.tagebuch article > h3:first-child {
+  background:
+    radial-gradient(circle, var(--gold) 0 3px, transparent 3.5px) left calc(35% - 3px) bottom -3px / 7px 7px no-repeat,
+    linear-gradient(90deg, var(--gold), rgb(217 167 90 / 0)) bottom left / 70% 1px no-repeat;
+}
+
+.tagebuch .links h3 {
+  color: var(--rot);
+}
+
+.tagebuch button:focus-visible {
+  outline-color: var(--gold);
+}
+
+/* Questliste */
+.tagebuch .links li button {
+  border-bottom-color: var(--linie);
+  color: var(--tinte);
+}
+
+.tagebuch .links li button:hover {
+  background: rgb(217 167 90 / 0.07);
+}
+
+.tagebuch .links li button[aria-pressed='true'] {
+  border-color: rgb(217 167 90 / 0.5);
+  background: linear-gradient(90deg, rgb(217 167 90 / 0.16), rgb(217 167 90 / 0.03));
+}
+
+.tagebuch .links button.offen {
+  color: var(--tinte);
+  font-style: normal;
+}
+
+.tagebuch .links .verborgen span {
+  color: rgb(228 213 183 / 0.38);
+}
+
+.tagebuch .links .fertig span,
+.tagebuch ol .fertig {
+  color: rgb(228 213 183 / 0.45);
+}
+
+.tagebuch .links .punkt {
+  border-color: rgb(228 213 183 / 0.35);
+  color: #1e130b;
+}
+
+.tagebuch .links .aktiv .punkt { border-color: #6fb0e8; background: radial-gradient(circle, #6fb0e8 0 35%, transparent 40%); }
+.tagebuch .links .offen .punkt { border-color: var(--gold); background: radial-gradient(circle, var(--gold) 0 35%, transparent 40%); }
+.tagebuch .links .fertig .punkt { border-color: #7cc46a; background: #7cc46a; }
+.tagebuch .links .fehl .punkt { border-color: #e0664c; background: #e0664c; }
+.tagebuch .links .verborgen .punkt { color: rgb(228 213 183 / 0.4); background: none; }
+.tagebuch .links .verfolgt .punkt { box-shadow: 0 0 0 3px rgb(217 167 90 / 0.35), 0 0 10px rgb(240 201 135 / 0.5); }
+
+.verfolgtzeichen {
+  color: var(--gold-hell);
+}
+
+/* Stempel: helle Farben auf dunklem Grund */
+.siegel,
+.tagebuch .merkmale .siegel {
+  background: color-mix(in srgb, var(--farbe) 16%, transparent);
+  box-shadow: none;
+}
+
+.tagebuch .siegel.aktiv { --farbe: #7fbdf0; }
+.tagebuch .siegel.offen { --farbe: #e8b45e; }
+.tagebuch .siegel.fertig { --farbe: #8fd67c; }
+.tagebuch .siegel.fehl { --farbe: #f07a5e; }
+.tagebuch .siegel.verborgen { --farbe: #a8998a; }
+
+/* Balken */
+.minibalken,
+.fortschritt {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.fortschritt {
+  border-color: rgb(217 167 90 / 0.35);
+}
+
+.minibalken u,
+.fortschritt i {
+  background: linear-gradient(90deg, #a8742f, var(--gold-hell));
+}
+
+/* Gesamtfortschritt */
+.tagebuch .summe {
+  border-top-color: var(--linie);
+  color: var(--tinte-leise);
+}
+
+.tagebuch .summe small {
+  color: var(--rot);
+}
+
+/* Rechte Seite */
+.tagebuch .merkmale {
+  color: var(--tinte-leise);
+}
+
+
+.tagebuch .zielzeile {
+  border-left-color: var(--gold);
+  background: rgb(217 167 90 / 0.08);
+}
+
+.tagebuch .zielzeile b,
+.tagebuch article p > b:first-child {
+  color: var(--gold);
+}
+
+.tagebuch .schritte li::before {
+  border-color: rgb(228 213 183 / 0.4);
+}
+
+.tagebuch .schritte li.fertig::before {
+  border-color: #7cc46a;
+  background: #7cc46a;
+  color: #1e130b;
+}
+
+.tagebuch .lohn li {
+  border-color: rgb(217 167 90 / 0.4);
+  background: rgb(217 167 90 / 0.08);
+  color: var(--tinte);
+}
+
+.tagebuch .buchnotiz,
+.tagebuch .rolle,
+.tagebuch article .offen {
+  color: var(--tinte-leise);
+}
+
+/* Knöpfe unten */
+.tagebuch .verfolgen {
+  border-color: rgb(217 167 90 / 0.6);
+  background: rgb(217 167 90 / 0.1);
+  color: var(--gold-hell);
+}
+
+.tagebuch .verfolgen:hover {
+  background: rgb(217 167 90 / 0.2);
+}
+
+.tagebuch .buchfuss .verfolgen[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: linear-gradient(#e2b86c, #b98a42);
+  color: #1e130b;
+}
+
+.tagebuch .buchfuss .verfolgen[aria-pressed='true']:hover {
+  background: linear-gradient(#ecc57e, #c69650);
+}
+
+.tagebuch .zu {
+  border: 1px solid #c0533c;
+  background: #7a2416;
+  color: #f6e6c8;
+}
+
+.tagebuch .zu:hover {
+  background: #93301f;
+}
+
+/* Personen und Ruhm auf der linken Seite */
+.tagebuch .links li button.aktiv span {
+  color: var(--tinte);
+}
+
+/* Personen und Ruhm: Einträge ohne Statuspunkt bleiben einspaltig */
+.tagebuch .links li button:not(:has(> .punkt)) {
+  display: block;
+}
+
+.tagebuch .links li button:not(:has(> .punkt)) small {
+  display: block;
+  color: var(--tinte-leise);
+}
+
+.tagebuch p.summe {
+  display: block;
+}
+
+.lesezeichen .ruhm[aria-pressed='true'] {
+  background: linear-gradient(#e2b86c, #b98a42);
+  color: #1e130b;
+}
+
+/* Stempel in der Liste gut lesbar */
+.tagebuch .links .offen small,
+.tagebuch .links .fehl small {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.tagebuch .siegel {
+  color: var(--farbe);
+  font-style: normal;
+}
+
+/* Überschriften der linken Seite größer und fett */
+.tagebuch .links h3 {
+  margin: 1.1rem 0 0.4rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.tagebuch .summe small {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.tagebuch .links li button {
+  padding-block: 0.2rem;
+}
+
+.tagebuch .links h3 {
+  margin-top: 0.85rem;
+}
+
+/* Rechte Buchseite: „Hauptquest“ rot, Schwierigkeit in eigener Zeile */
+.tagebuch .merkmale {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+}
+
+.tagebuch .merkmale .questart {
+  color: var(--rot);
+  font-weight: 700;
+}
+
+/* Hauptquest etwas größer; Schwierigkeit: Leicht wie bisher, Mittel gelb, Schwer rot */
+.tagebuch .merkmale .questart {
+  font-size: 1.2rem;
+}
+
+.tagebuch .schwierigkeit b {
+  font-weight: inherit;
+}
+
+.tagebuch .schwierigkeit .stufe2 {
+  color: #f2cf4a;
+  font-weight: 700;
+}
+
+.tagebuch .schwierigkeit .stufe3 {
+  color: #e8553c;
+  font-weight: 700;
+}
+
+/* Pause oben rechts: Kapitel, Uhrzeit und Wetter als Kacheln */
+.pauselage {
+  display: flex;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.lagekachel {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgb(255 181 112 / 0.25);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgb(255 181 112 / 0.08), rgb(255 255 255 / 0.02));
+  line-height: 1.15;
+  text-align: left;
+}
+
+.lagekachel small {
+  display: block;
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lagekachel b {
+  display: block;
+  font-weight: 600;
+}
+
+.kapitelkachel {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.15rem;
+  max-width: 19rem;
+}
+
+.kapitelkachel b {
+  color: #ffd9a8;
+  font-size: 1.02rem;
+}
+
+.lagekachel i {
+  display: grid;
+  place-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: rgb(255 181 112 / 0.14);
+  color: #ffcf7a;
+  font-size: 1.25rem;
+  font-style: normal;
+}
+
+.uhrkachel b {
+  color: #fff1d6;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.uhrkachel small {
+  margin-top: 0.1rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.85rem;
+}
+
+.wetterkachel i {
+  background: rgb(143 208 255 / 0.12);
+  color: #b8e0ff;
+}
+
+.wetterkachel b {
+  font-size: 1.02rem;
+}
+
+@media (max-width: 1100px) {
+  .kapitelkachel {
+    max-width: 13rem;
+  }
+
+  .lagekachel {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* Kacheln flach halten, damit das Pausenfenster nicht wächst */
+.lagekachel {
+  padding-block: 0.3rem;
+}
+
+.lagekachel i {
+  width: 1.85rem;
+  height: 1.85rem;
+  font-size: 1.05rem;
+}
+
+.uhrkachel b {
+  font-size: 1.25rem;
+}
+
+.uhrkachel small {
+  margin-top: 0;
+  font-size: 0.78rem;
+}
+
+.lagekachel small {
+  font-size: 0.7rem;
+}
+
+.kapitelkachel b,
+.wetterkachel b {
+  font-size: 0.95rem;
+}
+
+.pause header {
+  padding-bottom: 0.7rem;
+}
+
+.lagekachel {
+  padding-block: 0.18rem;
+}
+
+/* ---------- Kopf rechts: Fähigkeitspunkte und Spielzeit übereinander ---------- */
+.koennen .kopfrechts {
+  justify-self: end;
+  display: grid;
+  gap: 0.35rem;
+  width: clamp(12rem, 19vw, 18rem);
+}
+
+.koennen .kopfrechts .punktekasten {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  width: auto;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgb(34 26 18 / 0.92), rgb(12 9 7 / 0.92));
+  text-align: left;
+}
+
+.koennen .kopfrechts .punktekasten small:first-child {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.koennen .kopfrechts .punktekasten b {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.koennen .kopfrechts .punktekasten small:last-child {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.spielzeitkasten {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid rgb(143 200 230 / 0.4);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgb(22 28 34 / 0.92), rgb(9 11 14 / 0.92));
+  color: #cfe6f4;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.spielzeitkasten svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: #8fc8e6;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.spielzeitkasten small {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.spielzeitkasten b {
+  color: #f4ede2;
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Inventar, schöner ---------- */
+.inventar .angelegt,
+.inventar .tasche {
+  border-color: rgb(255 181 112 / 0.22);
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 181 112 / 0.07), transparent 70%),
+    linear-gradient(180deg, rgb(26 20 15 / 0.95), rgb(11 9 7 / 0.95));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 14px 34px rgb(0 0 0 / 0.45);
+}
+
+.inventar h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 0;
+  letter-spacing: 0.03em;
+}
+
+.inventar h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(255 181 112 / 0.5), transparent);
+}
+
+.inventar .plaetze li {
+  padding: 0.25rem;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.025);
+}
+
+.inventar .feld {
+  border-radius: 8px;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.inventar .raster .feld:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.inventar .raster li.frei {
+  border-color: rgb(255 255 255 / 0.05);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.28);
+}
+
+.inventar .kennwerte {
+  gap: 0.35rem;
+}
+
+.inventar .kennwerte div {
+  align-items: baseline;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.03);
+}
+
+.inventar .kennwerte dd {
+  font-weight: 700;
+}
+
+.inventar .faecher button {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+}
+
+.inventar .faecher button[aria-pressed='true'] {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--farbe) 30%, transparent);
+}
+
+.inventar .beschreibung {
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.4);
+}
+
+.inventar .beschreibung .gross {
+  border-radius: 10px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--farbe) 16%, transparent), transparent 70%);
+}
+
+.inventar .wirkung li::marker {
+  color: color-mix(in srgb, #8fd88a 70%, transparent);
+}
+
+.inventar .geld {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  opacity: 1;
+}
+
+.inventar .muenzchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.35rem;
+  border: 1px solid rgb(242 207 74 / 0.45);
+  border-radius: 999px;
+  background: rgb(242 207 74 / 0.08);
+  color: #f2e3b0;
+}
+
+.inventar .muenzchip i {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #e0a93a 55%, #8a5a16);
+  box-shadow: 0 0 6px rgb(242 207 74 / 0.5);
+}
+
+.inventar .muenzchip b {
+  color: #ffd76a;
+  font-size: 1rem;
+}
+
+.inventar .geld .tasten {
+  opacity: 0.75;
+}
+
+/* Inventar passt bei 720 Pixel Höhe ohne Scrollen */
+@media (max-height: 760px) {
+  .koennen {
+    gap: 0.7rem;
+  }
+
+  .inventar .angelegt h3 + * {
+    margin-bottom: 0.6rem;
+  }
+
+  .inventar .plaetze {
+    gap: 0.35rem 0.5rem;
+  }
+}
+
+/* Kästen oben rechts: Beschriftung oben, Wert darunter oder rechts */
+.koennen .kopfrechts .punktekasten small:first-child,
+.spielzeitkasten small {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.spielzeitkasten {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.6rem;
+  row-gap: 0;
+}
+
+.spielzeitkasten svg {
+  grid-row: 1 / 3;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.spielzeitkasten small,
+.spielzeitkasten b {
+  grid-column: 2;
+}
+
+.platzfortschritt i {
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* Schmale Fenster: Inventar trotzdem in zwei Spalten */
+@media (max-width: 1100px) {
+  .inventar {
+    grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .inventar .angelegt {
+    display: block;
+    padding: 0.6rem 0.7rem;
+  }
+
+  .inventar .tasche {
+    padding: 0.6rem 0.7rem;
+  }
+
+  .inventar .plaetze li {
+    gap: 0.35rem;
+    font-size: 0.8rem;
+  }
+
+  .inventar .plaetze .feld {
+    width: 2.3rem;
+  }
+
+  .inventar .kennwerte {
+    gap: 0.25rem;
+  }
+
+  .inventar .kennwerte div {
+    padding: 0.2rem 0.4rem;
+  }
+
+  .inventar .kennwerte dt {
+    font-size: 0.75rem;
+  }
+
+  .inventar .tasche-innen {
+    grid-template-columns: minmax(0, 1fr) 12.5rem;
+    gap: 0.6rem;
+  }
+
+  .inventar .raster {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    max-height: calc(100vh - 20rem);
+  }
+
+  .inventar .faecher button {
+    padding: 0.15rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .inventar .beschreibung {
+    font-size: 0.85rem;
+  }
+}
+
+/* ---------- Spielstände speichern und laden ---------- */
+.speicherfenster {
+  width: min(48rem, 100%);
+  padding: 1.4rem 1.6rem 1.3rem;
+  border-color: rgb(255 181 112 / 0.35);
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 45% at 50% 0%, rgb(255 181 112 / 0.1), transparent 70%),
+    linear-gradient(180deg, rgb(28 22 17 / 0.97), rgb(14 12 10 / 0.97));
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.speicherfenster header {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+}
+
+.speicherfenster .zierlinie {
+  position: relative;
+  width: min(22rem, 70%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 181 112 / 0.6), transparent);
+}
+
+.speicherfenster .zierlinie i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid #ffb570;
+  background: #1c1510;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.speicherfenster .zeichen {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Aktueller Stand im Kopf */
+.jetztstand {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0.2rem 0 0;
+}
+
+.jetztstand > span {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  padding: 0.35rem 1rem 0.35rem 0.6rem;
+  border: 1px solid rgb(255 181 112 / 0.3);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.035);
+  line-height: 1.1;
+  text-align: left;
+}
+
+.jetztstand > span > :first-child {
+  grid-row: 1 / 3;
+}
+
+.jetztstand .zeichen {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: #8fc8e6;
+}
+
+.jetztstand small {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.jetztstand b {
+  color: #ffd2a6;
+  font-size: 1.25rem;
+}
+
+.miniring {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #1c1510 54%, transparent 56%),
+    conic-gradient(#ffb570 calc(var(--p) * 1%), rgb(255 255 255 / 0.12) 0);
+}
+
+/* Die drei Karten */
+.speicherliste {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.1rem 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spielkarte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid rgb(255 181 112 / 0.28);
+  border-left: 4px solid #ffb570;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, rgb(255 181 112 / 0.08), transparent 45%),
+    linear-gradient(180deg, rgb(36 28 21 / 0.95), rgb(16 13 10 / 0.95));
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.spielkarte:hover {
+  border-color: rgb(255 181 112 / 0.6);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.45), 0 0 18px rgb(255 181 112 / 0.12);
+  transform: translateY(-1px);
+}
+
+.spielkarte.leer {
+  border: 1px dashed rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.02);
+  box-shadow: none;
+}
+
+.spielkarte.gefragt {
+  border-color: #f08a76;
+  border-left-color: #f08a76;
+  box-shadow: 0 0 20px rgb(240 138 118 / 0.3);
+}
+
+/* Fortschrittsring links */
+.kartenring {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  background: conic-gradient(#ffb570 calc(var(--p, 0) * 1%), rgb(255 255 255 / 0.1) 0);
+  box-shadow: 0 0 14px rgb(255 181 112 / 0.15);
+}
+
+.kartenring > span {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2a2018, #130f0b);
+  line-height: 1;
+}
+
+.kartenring b {
+  color: #ffd2a6;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kartenring b i {
+  margin-left: 1px;
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+.kartenring small {
+  margin-top: 0.2rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.leer .kartenring {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: none;
+}
+
+.leer .kartenring .zeichen {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: rgb(255 255 255 / 0.35);
+}
+
+/* Text in der Mitte */
+.karteninhalt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.2rem;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.kartenkopf {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.platzmarke {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.kartenkapitel {
+  color: #ffb570;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.karteninhalt strong {
+  overflow: hidden;
+  color: #f4ede2;
+  font-size: 1.2rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leer .karteninhalt strong {
+  color: rgb(244 237 226 / 0.5);
+  font-weight: 500;
+}
+
+.karteninhalt > small {
+  font-size: 0.85rem;
+  opacity: 0.55;
+}
+
+.kartenwerte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+}
+
+.kartenwerte em {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.06);
+  font-size: 0.82rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.kartenwerte em:nth-child(1) .zeichen { color: #f2cf4a; }
+.kartenwerte em:nth-child(2) .zeichen { color: #8fc8e6; }
+.kartenwerte em:nth-child(3) .zeichen { color: #c9b39a; }
+
+/* Knöpfe rechts */
+.kartenknopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 9rem;
+  margin: 0;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.kartenknopf .zeichen {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.kartenknopf.neu:not(:disabled) {
+  border-color: #ffb570;
+  background: linear-gradient(180deg, #ffc58c, #e8975a);
+  color: #24170c;
+  box-shadow: 0 4px 14px rgb(255 181 112 / 0.25);
+}
+
+.kartenknopf.neu:not(:disabled):hover {
+  background: linear-gradient(180deg, #ffd3a6, #f0a66c);
+}
+
+.kartenknopf.ueber {
+  border-color: rgb(240 138 118 / 0.65);
+  background: rgb(240 138 118 / 0.1);
+  color: #f6c0b3;
+}
+
+.kartenknopf.ueber:hover {
+  background: rgb(240 138 118 / 0.2);
+}
+
+.kartenknopf:disabled {
+  opacity: 0.28;
+}
+
+.speicherhinweis {
+  max-width: 36rem;
+  font-size: 0.9rem;
+  opacity: 0.65;
+}
+
+.speicherhinweis.meldung {
+  color: #8fd88a;
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* Rückfrage vor dem Überschreiben */
+.speicherfenster .rueckfrage {
+  max-width: 36rem;
+  margin: 0 auto 0.8rem;
+}
+
+.speicherfenster .janein {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.speicherfenster .janein button {
+  min-width: 6.5rem;
+}
+
+@media (max-height: 700px) {
+  .speicherfenster {
+    padding-block: 1rem;
+  }
+
+  .speicherliste {
+    gap: 0.45rem;
+    margin-block: 0.8rem 0.6rem;
+  }
+
+  .spielkarte {
+    padding-block: 0.55rem;
+  }
+
+  .kartenring {
+    width: 3.9rem;
+    height: 3.9rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .spielkarte {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .kartenknopf {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Fähigkeitspunkte: Beschriftung stößt nicht an die Zahl */
+.koennen .kopfrechts .punktekasten {
+  column-gap: 0.8rem;
+}
+
+.koennen .kopfrechts .punktekasten small:first-child {
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.inventar .kennwerte dt,
+.inventar .kennwerte dd {
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .inventar .raster {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .inventar .kennwerte {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Niedrige Fenster: Kopf und Ränder enger, damit nichts scrollt */
+@media (max-height: 700px) {
+  .koennen {
+    gap: 0.5rem;
+    padding-block: 0.8rem;
+  }
+
+  .koennen .kopfzeile h2 {
+    font-size: 2.4rem;
+  }
+
+  .koennen .reiter button {
+    padding-block: 0.3rem;
+  }
+
+  .inventar .angelegt,
+  .inventar .tasche {
+    padding-block: 0.5rem;
+  }
+
+  .inventar h3 {
+    margin-bottom: 0.35rem;
+  }
+
+  .inventar .plaetze .feld {
+    width: 2.1rem;
+  }
+
+  .inventar .kennwerte div {
+    padding-block: 0.1rem;
+  }
+
+  .inventar .raster {
+    max-height: calc(100vh - 17rem);
+  }
+}
+
+@media (max-width: 1100px) {
+  .inventar {
+    grid-template-columns: minmax(16rem, 18.5rem) minmax(0, 1fr);
+  }
+
+  .inventar .kennwerte {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .inventar .kennwerte dt {
+    font-size: 0.72rem;
+  }
+
+  .inventar .kennwerte dd {
+    font-size: 0.9rem;
+  }
+}
+
+/* Speicherkarten: Platznummer links, Gesamtfortschritt bei den Werten, Löschen neben dem Hauptknopf */
+.speicherfenster {
+  width: min(56rem, 100%);
+}
+
+.kartennummer {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border: 1px solid rgb(255 181 112 / 0.45);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 30%, #2e2219, #140f0b);
+  line-height: 1;
+}
+
+.kartennummer small {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.kartennummer b {
+  margin-top: 0.1rem;
+  color: #ffb570;
+  font-size: 1.6rem;
+}
+
+.leer .kartennummer {
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.03);
+}
+
+.leer .kartennummer b {
+  color: rgb(255 255 255 / 0.4);
+}
+
+.kartenkapitel {
+  font-size: 1rem;
+}
+
+.kartenwerte .kartenfortschritt {
+  border: 1px solid rgb(255 181 112 / 0.35);
+  background: rgb(255 181 112 / 0.1);
+}
+
+.kartenfortschritt .miniring {
+  width: 1rem;
+  height: 1rem;
+  background:
+    radial-gradient(circle, #2a1f16 48%, transparent 52%),
+    conic-gradient(#ffb570 calc(var(--p) * 1%), rgb(255 255 255 / 0.15) 0);
+}
+
+.kartenfortschritt b {
+  color: #ffd2a6;
+}
+
+.kartenknoepfe {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.kartenknopf {
+  min-width: 0;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.kartenknopf.loeschen {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.03);
+  color: rgb(230 235 242 / 0.75);
+  font-weight: 500;
+}
+
+.kartenknopf.loeschen:hover {
+  border-color: rgb(224 82 74 / 0.7);
+  background: rgb(224 82 74 / 0.14);
+  color: #f6b0a8;
+}
+
+.spielkarte.gefragt.loeschen {
+  border-color: #e0524a;
+  border-left-color: #e0524a;
+  box-shadow: 0 0 20px rgb(224 82 74 / 0.35);
+}
+
+@media (max-width: 900px) {
+  .kartenknoepfe {
+    flex-direction: column;
+  }
+}
+
+/* Überschreiben grün, Löschen rot */
+.kartenknopf.ueber {
+  border-color: rgb(110 200 120 / 0.75);
+  background: linear-gradient(180deg, rgb(110 200 120 / 0.28), rgb(60 140 70 / 0.22));
+  color: #c4f0c4;
+}
+
+.kartenknopf.ueber:hover {
+  background: linear-gradient(180deg, rgb(110 200 120 / 0.42), rgb(60 140 70 / 0.32));
+}
+
+.kartenknopf.loeschen {
+  border-color: rgb(224 82 74 / 0.75);
+  background: linear-gradient(180deg, rgb(224 82 74 / 0.28), rgb(160 50 44 / 0.22));
+  color: #ffc2bc;
+  font-weight: 600;
+}
+
+.kartenknopf.loeschen:hover {
+  border-color: #e0524a;
+  background: linear-gradient(180deg, rgb(224 82 74 / 0.42), rgb(160 50 44 / 0.32));
+  color: #ffd6d2;
+}
+
+.spielkarte.gefragt.ueber {
+  border-color: #6ec878;
+  border-left-color: #6ec878;
+  box-shadow: 0 0 20px rgb(110 200 120 / 0.3);
+}
+
+@media (max-height: 700px) {
+  .speicherfenster h2 {
+    font-size: 1.9rem;
+  }
+
+  .speicherfenster header {
+    gap: 0.4rem;
+  }
+
+  .speicherfenster .rueckfrage {
+    margin-bottom: 0.5rem;
+    padding-block: 0.5rem;
+  }
+}
+
+/* Karte: links Kapitel, Titel und Gesamtfortschritt, rechts die Werte untereinander */
+.spielkarte:not(.leer) .karteninhalt {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'kopf werte'
+    'titel werte'
+    'fortschritt werte';
+  column-gap: 1rem;
+  align-items: center;
+}
+
+.spielkarte:not(.leer) .kartenkopf { grid-area: kopf; }
+.spielkarte:not(.leer) .karteninhalt strong { grid-area: titel; }
+
+.spielkarte .kartenwerte {
+  grid-area: werte;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.spielkarte .kartenwerte em {
+  font-size: 0.85rem;
+}
+
+.spielkarte .kartenfortschritt {
+  grid-area: fortschritt;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 0.55rem;
+  row-gap: 0.2rem;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.7rem 0.45rem 0.45rem;
+  border: 1px solid rgb(255 181 112 / 0.35);
+  border-radius: 10px;
+  background: rgb(255 181 112 / 0.08);
+}
+
+.spielkarte .kartenfortschritt .miniring {
+  grid-row: 1 / 3;
+  width: 2.1rem;
+  height: 2.1rem;
+  background:
+    radial-gradient(circle, #241a12 54%, transparent 57%),
+    conic-gradient(#ffb570 calc(var(--p) * 1%), rgb(255 255 255 / 0.14) 0);
+}
+
+.spielkarte .kartenfortschritt > span {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.spielkarte .kartenfortschritt b {
+  color: #ffd2a6;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.spielkarte .kartenfortschritt u {
+  grid-column: 2 / 4;
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  text-decoration: none;
+}
+
+.spielkarte .kartenfortschritt s {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c77d3a, #ffb570);
+}
+
+.kartenknoepfe {
+  flex-direction: column;
+}
+
+.kartenknopf {
+  justify-content: flex-start;
+}
+
+/* Stufe, Spielzeit und Datum etwas größer */
+.spielkarte .kartenwerte {
+  gap: 0.3rem;
+}
+
+.spielkarte .kartenwerte em {
+  gap: 0.45rem;
+  padding: 0.18rem 0.65rem;
+  font-size: 0.98rem;
+}
+
+.spielkarte .kartenwerte .zeichen {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@media (max-height: 700px) {
+  .spielkarte .kartenwerte {
+    gap: 0.2rem;
+  }
+
+  .spielkarte .kartenwerte em {
+    padding-block: 0.08rem;
+  }
+
+  .spielkarte .kartenfortschritt {
+    margin-top: 0.2rem;
+    padding-block: 0.25rem 0.35rem;
+  }
+}
+
+/* Lorian Schattenfels auf dem Titelbild: blaues Kästchen */
+.titelbild button.blau {
+  border-color: #5b8fd6;
+  background: rgb(38 74 130 / 0.75);
+  color: #eaf2ff;
+}
+
+.titelbild button.blau:hover {
+  border-color: #9cc2f5;
+  background: rgb(52 96 165 / 0.85);
+}
+
+/* ---------- Konto: oben rechts auf dem Titelbild ---------- */
+.kontoleiste {
+  position: absolute;
+  z-index: 2;
+  top: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.kontoleiste button {
+  min-height: 2.4rem;
+  padding-inline: 1rem;
+  font-size: 1.05rem;
+}
+
+.kontoleiste .angemeldet {
+  margin-right: 0.3rem;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+}
+
+.kontoleiste em,
+.mitgliederfenster td em {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #5b8fd6;
+  color: #fff;
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.kontoformular {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: left;
+}
+
+.kontoformular h2 {
+  text-align: center;
+}
+
+.kontoformular label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 1.05rem;
+}
+
+.kontoformular input {
+  min-height: 2.6rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgb(230 235 242 / 0.3);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.35);
+  color: inherit;
+  font: inherit;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+.kontoformular input:focus-visible {
+  outline: 2px solid #ffb570;
+  outline-offset: 1px;
+}
+
+.kontoformular small {
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.88rem;
+}
+
+.kontoformular nav {
+  justify-content: flex-start;
+}
+
+/* rechts unten: Registrieren bzw. Einloggen, darunter Passwort vergessen */
+.kontoformular .wechsel {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.kontoformular .wechsel button {
+  min-height: 0;
+  padding: 0.2rem 0;
+  border-color: transparent;
+  background: none;
+  font-size: 0.95rem;
+  text-decoration: underline;
+}
+
+.kontoformular .wechsel button:hover:not(:disabled) {
+  border-color: transparent;
+  color: #ffb570;
+}
+
+.kontoformular .hinweis {
+  max-width: none;
+  margin: 0;
+  font-size: 1.05rem;
+  text-align: left;
+}
+
+.kontoformular .fehler,
+.mitgliederfenster .fehler {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #e05a4f;
+  background: rgb(224 90 79 / 0.12);
+  color: #ffb3ab;
+  font-size: 1rem;
+}
+
+.mitgliederfenster {
+  width: min(78rem, 100%);
+}
+
+.mitgliederfenster .zusammenfassung {
+  margin: 0.4rem 0 1rem;
+  max-width: none;
+  color: rgb(230 235 242 / 0.7);
+  font-size: 1rem;
+}
+
+.mitgliederfenster .tabellenrahmen {
+  max-height: 60vh;
+  overflow: auto;
+  margin-bottom: 1rem;
+}
+
+.mitgliederfenster table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+  text-align: left;
+}
+
+.mitgliederfenster th {
+  position: sticky;
+  top: 0;
+  padding: 0.5rem 0.7rem;
+  background: #1c1a18;
+  color: #ffb570;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mitgliederfenster td {
+  padding: 0.5rem 0.7rem;
+  border-top: 1px solid rgb(230 235 242 / 0.1);
+  white-space: nowrap;
+}
+
+.mitgliederfenster td.online {
+  color: #4cd964;
+  font-weight: 700;
+}
+
+.mitgliederfenster td.offline {
+  color: #ff5a4f;
+  font-weight: 700;
 }

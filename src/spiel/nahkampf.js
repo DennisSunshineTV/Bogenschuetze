@@ -202,6 +202,7 @@ export class Nahkampf {
       spiel.laerm(ort, folge === 'hinterhalt' ? 6 : 12, true, false, 'kampf')
       if (hieb.schwer && spiel.gegner.includes(g)) spiel.zaehle('wucht')
       if (folge === 'hinterhalt') spiel.zaehle('hinterhalt')
+      else if (spiel.gegner.includes(g)) spiel.zaehle('hiebe') // offener Kampf, zählt für „Dein Weg“
       if (i === 0 && this.folge === 2 && !hieb.schwer && spiel.gegner.includes(g)) spiel.zaehle('folge')
       ton.spiele(folge === 'hinterhalt' ? 'kopf' : 'treffer')
       spiel.zeigeTreffer(folge === 'hinterhalt' || (kontert && i === 0) ? 'kopf' : 'koerper')

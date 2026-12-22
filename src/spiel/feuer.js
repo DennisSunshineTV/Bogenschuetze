@@ -45,14 +45,18 @@ const RAUCH = /* glsl */ `
   }
 `
 
-// Heller Rauch aus Schornsteinen
+// Tageshelligkeit für den Schornsteinrauch (0.2 nachts bis 1 mittags), setzt himmelslauf.js
+export const RAUCHLICHT = { value: 1 }
+
+// Heller Rauch aus Schornsteinen; nachts dunkel, sonst leuchtet er
 const KAMIN = /* glsl */ `
+  uniform float hell;
   varying float vAlter, vZ, vNebel;
   void main() {
     vec2 q = gl_PointCoord - 0.5;
     float l = length(q + 0.05 * vec2(sin(q.y * 14.0 + vZ * 20.0), cos(q.x * 13.0 + vZ * 30.0)));
     float a = smoothstep(0.5, 0.05, l) * smoothstep(0.0, 0.15, vAlter) * pow(1.0 - vAlter, 1.5) * 0.42;
-    vec3 f = mix(vec3(0.55, 0.52, 0.48), vec3(0.95, 0.9, 0.82), smoothstep(0.0, 0.5, vAlter));
+    vec3 f = mix(vec3(0.55, 0.52, 0.48), vec3(0.95, 0.9, 0.82), smoothstep(0.0, 0.5, vAlter)) * hell;
     gl_FragColor = vec4(f, a * mix(0.35, 1.0, vNebel));
   }
 `
@@ -91,6 +95,7 @@ function wolke(quellen, jeQuelle, fragment, werte, additiv) {
       groesse: { value: werte.groesse },
       wind: { value: werte.wind },
       streu: { value: werte.streu },
+      hell: RAUCHLICHT,
     },
     transparent: true,
     depthWrite: false,

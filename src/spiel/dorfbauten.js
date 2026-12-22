@@ -28,6 +28,7 @@ export class Dorfbauten extends Waldbauten {
     M.obst = new THREE.MeshStandardMaterial({ color: 0x9c3d22, roughness: 0.7 })
     M.wasser = new THREE.MeshStandardMaterial({ color: 0x5f7d85, roughness: 0.15 })
     M.warm = new THREE.MeshBasicMaterial({ color: 0xc9772c })
+    M.warm.userData.nachtglanz = true // leuchtet nachts kräftig (himmelslauf.js)
   }
 
   /** Bewachsenes Dach: in Flecken wächst Moos. */

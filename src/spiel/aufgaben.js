@@ -53,6 +53,8 @@ export function gebietStand(kapitel, stand) {
     quests: quests.filter((x) => x.s !== 'verborgen').map(({ q, s, anteil }) => ({ id: q.id, name: q.name, s, anteil })),
     questzahl: [quests.filter((x) => x.s === 'fertig').length, quests.length],
     orte: [orte, kap.ORTE.length],
+    // Namen der schon besuchten Orte (die übrigen bleiben ungenannt)
+    ortNamen: kap.ORTE.filter((o) => menge.orte.has(o.id)).map((o) => o.name),
     chronik: menge.erledigt.has('chronik'),
     laeden: kap.PUNKTE.some((p) => p.laden),
   }

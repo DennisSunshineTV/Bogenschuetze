@@ -1,47 +1,85 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { AUSRUESTUNG } from '../charakter/ausruestung.js'
+import { AUSRUESTUNG, zeichenVon } from '../charakter/ausruestung.js'
 import { PFEILARTEN, PFEILE } from '../charakter/bogen.js'
 import { kapitelNummer } from '../kapitel/index.js'
 import { STUFEN, belohnungText } from '../quests/plan.js'
 import { Spiel } from '../spiel/spiel.js'
 import Handel from './Handel.jsx'
 import Koennen from './Koennen.jsx'
+import Minimap from './Minimap.jsx'
 import Optionen from './Optionen.jsx'
 import Speicherplaetze from './Speicherplaetze.jsx'
+import Symbol from './Symbol.jsx'
 import Tagebuch from './Tagebuch.jsx'
 import Tipps from './Tipps.jsx'
+import { schalteVollbild, useVollbild, vollbildMoeglich } from './vollbild.js'
+import { wendeHudAn } from './hudgroesse.js'
+import Versteck from './Versteck.jsx'
 import Weltkarte from './Weltkarte.jsx'
+import Gebietskarte from './Gebietskarte.jsx'
 import './spiel.css'
 
+// Steuerung nach Themen, im Raster zeilenweise: oben Bewegung, Bogen, Vorräte, unten Schleichen, Nahkampf, Menüs. tasten: Liste von Alternativen (dazwischen steht „oder“), jede eine Folge von Tasten.
+// ML, MR, MM, RAD: linke, rechte, mittlere Maustaste, Mausrad. „halten“ steht klein hinter der Taste.
 const STEUERUNG = [
-  ['W A S D', 'Laufen'],
-  ['Umschalt', 'Rennen'],
-  ['C', 'Schleichen: lautlos und schwerer zu sehen'],
-  ['T halten, dann loslassen', 'Stein werfen, lenkt Wachen ab'],
-  ['N', 'Pfeifen, lockt Wachen an'],
-  ['Leertaste', 'Springen'],
-  ['Rechte Maustaste halten', 'Bogen anlegen und spannen'],
-  ['Linke Maustaste', 'Pfeil abschießen'],
-  ['Mausrad beim Zielen', 'Zielzoom'],
-  ['R', 'Pfeil nachlegen'],
-  ['Q', 'Pfeiltyp wechseln'],
-  ['B', 'Bogen oder Armbrust wechseln'],
-  ['Linke Maustaste ohne Bogen', 'Leichter Angriff'],
-  ['Linke Maustaste halten oder F', 'Schwerer Angriff'],
-  ['V oder mittlere Maustaste halten', 'Blocken, im letzten Moment: kontern'],
-  ['X', 'Ausweichen, beim Zielen auch Leertaste'],
-  ['G oder Mausrad', 'Nahkampfwaffe wechseln'],
-  ['E', 'Benutzen, verstecken, lautlos ausschalten'],
-  ['H', 'Heilkraut nehmen'],
-  ['U', 'Heiltrank trinken'],
-  ['O', 'Nebeltrank: kurze Zeit kaum zu sehen'],
-  ['K', 'Essen'],
-  ['L', 'Falle auslegen, mit E wieder aufheben'],
-  ['Tab', 'Inventar'],
-  ['J', 'Questtagebuch'],
-  ['M', 'Karte'],
-  ['I', 'Fähigkeiten, Inventar und Herausforderungen'],
-  ['Esc', 'Pause'],
+  {
+    titel: 'Bewegung', zeichen: '➶',
+    zeilen: [
+      [[['W', 'A', 'S', 'D']], 'Laufen'],
+      [[['Umschalt']], 'Rennen'],
+      [[['Leertaste']], 'Springen'],
+      [[['X']], 'Ausweichen', 'Beim Zielen auch Leertaste'],
+    ],
+  },
+  {
+    titel: 'Bogen', zeichen: '➹',
+    zeilen: [
+      [[['MR', 'halten']], 'Bogen anlegen und spannen'],
+      [[['ML']], 'Pfeil abschießen'],
+      [[['RAD']], 'Zielzoom', 'Mausrad beim Zielen'],
+      [[['R']], 'Pfeil nachlegen'],
+      [[['Q'], ['RAD']], 'Pfeiltyp wechseln', 'Mausrad: vor und zurück'],
+      [[['Tab']], 'Waffe wechseln', 'B: Bogen/Armbrust, G: Nahkampf'],
+    ],
+  },
+  {
+    titel: 'Vorräte und Welt', zeichen: '✚',
+    zeilen: [
+      [[['E']], 'Benutzen, sprechen, aufheben'],
+      [[['H']], 'Heilkraut nehmen'],
+      [[['U']], 'Heiltrank trinken'],
+      [[['O']], 'Nebeltrank', 'Kurze Zeit kaum zu sehen'],
+      [[['K']], 'Essen'],
+      [[['L']], 'Falle auslegen', 'Mit E wieder aufheben'],
+    ],
+  },
+  {
+    titel: 'Schleichen', zeichen: '◐',
+    zeilen: [
+      [[['Strg', 'halten'], ['C']], 'Schleichen', 'C: bleibt an bis zum nächsten C'],
+      [[['E']], 'Verstecken, lautlos ausschalten'],
+      [[['T', 'halten']], 'Stein werfen', 'Beim Loslassen, lenkt Wachen ab'],
+      [[['N']], 'Pfeifen', 'Lockt Wachen an'],
+    ],
+  },
+  {
+    titel: 'Nahkampf', zeichen: '⚔',
+    zeilen: [
+      [[['ML']], 'Leichter Angriff', 'Ohne angelegten Bogen'],
+      [[['ML', 'halten'], ['F']], 'Schwerer Angriff'],
+      [[['V'], ['MM', 'halten']], 'Blocken', 'Im letzten Moment: kontern'],
+      [[['G']], 'Nahkampfwaffe wechseln'],
+    ],
+  },
+  {
+    titel: 'Menüs', zeichen: '☰',
+    zeilen: [
+      [[['Esc']], 'Pause'],
+      [[['I']], 'Inventar / Ausrüstung', 'Mit Fähigkeiten und Herausforderungen'],
+      [[['J']], 'Questtagebuch'],
+      [[['M']], 'Karte'],
+    ],
+  },
 ]
 
 const HEIMKEHR = { kapitel: 7, ort: { x: 0, z: 126, y: undefined, blick: 0 } }
@@ -98,7 +136,9 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
   const { KAPITEL, ORTE } = spiel.kap
   const folgt = kapitelNummer(KAPITEL.nummer + 1)?.KAPITEL
   const weiter = () => spiel.spiele()
+  const zurueck = () => spiel.schliesseMenue() // ins Pausenmenü, wenn es von dort geöffnet wurde
   const zumMenue = () => setSeite('menue')
+  const vollbild = useVollbild()
 
   // Esc führt aus den Unterseiten der Pause zurück ins Menü.
   useEffect(() => {
@@ -108,6 +148,37 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
     return () => window.removeEventListener('keydown', taste)
   }, [zustand, seite])
 
+  // Im Spiel lädt F5 (auch Strg+R, Strg+F5) die Seite nicht neu; das geht nur im Hauptmenü.
+  useEffect(() => {
+    const sperre = (e) => {
+      if (e.code === 'F5' || e.key === 'F5') {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+      // Tab wechselt im Spiel die Waffe und springt nie in die Adressleiste des Browsers.
+      if (e.code === 'Tab') e.preventDefault()
+      // Strg hält Lorian geduckt: Browser-Kürzel wie Strg+R, Strg+F oder Strg+D dürfen dann nichts auslösen.
+      // Strg+W lässt sich nur im Vollbild abfangen (siehe vollbild.js), im Fenster fragt der Browser vorher nach.
+      if (e.ctrlKey || e.metaKey) e.preventDefault()
+    }
+    // Strg und Mausrad: kein Zoomen der Seite, das Rad wechselt die Pfeile
+    const rad = (e) => e.ctrlKey && e.preventDefault()
+    // Schließen oder Neuladen im Spiel: der Browser fragt nach, damit Strg+W das Spiel nicht einfach beendet
+    const verlassen = (e) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    wendeHudAn() // gespeicherte Größen der HUD-Teile
+    window.addEventListener('keydown', sperre, { capture: true })
+    window.addEventListener('wheel', rad, { capture: true, passive: false })
+    window.addEventListener('beforeunload', verlassen)
+    return () => {
+      window.removeEventListener('keydown', sperre, { capture: true })
+      window.removeEventListener('wheel', rad, { capture: true })
+      window.removeEventListener('beforeunload', verlassen)
+    }
+  }, [])
+
   return (
     <>
       <div className={`blut ${hud.verletzt ? 'an' : ''} ${hud.leben <= 30 ? 'schwach' : ''}`} />
@@ -116,29 +187,42 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
           <Kompass spiel={spiel} />
           <Aufgaben spiel={spiel} />
           <div className="werte">
-            <p className="stufe" style={{ '--ep': hud.erfahrung }}>
-              <b>{hud.stufe}</b>
-              <small>Stufe</small>
-            </p>
-            <div>
-              <div className="leben" role="meter" aria-label="Leben" aria-valuenow={hud.lebenZahl} aria-valuemin={0} aria-valuemax={hud.maxLeben}>
-                <i style={{ width: `${hud.leben}%` }} />
-                <span>{hud.lebenZahl} / {hud.maxLeben}</span>
+            <div className="lebenszeile">
+              <p className="stufe" style={{ '--ep': hud.erfahrung }} aria-label={`Stufe ${hud.stufe}`}>
+                <small>Stufe</small>
+                <b>{hud.stufe}</b>
+              </p>
+              <div className="lebensbalken">
+                <div className={`leben ${hud.leben <= 30 ? 'knapp' : ''}`} role="meter" aria-label="Lebensenergie" aria-valuenow={hud.lebenZahl} aria-valuemin={0} aria-valuemax={hud.maxLeben}>
+                  <i style={{ width: `${hud.leben}%` }} />
+                  <span><em>Lebensenergie</em>{hud.lebenZahl} / {hud.maxLeben}</span>
+                </div>
+                <div className={`ausdauer ${hud.ausdauer < 25 ? 'knapp' : ''}`} role="meter" aria-label="Ausdauer" aria-valuenow={hud.ausdauer} aria-valuemin={0} aria-valuemax={100}>
+                  <i style={{ width: `${hud.ausdauer}%` }} />
+                  <span>Ausdauer</span>
+                </div>
               </div>
-              <div className={`ausdauer ${hud.ausdauer < 25 ? 'knapp' : ''}`} role="meter" aria-label="Ausdauer" aria-valuenow={hud.ausdauer} aria-valuemin={0} aria-valuemax={100}>
-                <i style={{ width: `${hud.ausdauer}%` }} />
-              </div>
-              <p className="vorrat">
-                <span><Zeichen art="kraut" /><b>{hud.kraeuter}</b> {hud.kraeuter === 1 ? 'Heilkraut' : 'Heilkräuter'}</span>
-                {hud.traenke > 0 && <span><b>{hud.traenke}</b> {hud.traenke === 1 ? 'Heiltrank' : 'Heiltränke'}</span>}
-                {hud.nebeltraenke > 0 && <span><b>{hud.nebeltraenke}</b> {hud.nebeltraenke === 1 ? 'Nebeltrank' : 'Nebeltränke'}</span>}
-                {hud.essen > 0 && <span><b>{hud.essen}</b> Nahrung</span>}
-                {hud.fallen > 0 && <span><b>{hud.fallen}</b> {hud.fallen === 1 ? 'Falle' : 'Fallen'}</span>}
-                {hud.waffe && <span><Zeichen art="schwert" />{hud.waffe}</span>}
+            </div>
+            <Erfahrung hud={hud} />
+            <div className="waffen">
+              <p className="waffe">
+                <Symbol art={zeichenVon(hud.bogen)} />
+                <span><small>Fernkampf</small>{AUSRUESTUNG[hud.bogen].name}</span>
+              </p>
+              <p className="waffe">
+                <Symbol art={zeichenVon(hud.klinge)} />
+                <span><small>Nahkampf <kbd>G</kbd></small>{hud.waffe}</span>
               </p>
             </div>
             <Koecher hud={hud} />
-            {hud.material && <p className="material">{hud.material}</p>}
+            <p className="vorrat">
+              <span><Zeichen art="kraut" /><b>{hud.kraeuter}</b> {hud.kraeuter === 1 ? 'Heilkraut' : 'Heilkräuter'}</span>
+              {hud.traenke > 0 && <span><b>{hud.traenke}</b> {hud.traenke === 1 ? 'Heiltrank' : 'Heiltränke'}</span>}
+              {hud.nebeltraenke > 0 && <span><b>{hud.nebeltraenke}</b> {hud.nebeltraenke === 1 ? 'Nebeltrank' : 'Nebeltränke'}</span>}
+              {hud.essen > 0 && <span><b>{hud.essen}</b> Nahrung</span>}
+              {hud.fallen > 0 && <span><b>{hud.fallen}</b> {hud.fallen === 1 ? 'Falle' : 'Fallen'}</span>}
+            </p>
+            {hud.nachwirkung && <p className="nachwirkung">{hud.nachwirkung}</p>}
             {hud.punkte > 0 && <p className="talente">{hud.punkte === 1 ? '1 Fähigkeitspunkt' : `${hud.punkte} Fähigkeitspunkte`} frei (Taste I)</p>}
           </div>
           {hud.ort && <p className="ortsname" key={hud.ort}>{hud.ort}</p>}
@@ -181,11 +265,15 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
               <kbd>E</kbd> {hud.hinweis}
             </p>
           )}
-          <div className="geldzeile">
-            {hud.tageszeit && <p className="tageszeit" role="timer" aria-label="Uhrzeit im Spiel"><small>Uhrzeit im Spiel</small>{hud.tageszeit}</p>}
-            <p className="geldbeutel" aria-label="Geld"><small>Geld</small><span><b>{hud.muenzen}</b> {hud.muenzen === 1 ? 'Münze' : 'Münzen'}</span></p>
+          <div className="rechtsoben">
+            <div className="infospalte">
+              {hud.tageszeit && <p className="tageszeit" role="timer" aria-label="Uhrzeit im Spiel"><small>Uhrzeit im Spiel</small>{hud.tageszeit}</p>}
+              <p className="geldbeutel" aria-label="Geld"><small>Geld</small><span><b>{hud.muenzen}</b> {hud.muenzen === 1 ? 'Münze' : 'Münzen'}</span></p>
+              {hud.wetter && <Wetter wert={hud.wetter} />}
+              <p className="spielzeit" role="timer" aria-label="Aktuelle Spielzeit"><small>Aktuelle Spielzeit</small>{uhrzeit(hud.zeit)}</p>
+            </div>
+            <Minimap spiel={spiel} />
           </div>
-          <p className="spielzeit" role="timer" aria-label="Aktuelle Spielzeit"><small>Aktuelle Spielzeit</small>{uhrzeit(hud.zeit)}</p>
           {hud.gespeichert && <p className="gespeichert">Gespeichert</p>}
           <div className="meldungen" aria-live="polite">
             {hud.meldungen && hud.meldungen.split('\n').map((m, i) => <p key={m + i}>{m}</p>)}
@@ -236,21 +324,21 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
       {zustand === 'einleitung' && (
         <div className="schleier">
           <h2>
-            <small>Kapitel {KAPITEL.nummer}</small>
+            <small>{KAPITEL.versteck ? 'Rückzugsort' : `Kapitel ${KAPITEL.nummer}`}</small>
             {KAPITEL.titel}
           </h2>
           <Steuerung />
           <button type="button" className="haupt" onClick={weiter} autoFocus>
-            {fortgesetzt ? 'Weiterspielen' : 'Kapitel beginnen'}
+            {fortgesetzt ? 'Weiterspielen' : KAPITEL.versteck ? 'Zum Versteck' : 'Kapitel beginnen'}
           </button>
         </div>
       )}
 
-      {zustand === 'pause' && seite === 'plaetze' && <Speicherplaetze spiel={spiel} onLaden={onLaden} onZurueck={zumMenue} />}
+      {zustand === 'pause' && (seite === 'speichern' || seite === 'laden') && <Speicherplaetze spiel={spiel} modus={seite} onLaden={onLaden} onZurueck={zumMenue} />}
 
       {zustand === 'pause' && seite === 'optionen' && (
         <div className="schleier">
-          <div className="fenster schmal" role="dialog" aria-label="Optionen">
+          <div className="fenster schmal optionsfenster" role="dialog" aria-label="Optionen">
             <h2>Optionen</h2>
             <Optionen spiel={spiel} onZurueck={zumMenue} />
           </div>
@@ -271,18 +359,23 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
           <div className="fenster pause" role="dialog" aria-label="Pause">
             <header>
               <h2>Pause</h2>
-              <p>Kapitel {KAPITEL.nummer}: {KAPITEL.titel}<br />{hud.himmel}</p>
+              <PauseLage kapitel={KAPITEL} hud={hud} />
             </header>
             <nav>
               <button type="button" className="haupt" onClick={weiter} autoFocus>Weiterspielen</button>
               <button type="button" onClick={() => spiel.pausiere('tagebuch')}>Tagebuch</button>
-              <button type="button" onClick={() => spiel.oeffneKoennen()}>Können</button>
-              <button type="button" onClick={() => spiel.oeffneKoennen('Inventar')}>Inventar</button>
+              <button type="button" onClick={() => spiel.pausiere('karte')}>Karte</button>
+              <button type="button" onClick={() => spiel.oeffneKoennen('Fähigkeiten', true)}>Fähigkeiten</button>
+              <button type="button" onClick={() => spiel.oeffneKoennen('Inventar', true)}>Inventar / Ausrüstung</button>
               <button type="button" onClick={() => spiel.pausiere('reise')}>Reisen</button>
-              <button type="button" onClick={() => setSeite('plaetze')}>Speichern und laden</button>
+              <button type="button" onClick={() => spiel.oeffneKoennen('Herausforderungen', true)}>Herausforderungen</button>
               <button type="button" onClick={() => setSeite('tipps')}>Tipps</button>
+              <button type="button" onClick={() => setSeite('speichern')}>Spielstand speichern</button>
+              <button type="button" onClick={() => setSeite('laden')}>Spielstand laden</button>
               <button type="button" onClick={() => setSeite('optionen')}>Optionen</button>
-              <button type="button" onClick={() => { spiel.speichere(); onTitel() }}>Speichern und beenden</button>
+              {/* Speichert vorher von selbst. */}
+              <button type="button" onClick={() => { spiel.speichere(); onTitel() }}>Hauptmenü</button>
+              {vollbildMoeglich() && <button type="button" className="vollbildwechsel" onClick={schalteVollbild}>{vollbild ? 'Vollbild beenden' : 'Vollbild aktivieren'}</button>}
             </nav>
             <section>
               <h3>Steuerung</h3>
@@ -292,19 +385,21 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
         </div>
       )}
 
-      {zustand === 'karte' && <Karte spiel={spiel} onZu={weiter} onReisen={() => spiel.pausiere('reise')} />}
+      {zustand === 'karte' && <Gebietskarte spiel={spiel} onZu={zurueck} onReisen={() => spiel.pausiere('reise')} />}
 
-      {zustand === 'tagebuch' && <Tagebuch spiel={spiel} onZu={weiter} />}
+      {zustand === 'tagebuch' && <Tagebuch spiel={spiel} onZu={zurueck} />}
 
-      {zustand === 'koennen' && <Koennen spiel={spiel} onZu={weiter} />}
+      {zustand === 'koennen' && <Koennen spiel={spiel} onZu={zurueck} />}
 
       {zustand === 'reise' && (
         <div className="schleier">
-          <Weltkarte stand={spiel.abbild()} hier={KAPITEL.nummer} gesperrt={spiel.imKampf && 'Mitten im Kampf kannst du nicht aufbrechen.'} onReise={(n, neu) => { spiel.speichere(); onReise(n, neu) }} onZurueck={weiter} />
+          <Weltkarte stand={spiel.abbild()} hier={KAPITEL.nummer} gesperrt={spiel.imKampf && 'Mitten im Kampf kannst du nicht aufbrechen.'} onReise={(n, neu) => { spiel.speichere(); onReise(n, neu) }} onZurueck={zurueck} />
         </div>
       )}
 
       {zustand === 'handel' && spiel.handel && <Handel spiel={spiel} />}
+
+      {zustand === 'versteck' && spiel.station && <Versteck spiel={spiel} onReise={(n) => onReise(n)} />}
 
       {zustand === 'tot' && (
         <div className="schleier">
@@ -357,16 +452,54 @@ function Heimlich({ wert }) {
   )
 }
 
+const MAUS = { ML: 'Linke Maustaste', MR: 'Rechte Maustaste', MM: 'Mittlere Maustaste', RAD: 'Mausrad' }
+
+/** Kleine Maus, die gedrückte Taste leuchtet. */
+function Maus({ taste }) {
+  const an = (t) => (taste === t ? 'an' : undefined)
+  return (
+    <kbd className="maus" title={MAUS[taste]} aria-label={MAUS[taste]}>
+      <svg viewBox="0 0 20 28" aria-hidden="true">
+        <path className={an('ML')} d="M10 2 H9 A7 7 0 0 0 2 9 V11 H10 Z" />
+        <path className={an('MR')} d="M10 2 H11 A7 7 0 0 1 18 9 V11 H10 Z" />
+        <path d="M2 11 H18 V19 A8 8 0 0 1 2 19 Z" />
+        <rect className={an('MM') ?? an('RAD')} x="8.4" y="4.5" width="3.2" height="5" rx="1.6" />
+      </svg>
+      {taste === 'RAD' && <span className="rad" aria-hidden="true">↕</span>}
+    </kbd>
+  )
+}
+
+function Taste({ t }) {
+  if (t === 'halten') return <small className="halten">halten</small>
+  if (MAUS[t]) return <Maus taste={t} />
+  return <kbd className={t.length > 3 ? 'lang' : undefined}>{t}</kbd>
+}
+
 function Steuerung() {
   return (
-    <dl className="steuerung">
-      {STEUERUNG.map(([taste, was]) => (
-        <div key={taste}>
-          <dt>{taste}</dt>
-          <dd>{was}</dd>
-        </div>
+    <div className="steuerung">
+      {STEUERUNG.map(({ titel, zeichen, zeilen }) => (
+        <section key={titel} className="steuergruppe">
+          <h4><span aria-hidden="true">{zeichen}</span> {titel}</h4>
+          <dl>
+            {zeilen.map(([tasten, was, wie]) => (
+              <div key={was}>
+                <dt>
+                  {tasten.map((folge, i) => (
+                    <span key={i} className="folge">
+                      {i > 0 && <em><span className="wort">oder</span><span className="strich">/</span></em>}
+                      {folge.map((t) => <Taste key={t} t={t} />)}
+                    </span>
+                  ))}
+                </dt>
+                <dd>{was}{wie && <small>{wie}</small>}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       ))}
-    </dl>
+    </div>
   )
 }
 
@@ -384,14 +517,28 @@ const ZEICHEN = {
 }
 const Zeichen = ({ art }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ZEICHEN[art]} /></svg>
 
-/** Der angelegte Bogen und alle Pfeilarten, die aktive hervorgehoben. */
+/** Erfahrungsleiste: Fortschritt bis zur nächsten Stufe. */
+function Erfahrung({ hud }) {
+  const [hat, braucht] = hud.ep ? hud.ep.split('/') : []
+  return (
+    <div className="erfahrung" role="progressbar" aria-label="Erfahrung bis zur nächsten Stufe" aria-valuemin={0} aria-valuemax={1} aria-valuenow={hud.erfahrung}>
+      <i style={{ width: `${hud.erfahrung * 100}%` }} />
+      <span><em>Erfahrung</em>{hud.ep ? `${hat} / ${braucht} bis Stufe ${hud.stufe + 1}` : 'Höchststufe erreicht'}</span>
+    </div>
+  )
+}
+
+/** Der gewählte Pfeiltyp mit seiner Anzahl und alle Pfeilarten, die aktive hervorgehoben. */
 function Koecher({ hud }) {
   const mengen = hud.koecher.split(',')
   // Bolzen erscheinen erst, wenn Lorian welche hat.
   const arten = mengen.at(-1) !== '0' || hud.pfeilart === 'bolzen' ? [...PFEILARTEN, 'bolzen'] : PFEILARTEN
   return (
     <div className="koecher">
-      <p><b>{PFEILE[hud.pfeilart].name}</b><small>{AUSRUESTUNG[hud.bogen].name}</small></p>
+      <p className="gewaehlt">
+        <span><small>Pfeiltyp <kbd>Q</kbd> / Mausrad</small><b>{PFEILE[hud.pfeilart].name}</b></span>
+        <strong className={hud.pfeile ? '' : 'leer'} aria-label={`${hud.pfeile} übrig`}>{hud.pfeile}<small>übrig</small></strong>
+      </p>
       <ul style={{ '--n': arten.length }}>
         {arten.map((k, i) => (
           <li key={k} className={`${k === hud.pfeilart ? 'aktiv' : ''} ${mengen[i] === '0' ? 'leer' : ''}`} style={{ '--farbe': PFEILE[k].farbe }} aria-current={k === hud.pfeilart} aria-label={`${PFEILE[k].name}: ${mengen[i]}`}>
@@ -503,6 +650,7 @@ function Kompass({ spiel }) {
         band.current.append(k)
         knoten.set(id, k)
       }
+      if (k.className !== klasse) k.className = klasse
       if (k.textContent !== text) k.textContent = text
       const d = Math.atan2(Math.sin(spiel.gier - winkel), Math.cos(spiel.gier - winkel))
       k.style.opacity = Math.max(0, 1 - Math.abs(d) / 1.15)
@@ -525,7 +673,21 @@ function Kompass({ spiel }) {
       spiel.gegner.forEach((g, i) => {
         if (g.lebt && !g.wartet && g.pos.distanceTo(p) < 60 && (g.beobachtet || g.zustand !== 'ruhig')) setze(`g${i}${g.zustand}`, '', `wache ${g.zustand}`, Math.atan2(p.x - g.pos.x, p.z - g.pos.z))
       })
-      for (const x of marken) setze(x.m.id, x === vorn && !flucht ? `${Math.round(Math.hypot(x.m.x - p.x, x.m.z - p.z))} m` : '', `marke ${x.m.art ?? ''}`, x.winkel)
+      // Die verfolgte Quest: ihr nächstes Ziel zeigt immer die Entfernung
+      const weit = (x) => Math.round(Math.hypot(x.m.x - p.x, x.m.z - p.z))
+      const ziel = marken.filter((x) => x.m.verfolgt).reduce((a, b) => (!a || weit(b) < weit(a) ? b : a), null)
+      for (const x of marken) setze(x.m.id, x === ziel || (x === vorn && !flucht && !ziel) ? `${weit(x)} m` : '', `marke ${x.m.art ?? ''}${x.m.verfolgt ? ' verfolgt' : ''}`, x.winkel)
+      // Liegt das Ziel außer Sicht, zeigt ein Pfeil am Rand, wohin Lorian sich drehen muss
+      if (ziel) {
+        const d = Math.atan2(Math.sin(spiel.gier - ziel.winkel), Math.cos(spiel.gier - ziel.winkel))
+        if (Math.abs(d) > 1.05) {
+          const rechts = d > 0
+          setze('randziel', rechts ? `${weit(ziel)} m ▶` : `◀ ${weit(ziel)} m`, `randziel ${rechts ? 'rechts' : 'links'}`, ziel.winkel)
+          const k = knoten.get('randziel')
+          k.style.opacity = 1
+          k.style.transform = `translateX(${(rechts ? 0.5 : -0.5) * band.current.clientWidth}px) translateX(${rechts ? '-100%' : '0%'})`
+        }
+      }
       knoten.forEach((k, id) => {
         if (!k.dataset.da) {
           k.remove()
@@ -543,41 +705,54 @@ function Kompass({ spiel }) {
   return <div className="kompass" ref={band} aria-hidden="true" />
 }
 
-function Karte({ spiel, onZu, onReisen }) {
-  const { pos } = spiel.spieler
-  const { ORTE, WEGE, FLUSS, UMRISS, PLAN } = spiel.kap
-  const unten = pos.y < -1.5
-  const besucht = (o) => spiel.stand.orte.has(o.id)
-  const bekannt = ORTE.filter((o) => (spiel.stand.orte.has(o.id) || !o.geheim) && (!PLAN || Boolean(o.unten) === unten))
+const WETTERZEICHEN = { klar: '☀', wolkig: '☁', nebel: '≋', regen: '☂', gewitter: 'ϟ', schnee: '❄', sturm: '༄' }
+
+/** Tageszeit und Wetter unter der Uhr, bei starkem Wind mit einem Pfeil, wohin er weht. */
+function Wetter({ wert }) {
+  const [zeit, name, lage, wind] = wert.split('|')
+  const zeichen = name === 'Sternklar' ? '☾' : WETTERZEICHEN[lage]
   return (
-    <div className="schleier">
-      <svg className={PLAN ? 'karte plan' : 'karte'} viewBox={PLAN ? '-126 -120 252 252' : '-165 -165 330 330'} role="img" aria-label="Karte der Umgebung">
-        <circle r="156" className="land" />
-        {FLUSS && <polyline className="fluss" points={FLUSS.punkte.filter(([x, z]) => Math.hypot(x, z) < 156).map(([x, z]) => `${x},${z}`).join(' ')} />}
-        {UMRISS && <polygon className="umriss" points={UMRISS.map((p) => p.join()).join(' ')} />}
-        {PLAN?.[unten ? 'unten' : 'oben'].map(([x0, z0, x1, z1]) => <rect className={bekannt.some((o) => besucht(o) && o.x > x0 && o.x < x1 && o.z > z0 && o.z < z1) ? 'raum besucht' : 'raum'} key={`${x0},${z0}`} x={x0} y={z0} width={x1 - x0} height={z1 - z0} />)}
-        {WEGE.map((w, i) => (
-          <polyline key={i} points={w.map((p) => p.join()).join(' ')} />
-        ))}
-        {bekannt.map((o) => (
-          <g key={o.id} className={besucht(o) ? 'besucht' : ''}>
-            {!PLAN && <circle cx={o.x} cy={o.z} r={o.gross ? 24 : 7} />}
-            {PLAN
-              ? o.name.split(' ').map((wort, i) => <text key={wort} x={o.x} y={o.z + i * 5}>{wort}</text>)
-              : <text x={o.x} y={o.z + (o.gross ? 33 : 17)}>{o.name}</text>}
-          </g>
-        ))}
-        {spiel.marken().map((m) => m.art === 'neu' ? <text key={m.id} className="neu" x={m.x} y={m.z + 5}>!</text> : (
-          <rect className={`marke ${m.art ?? ''}`} key={m.id} x={m.x - 3} y={m.z - 3} width="6" height="6" transform={`rotate(45 ${m.x} ${m.z})`} />
-        ))}
-        <path d="M0 -9 L6 7 L0 3 L-6 7 Z" transform={`translate(${pos.x} ${pos.z}) rotate(${(-spiel.gier * 180) / Math.PI})`} />
-        <text x={PLAN ? -108 : 0} y={PLAN ? -100 : -146} className="nord">N</text>
-      </svg>
-      <p className="legende"><span><b>◆</b> Aufgabe</span><span className="quest">◆ Verfolgte Quest</span><span className="neu">! Verfügbare Quest</span></p>
-      <nav>
-        <button type="button" className="haupt" onClick={onZu} autoFocus>Karte schließen</button>
-        <button type="button" onClick={onReisen}>In ein anderes Gebiet reisen</button>
-      </nav>
+    <p className={`wetter ${lage}`} aria-label={`Tageszeit und Wetter: ${zeit}, ${name}`}>
+      <small>{zeit}</small>
+      <span>
+        <i aria-hidden="true">{zeichen}</i> {name}
+        {wind !== '' && <b className="windpfeil" title="Windrichtung: Pfeile treiben ab" style={{ transform: `rotate(${wind}deg)` }} aria-hidden="true">↑</b>}
+      </span>
+    </p>
+  )
+}
+
+// Zeichen für die Tageszeit in der Pause
+const TAGESZEICHEN = { Nacht: '☾', Morgendämmerung: '◐', 'Früher Morgen': '◐', Abend: '◑' }
+
+/** Oben rechts in der Pause: Kapitel, Uhrzeit mit Tageszeit und Wetter als drei Kacheln. */
+function PauseLage({ kapitel, hud }) {
+  const [zeit, name, lage] = (hud.wetter || '||').split('|')
+  const wetterzeichen = name === 'Sternklar' ? '✦' : WETTERZEICHEN[lage]
+  return (
+    <div className="pauselage">
+      <div className="lagekachel kapitelkachel">
+        <small>{kapitel.versteck ? 'Zuflucht' : `Kapitel ${kapitel.nummer}`}</small>
+        <b>{kapitel.titel}</b>
+      </div>
+      {hud.tageszeit && (
+        <div className="lagekachel uhrkachel" role="timer" aria-label={`Uhrzeit im Spiel: ${hud.tageszeit}, ${zeit}`}>
+          <i aria-hidden="true">{TAGESZEICHEN[zeit] ?? '☀'}</i>
+          <span>
+            <b>{hud.tageszeit}</b>
+            <small>{zeit}</small>
+          </span>
+        </div>
+      )}
+      {name && (
+        <div className="lagekachel wetterkachel" aria-label={`Wetter: ${name}`}>
+          <i aria-hidden="true">{wetterzeichen}</i>
+          <span>
+            <small>Wetter</small>
+            <b>{name}</b>
+          </span>
+        </div>
+      )}
     </div>
   )
 }

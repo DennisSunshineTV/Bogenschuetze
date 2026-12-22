@@ -7,7 +7,7 @@ const VORRAT_NEU = Object.keys(VORRAT_START)
 const PLAETZE = 'bogenschuetze-platz-'
 export const LETZTES = 10
 /** Was Lorian durch alle Gebiete mitnimmt. Alles andere gehört zu einem einzelnen Gebiet. */
-const PROFIL = ['pfeile', 'kraeuter', 'schwert', 'holz', 'steine', 'felle', 'fische', 'muenzen', 'ausruestung', 'grosserKoecher', 'wahl', 'ep', 'talente', 'verbessert', 'gesamtzeit', 'bogen', 'klinge', 'bolzen', 'pfeilart', 'traenke', 'nebeltraenke', 'erz', 'bonuspunkte', 'rabatt', 'titel', 'titelAktiv', 'versteck', 'zaehler', 'angelegt', ...VORRAT_NEU, ...Object.keys(ERSTE_PFEILE)]
+const PROFIL = ['pfeile', 'kraeuter', 'schwert', 'holz', 'steine', 'felle', 'fische', 'muenzen', 'ausruestung', 'grosserKoecher', 'wahl', 'ep', 'talente', 'verbessert', 'gesamtzeit', 'bogen', 'klinge', 'bolzen', 'pfeilart', 'traenke', 'nebeltraenke', 'erz', 'bonuspunkte', 'rabatt', 'titel', 'titelAktiv', 'versteck', 'ausbau', 'lager', 'vorbereitung', 'unterwegs', 'studiert', 'ausgeruhtBis', 'ernte', 'versteckBekannt', 'zaehler', 'angelegt', ...VORRAT_NEU, ...Object.keys(ERSTE_PFEILE)]
 /** Was sich jedes Gebiet merkt. */
 const GEBIET = ['erledigt', 'gezeigt', 'orte', 'x', 'y', 'z', 'blick', 'spielzeit', 'entdeckt', 'fertig', 'stunde', 'quests', 'verfolgt']
 
@@ -48,6 +48,14 @@ export const sichereStand = (stand) => schreibe(SCHLUESSEL, ergaenze(stand))
 /** Von Hand gesicherte Spielstände auf drei Plätzen. */
 export const ladePlaetze = () => [1, 2, 3].map((n) => ergaenze(lies(PLAETZE + n)))
 export const sicherePlatz = (n, stand) => schreibe(PLAETZE + n, { ...ergaenze(stand), gesichert: Date.now() })
+export const loeschePlatz = (n) => {
+  try {
+    localStorage.removeItem(PLAETZE + n)
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** Spielstand für den Beginn eines Kapitels. Ausrüstung und Können bleiben erhalten. */
 export function kapitelStart(kapitel, vorher = {}) {
@@ -78,6 +86,16 @@ export function kapitelStart(kapitel, vorher = {}) {
     titel: vorher.titel ?? [],
     titelAktiv: vorher.titelAktiv ?? null,
     versteck: vorher.versteck ?? [],
+    // Lorians Versteck: Ausbauten { id: Stufe }, Lager { Sorte: Anzahl }, Vorbereitung für die nächste Mission,
+    // studierte Karten (Kapitelnummern), Ende der Erholung und letzte Ernte (beides Gesamtspielzeit)
+    ausbau: vorher.ausbau ?? {},
+    lager: vorher.lager ?? {},
+    vorbereitung: vorher.vorbereitung ?? null,
+    unterwegs: vorher.unterwegs ?? false,
+    studiert: vorher.studiert ?? [],
+    ausgeruhtBis: vorher.ausgeruhtBis ?? 0,
+    ernte: vorher.ernte,
+    versteckBekannt: vorher.versteckBekannt ?? false,
     // Geld und Ausrüstung gibt es ab Kapitel 3.
     muenzen: Math.max(kapitel > 2 ? 25 : 0, vorher.muenzen ?? 0),
     ausruestung: vorher.ausruestung ?? [],

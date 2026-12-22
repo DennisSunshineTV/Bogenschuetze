@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AUSRUESTUNG } from '../charakter/ausruestung.js'
+import { AUSBAUTEN, ausbauStufe } from '../charakter/versteck.js'
 import { KAPITEL_LISTE } from '../kapitel/index.js'
 import { AUSBAU, STATUS, STUFEN, TITEL, VERBUENDET, belohnungText, questStand } from '../quests/plan.js'
 import { PERSONEN } from '../story/personen.js'
@@ -21,7 +22,9 @@ export default function Tagebuch({ spiel, onZu }) {
     const quests = eintraege.filter((x) => x.n === n)
     return { n, titel: KAPITEL.titel, frei: stand.frei >= n, quests }
   })
-  const [seite, setSeite] = useState(hier) // Kapitel, 'ruhm' oder 'personen'
+  // Im Versteck (0) schlägt das Buch beim aktuellen Kapitel auf.
+  const start = hier || Math.min(stand.frei ?? 1, KAPITEL_LISTE.length)
+  const [seite, setSeite] = useState(start) // Kapitel, 'ruhm' oder 'personen'
   // Was Lorian über die Personen weiß, aus allen Kapiteln
   const w = {
     hat: (n, id) => (n === hier ? stand.erledigt.has(id) : Boolean(welten[n]?.erledigt?.includes(id))),
@@ -35,7 +38,7 @@ export default function Tagebuch({ spiel, onZu }) {
     const liste = kapitel[n - 1].quests
     return (liste.find((x) => x.q.id === stand.verfolgt) ?? liste.find((x) => x.s === 'aktiv') ?? liste.find((x) => x.s !== 'verborgen') ?? liste[0])?.q.id
   }
-  const [wahl, setWahl] = useState(() => erste(hier))
+  const [wahl, setWahl] = useState(() => erste(start))
   const [, neu] = useState(0)
   const blaettere = (n) => {
     setSeite(n)
@@ -82,18 +85,28 @@ export default function Tagebuch({ spiel, onZu }) {
                 <div key={titel}>
                   <h3>{titel}</h3>
                   <ul>
-                    {liste.map(({ q, s, anteil, welt }) => (
-                      <li key={q.id}>
-                        <button type="button" className={s} aria-pressed={q.id === wahl} onClick={() => setWahl(q.id)}>
-                          <span>{s === 'verborgen' ? 'Noch nicht entdeckt' : q.name}</span>
-                          {s !== 'verborgen' && <small>{STATUS[s].name}{s === 'aktiv' && `, ${Math.round(anteil * 100)} %`}{q.id === stand.verfolgt && welt === hier && ', wird verfolgt'}</small>}
-                        </button>
-                      </li>
-                    ))}
+                    {liste.map(({ q, s, anteil, welt }) => {
+                      const verfolgt = q.id === stand.verfolgt && welt === hier
+                      return (
+                        <li key={q.id}>
+                          <button type="button" className={`${s}${verfolgt ? ' verfolgt' : ''}`} aria-pressed={q.id === wahl} onClick={() => setWahl(q.id)}>
+                            <i className="punkt" aria-hidden="true">{s === 'fertig' ? '✓' : s === 'verborgen' ? '?' : s === 'fehl' ? '✕' : ''}</i>
+                            <span>{s === 'verborgen' ? 'Noch nicht entdeckt' : q.name}</span>
+                            {s !== 'verborgen' && (
+                              <small>
+                                <em className={`siegel ${s}`}>{STATUS[s].name}</em>
+                                {s === 'aktiv' && <b className="minibalken" aria-label={`${Math.round(anteil * 100)} %`}><u style={{ width: `${anteil * 100}%` }} /></b>}
+                                {verfolgt && <em className="verfolgtzeichen">◎ Verfolgt</em>}
+                              </small>
+                            )}
+                          </button>
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               ))}
-              <p className="summe">{summe}</p>
+              <Summe eintraege={eintraege} />
             </>
           ) : (
             <>
@@ -115,8 +128,17 @@ export default function Tagebuch({ spiel, onZu }) {
           )}
         </section>
         <section className="blatt rechts">
-          {seite === 'personen' ? <Person p={PERSONEN.find((p) => p.id === person)} w={w} /> : !k ? <Ruhm stand={stand} /> : offen && <Eintrag eintrag={offen} verfolgt={offen.welt === hier && stand.verfolgt === offen.q.id} onVerfolge={offen.welt === hier && !offen.q.haupt && offen.s === 'aktiv' ? () => { spiel.quests.verfolge(offen.q.id); neu((x) => x + 1) } : null} />}
-          <button type="button" className="zu" onClick={onZu} autoFocus>Buch schließen</button>
+          {seite === 'personen' ? <Person p={PERSONEN.find((p) => p.id === person)} w={w} /> : !k ? <Ruhm stand={stand} /> : offen && <Eintrag eintrag={offen} hier={offen.welt === hier} />}
+          {/* Unten: Quest verfolgen links neben Buch schließen */}
+          <div className="buchfuss">
+            {seite !== 'personen' && k && offen && offen.welt === hier && ['offen', 'aktiv', 'fehl'].includes(offen.s) && (
+              <button type="button" className={`verfolgen ${stand.verfolgt === offen.q.id ? 'an' : ''}`} aria-pressed={stand.verfolgt === offen.q.id} onClick={() => { spiel.quests.verfolge(offen.q.id); neu((x) => x + 1) }}>
+                <span aria-hidden="true">◎</span>
+                {stand.verfolgt === offen.q.id ? 'Nicht mehr verfolgen' : 'Quest verfolgen'}
+              </button>
+            )}
+            <button type="button" className="zu" onClick={onZu} autoFocus>Buch schließen</button>
+          </div>
         </section>
       </div>
     </div>
@@ -140,7 +162,7 @@ function Person({ p, w }) {
   )
 }
 
-function Eintrag({ eintrag: { q, s, schritt, stand, ziel, anteil }, verfolgt, onVerfolge }) {
+function Eintrag({ eintrag: { q, s, schritt, stand, ziel, anteil }, hier }) {
   if (s === 'verborgen') {
     return (
       <article key={q.id}>
@@ -155,12 +177,12 @@ function Eintrag({ eintrag: { q, s, schritt, stand, ziel, anteil }, verfolgt, on
     <article key={q.id}>
       <h3>{q.name}</h3>
       <p className="merkmale">
-        {q.haupt && <span>Hauptquest</span>}
-        <span className={`siegel ${s}`}>{STATUS[s].name}</span>
-        <span>Schwierigkeit: {STUFEN[q.stufe]}</span>
+        {q.haupt && <span className="questart">Hauptquest</span>}
+        <span className="schwierigkeit">Schwierigkeit: <b className={`stufe${q.stufe}`}>{STUFEN[q.stufe]}</b></span>
       </p>
-      <p>{q.text}</p>
-      <p><b>Ziel:</b> {q.ziel}</p>
+      {!hier && ['offen', 'aktiv', 'fehl'].includes(s) && <p className="buchnotiz">Verfolgen kannst du diese Quest, sobald du in ihrem Gebiet bist.</p>}
+      <p className="einleitung">{q.text}</p>
+      <p className="zielzeile"><b>Ziel</b> {q.ziel}</p>
       {s === 'offen' && <p><b>Auftraggeber:</b> {q.geber.wer}. {q.hinweis}.</p>}
       {s === 'fehl' && <p><b>Neuer Versuch:</b> {q.geber.wer}. {q.hinweis}.</p>}
       {s !== 'offen' && (
@@ -170,7 +192,7 @@ function Eintrag({ eintrag: { q, s, schritt, stand, ziel, anteil }, verfolgt, on
         </div>
       )}
       {sichtbar.length > 0 && (
-        <ol>
+        <ol className="schritte">
           {sichtbar.map((x, i) => {
             const fertig = s === 'fertig' || i < schritt
             return <li key={x.text} className={fertig ? 'fertig' : ''}>{x.text}{!fertig && ziel > 1 && <b> {stand}/{ziel}</b>}</li>
@@ -179,8 +201,8 @@ function Eintrag({ eintrag: { q, s, schritt, stand, ziel, anteil }, verfolgt, on
       )}
       <h4>{s === 'fertig' ? 'Erhalten' : 'Belohnung'}</h4>
       <ul className="lohn">{belohnungText(q.belohnung, AUSRUESTUNG).map((z) => <li key={z}>{z}</li>)}</ul>
-      {q.haupt && ['offen', 'aktiv', 'fehl'].includes(s) && <p>Hauptquests zeigen Kompass und Karte immer an.</p>}
-      {onVerfolge && <button type="button" className="verfolgen" aria-pressed={verfolgt} onClick={onVerfolge}>{verfolgt ? 'Nicht mehr verfolgen' : 'Auf Kompass und Karte verfolgen'}</button>}
+      {q.haupt && ['offen', 'aktiv', 'fehl'].includes(s) && <p className="buchnotiz">Hauptquests stehen immer auf Kompass und Karte. Verfolgst du eine, wird ihr Ziel besonders hervorgehoben.</p>}
+      {!q.haupt && ['offen', 'aktiv', 'fehl'].includes(s) && <p className="buchnotiz">Eine verfolgte Quest leuchtet auf Kompass, Minikarte und Karte. Liegt das Ziel hinter dir, zeigt ein Pfeil am Kompassrand die Richtung.</p>}
     </article>
   )
 }
@@ -192,11 +214,34 @@ function Ruhm({ stand }) {
       <h3>Für das geheime Versteck</h3>
       {stand.versteck?.length
         ? <ul>{stand.versteck.map((v) => <li key={v}><b>{AUSBAU[v].name}.</b> {AUSBAU[v].text}</li>)}</ul>
-        : <p>Noch hat niemand Hilfe für ein Versteck versprochen.</p>}
+        : <p>Noch hat niemand Hilfe für das Versteck versprochen.</p>}
+      {AUSBAUTEN.some((a) => ausbauStufe(stand, a.id) > 0) && (
+        <p>Ausgebaut: {AUSBAUTEN.filter((a) => ausbauStufe(stand, a.id) > 0).map((a) => `${a.name} (Stufe ${ausbauStufe(stand, a.id)})`).join(', ')}.</p>
+      )}
       <h3>Verbündete</h3>
       {verbuendete.length ? <ul>{verbuendete.map((v) => <li key={v}>{VERBUENDET[v]}</li>)}</ul> : <p>Noch hat sich keine Gruppe durch eine Quest angeschlossen.</p>}
       <h3>Ruf bei Händlern</h3>
       <p>{stand.rabatt > 0 ? `Lorian zahlt überall ${stand.rabatt} % weniger.` : 'Lorian zahlt den vollen Preis.'}</p>
     </article>
+  )
+}
+
+/** Fortschritt aller Kapitel als zwei Balken unten auf der linken Seite. */
+function Summe({ eintraege }) {
+  const teile = [['Hauptquests', true], ['Nebenquests', false]].map(([name, haupt]) => {
+    const liste = eintraege.filter((x) => Boolean(x.q.haupt) === haupt)
+    return { name, fertig: liste.filter((x) => x.s === 'fertig').length, alle: liste.length }
+  })
+  return (
+    <div className="summe">
+      <small>Gesamtfortschritt</small>
+      {teile.map((x) => (
+        <p key={x.name}>
+          <span>{x.name}</span>
+          <b className="minibalken"><u style={{ width: `${(x.fertig / x.alle) * 100}%` }} /></b>
+          <em>{x.fertig} / {x.alle}</em>
+        </p>
+      ))}
+    </div>
   )
 }

@@ -33,6 +33,7 @@ const REITER = [
   {
     id: 'schleichen', name: 'Schleichen', spalten: ['Thema', 'So geht es'],
     zeilen: [
+      ['Ducken (Strg / C)', 'Halte Strg, um geduckt zu schleichen, solange die Taste unten ist. C schaltet das Schleichen dauerhaft an, bis du wieder C drückst. Im Fenster schließt Strg+W den Browser-Tab (der Browser fragt vorher nach), im Vollbild ist Strg+W gesperrt.'],
       ['Auge', 'Zeigt, wie gut man dich sieht. Ducken, Schatten, Büsche und Mauern machen dich schwerer sichtbar.'],
       ['Beobachten', 'Sieh einen Gegner geduckt oder beim Zielen kurz an. Er bleibt eine Minute markiert, auch hinter Wänden.'],
       ['Alarm', 'Eine Wache braucht einen Moment, um zu rufen. Schaltest du sie vorher aus, bleibt es still.'],
@@ -51,6 +52,7 @@ const REITER = [
   {
     id: 'quests', name: 'Quests', spalten: ['Thema', 'Gut zu wissen'],
     zeilen: [
+      ['Quest verfolgen', 'Im Tagebuch (J) wählst du eine Quest und klickst „Quest verfolgen“. Das geht bei Haupt- und Nebenquests, auch bei noch nicht angenommenen, solange du in ihrem Gebiet bist. Ihr Ziel leuchtet dann auf Kompass, Minikarte und Karte und zeigt immer die Entfernung. Liegt es hinter dir, zeigt ein Pfeil am Kompassrand, in welche Richtung du dich drehen musst.'],
       ['Tagebuch', 'Mit J öffnest du es jederzeit. Jedes Kapitel hat drei Hauptquests und fünf Nebenquests, insgesamt sind es achtzig.'],
       ['Hauptquests', 'Sie gehören zur Geschichte: Ein Kapitel endet erst, wenn alle drei geschafft sind. Kompass und Karte zeigen sie immer an.'],
       ['Verbündete', 'Wen du in einer Hauptquest für den Widerstand gewinnst, der kämpft in Kapitel 9 und 10 an deiner Seite.'],
@@ -70,6 +72,7 @@ const REITER = [
   {
     id: 'welt', name: 'Welt', spalten: ['Thema', 'Gut zu wissen'],
     zeilen: [
+      ['Dein Weg', 'Ob lautloser Assassine, meisterhafter Bogenschütze, Krieger oder Abenteurer: Du entscheidest selbst. Im Fenster Fähigkeiten (I) zeigt „Dein Weg“ oben links, welcher Spielweise du bisher folgst. Es zählt, was du tust: lautlose Erfolge, Treffer aus der Ferne, offene Kämpfe, gefundene Orte und Schätze.'],
       ['Goldene Truhen', 'Versteckte Truhen leuchten golden. Nach dem Öffnen erlischt der Schein.'],
       ['Hochsitze', 'Schieß einen Seilpfeil in den Strohballen am Balken, dann kannst du hinaufklettern.'],
       ['Lagerfeuer', 'Hier fertigst du Pfeile, drehst Seile, baust Fallen, kochst, braust Tränke und verbesserst deine Ausrüstung selbst.'],
@@ -94,7 +97,7 @@ const REITER = [
     id: 'faehigkeiten', name: 'Fähigkeiten', spalten: ['Thema', 'Gut zu wissen'],
     zeilen: [
       ['Erfahrung', 'Erfahrung gibt es für Aufgaben und Quests, besiegte Gegner (lautlos mehr), Kopftreffer, entdeckte Orte, Truhen, die Chronik und Herausforderungen.'],
-      ['Stufen', 'Lorian kann bis Stufe 50 aufsteigen. Jede Stufe bringt 2 Fähigkeitspunkte, die ersten kommen schnell, die hohen brauchen viel Erfahrung aus Quests, Kämpfen und Herausforderungen. Taste I öffnet das Können-Fenster.'],
+      ['Stufen', 'Lorian kann bis Stufe 50 aufsteigen. Jede Stufe bringt 2 Fähigkeitspunkte, die ersten kommen schnell, die hohen brauchen viel Erfahrung aus Quests, Kämpfen und Herausforderungen. Taste I öffnet Inventar / Ausrüstung, daneben liegen die Reiter Fähigkeiten und Herausforderungen.'],
       ['Bäume', 'Bogenschütze, Assassine, Krieger und Überlebenskünstler haben je vier Fähigkeiten mit drei Rängen. Die unteren werden ab Stufe 5, 9 und 13 frei, jeder weitere Rang zehn Stufen später. Rang 1 kostet einen Punkt, Rang 2 zwei, Rang 3 drei.'],
       ['Planen', 'Lange reichen die Punkte nicht für alles. Entscheide, was zu deiner Spielweise passt: erst gegen Ende kannst du alle Bäume meistern.'],
       ['Herausforderungen', 'Im Können-Fenster stehen 144 Herausforderungen in sieben Gruppen, etwa 15 Kopftreffer, 10 lautlos Ausgeschaltete oder 15 Nebenquests. Jede bringt einmal viel Erfahrung.'],
@@ -105,7 +108,7 @@ const REITER = [
   {
     id: 'inventar', name: 'Inventar und Handel', spalten: ['Thema', 'Gut zu wissen'],
     zeilen: [
-      ['Inventar (Tab)', 'Zeigt alles, was Lorian trägt, in neun Fächern: Waffen, Bögen, Pfeile, Rüstungen, Kleidung, Heiltränke, Nahrung, Materialien und Questgegenstände. Wähle ein Feld, um es anzulegen, zu essen oder zu trinken.'],
+      ['Inventar (I)', 'Zeigt alles, was Lorian trägt, in neun Fächern: Waffen, Bögen, Pfeile, Rüstungen, Kleidung, Heiltränke, Nahrung, Materialien und Questgegenstände. Wähle ein Feld, um es anzulegen, zu essen oder zu trinken.'],
       ['Angelegt', 'Bogen, Klinge, Rüstung, Umhang und Stiefel wirken nur, wenn sie angelegt sind. Neue Stücke legt Lorian selbst an, wenn sie stärker sind. Pfeilspitzen, Schmuck und Verbesserungen wirken immer.'],
       ['Essen (K)', 'Nahrung gibt Lebensenergie zurück: Äpfel wenig, Brot mehr, Gebratenes am meisten. K isst das Kleinste, das reicht.'],
       ['Pfeile fertigen', 'Holzpfeile aus Holz und Federn, Giftpfeile aus Holzpfeilen und Gift, Brandpfeile aus Holzpfeilen und Fell, Seilpfeile aus einem Holzpfeil und einem Seil.'],
@@ -115,7 +118,68 @@ const REITER = [
       ['Selbst verbessern', 'Am Lagerfeuer stellst du eine feine Befiederung, eine gedrehte Sehne, einen Wetzstein und ein Lederpolster her. Jedes davon wirkt dauerhaft.'],
       ['Händler', 'In Valenfurt und im Flussdorf gibt es Schmied, Waffenhändler, Rüstungshändlerin, Kräuterhändlerin und einen Allgemeinen Händler. Unter dem Markt von Valenfurt wartet der Schwarzmarkt.'],
       ['Verkaufen', 'Händler kaufen Material und Nahrung. Waffen-, Rüstungshändler, Schmiede und der Schwarzmarkt nehmen auch gebrauchte Ausrüstung, die sie selbst führen, für zwei Fünftel des Preises. Angelegtes verkaufst du nicht.'],
-      ['Verbessern', 'Schmiede verbessern Bogen, Klinge und Rüstung in vier Stufen. Die letzte braucht Sternenerz.'],
+      ['Verbessern', 'Schmiede verbessern Bogen, Klinge und Rüstung in vier Stufen. Die letzte braucht Sternenerz. Im Versteck geht das am Schleifstein auch selbst.'],
+    ],
+  },
+  {
+    id: 'versteck', name: 'Versteck', spalten: ['Station', 'Gut zu wissen'],
+    zeilen: [
+      ['Hinkommen', 'Ab Kapitel 2 steht Lorians Versteck ganz oben auf der Reisekarte (Esc, dann Reisen, oder Karte M). Gegner gibt es dort keine.'],
+      ['Bett', 'Schlafen füllt die Lebensenergie, stellt die Uhr auf den frühen Morgen (6:30) oder den Abend (19:00) und speichert. Mit der Schlafkammer bist du danach 30 Minuten lang ausgeruht und hast mehr Lebensenergie.'],
+      ['Waffenwand', 'Öffnet das Inventar: Bogen, Klinge, Rüstung, Umhang und Stiefel wechseln.'],
+      ['Schleifstein', 'Bogen, Klinge und Rüstung verbessern wie beim Schmied. Mit der Schmiedeecke kostet es weniger Münzen.'],
+      ['Werkbank', 'Pfeile, Seile, Fallen und eigene Verbesserungen herstellen. Mit der Werkstatt entstehen aus demselben Material mehr Pfeile.'],
+      ['Kräutertisch', 'Tränke brauen und kochen. Mit der Lagerküche braucht jeder Trank ein Heilkraut weniger.'],
+      ['Kartentisch', 'Eine Gebietskarte studieren: Dort zeigt die Karte (M) danach die geheimen Orte, mit dem Ausguck auch versteckte Truhen. Von hier reist du auch los.'],
+      ['Plantisch', 'Zeigt die offenen Aufgaben des aktuellen Kapitels. Eine Vorbereitung (leiser, härtere Pfeile, härtere Klinge, mehr Lebensenergie) wirkt, bis du ins Versteck zurückkehrst.'],
+      ['Truhe', 'Lagert alles, was sich stapelt: Pfeile, Material, Kräuter, Tränke, Nahrung. Das Lager bleibt im Versteck, Ausbauten und Vorbereitungen dürfen sich daraus bedienen.'],
+      ['Ausbauen', 'An der Tafel vor der Tür: Schlafkammer, Werkstatt, Schmiedeecke, Vorratslager, Lagerküche, Kräutergarten, Fluchtstollen und Ausguck. Manche Nebenquests schenken die erste Stufe.'],
+      ['Ernte', 'Kräutergarten, Fluchtstollen und Lagerküche bringen alle 10 Minuten Spielzeit Heilkräuter, Feuersteine und Brot ins Lager, höchstens drei Ernten auf einmal. Eingebracht wird beim Ankommen und beim Schlafen.'],
+    ],
+  },
+  {
+    id: 'wetter', name: 'Wetter & Tageszeit', spalten: ['Lage', 'Was sie bewirkt'],
+    zeilen: [
+      ['Tageszeiten', 'Ein Spieltag dauert 30 Minuten, eine Spielstunde 75 Sekunden. Tageszeit und Wetter stehen oben rechts unter der Uhr.'],
+      ['🌙 Nacht', '00:00–04:00 und 22:00–24:00 Uhr. Im Dunkeln sehen die Wachen weniger weit, manche Wachen und die Bewohner schlafen. Fackeln und Feuer verraten dich trotzdem.'],
+      ['🌄 Morgendämmerung', '04:00–06:00 Uhr. Noch ist es dunkel und fast alle schlafen, die Nachtwache ist müde unterwegs.'],
+      ['🌅 Früher Morgen', '06:00–08:00 Uhr. Um 6 Uhr wechseln die Wachen, die Bewohner stehen auf.'],
+      ['☀️ Morgen', '08:00–10:00 Uhr. Die Bewohner sind bei der Arbeit, die Tagwache geht ihre gewohnten Runden.'],
+      ['🌤️ Vormittag', '10:00–12:00 Uhr. Helles Licht: Wer nicht im Schatten bleibt, fällt auf.'],
+      ['☀️ Mittag', '12:00–14:00 Uhr. Die Bewohner essen zu Mittag. Im hellen Sonnenlicht wirst du am weitesten gesehen, Schatten von Mauern, Dächern und Bäumen sind dann besonders wertvoll.'],
+      ['🌤️ Nachmittag', '14:00–18:00 Uhr. Die Bewohner arbeiten, die Schatten werden länger.'],
+      ['🌇 Abend', '18:00–22:00 Uhr. Feierabend, die Bewohner treffen sich. Mit der Dämmerung bieten lange Schatten gute Deckung.'],
+      ['Wachwechsel', 'Um 6 Uhr und um 22 Uhr lösen sich die Wachen ab. Eine knappe halbe Stunde bleiben die Streifen stehen und achten kaum auf ihre Umgebung: die beste Gelegenheit, vorbeizuschleichen.'],
+      ['Nachtwache', 'Von 22 bis 6 Uhr gehen die Streifen ihre Runden andersherum, langsamer und mit längeren Pausen. Ein Weg, der am Tag versperrt ist, kann nachts frei sein. Wachen, die nur nachts schlafen, liegen von 22 bis 6 Uhr.'],
+      ['Sonnenschein', 'Klare Sicht für alle. Nachts heißt das: sternklar.'],
+      ['Nebel', 'Wachen sehen dich deutlich später. Ideal, um sich an Posten heranzuschleichen.'],
+      ['Regen', 'Verkürzt die Sicht der Wachen, dämpft deine Schritte und wäscht Blutspuren fort. Wer im Regen steht, wird nass. Wege und Pflaster werden dunkel und glänzen, Fackeln spiegeln sich darin. Nach dem Regen trocknen sie langsam.'],
+      ['Gewitter', 'Solange der Donner rollt, hört niemand deine Schritte. Ein Blitz erhellt aber alles, auch dich.'],
+      ['Schneefall', 'Das Schneetreiben nimmt Sicht und dämpft Geräusche. Liegt erst Schnee, wird die Welt heller.'],
+      ['Starker Wind', 'Übertönt deine Schritte und andere Geräusche. Aber er treibt Pfeile ab: Der Pfeil unter der Uhr zeigt, wohin der Wind weht. Halte auf weite Entfernung gegen den Wind.'],
+      ['Lichter bei Nacht', 'Nachts leuchten erhellte Fenster, Fackeln, Laternen und Feuer weithin. Wo Licht ist, wird man gesehen: Schleiche lieber durch die dunklen Gassen dazwischen.'],
+      ['Warten', 'Passt dir Zeit oder Wetter nicht, schlafe im Versteck bis zum frühen Morgen oder zum Abend, oder warte im Schatten auf Nebel, Regen und den Wachwechsel.'],
+    ],
+  },
+  {
+    id: 'anzeige', name: 'Anzeige & Menü', spalten: ['Anzeige', 'Was sie zeigt'],
+    zeilen: [
+      ['Lebensenergie', 'Roter Balken unten links. Wird es knapp, pulsiert er und der Bildrand färbt sich rot: Heilkraut (H) oder Heiltrank (U) nehmen.'],
+      ['Ausdauer', 'Grüner Balken darunter. Hiebe, Blocken und Ausweichen kosten Ausdauer, in Ruhe füllt sie sich wieder. Wird er orange, ist sie fast leer.'],
+      ['Stufe und Erfahrung', 'Der Ring um die Stufe und die goldene Erfahrungsleiste zeigen, wie viel Erfahrung bis zur nächsten Stufe fehlt.'],
+      ['Waffen', 'Fernkampf zeigt den angelegten Bogen oder die Armbrust, Nahkampf die Klinge. Tab wechselt reihum durch alle Waffen, B nur zwischen Bogen und Armbrust, G nur die Nahkampfwaffe.'],
+      ['Pfeiltyp und Anzahl', 'Der gewählte Pfeiltyp steht groß mit der Anzahl übriger Pfeile, darunter alle Pfeilarten. Wechseln mit Q oder dem Mausrad.'],
+      ['Kompass', 'Oben in der Mitte: Himmelsrichtungen, Ziele mit Entfernung in Metern und Wachen, die dich suchen.'],
+      ['Minimap', 'Oben rechts. Deine Blickrichtung zeigt immer nach oben, das N am Rand nach Norden. Goldene Rauten sind Ziele der Hauptmission, blaue die der Nebenquest, ein leuchtendes Ziel gehört zur verfolgten Quest, ein gelbes ! ein neuer Auftrag. Ziele außerhalb sitzen am Rand. Rote Punkte sind beobachtete Wachen, orange suchen dich.'],
+      ['Aktuelle Mission', 'Oben links stehen Haupt- und Nebenaufgaben. Erledigtes bleibt durchgestrichen stehen.'],
+      ['Uhr, Wetter, Geld', 'Vier Kästchen links neben der Minimap: Uhrzeit, Geld, Tageszeit mit Wetter und Wind, Spielzeit. Ist es zu eng, stehen sie darunter.'],
+      ['Größe einstellen', 'Unter Optionen → HUD stellst du Minikarte, die vier Kästchen, die Lebensanzeige, die Aufgaben, den Kompass und die Schleichanzeige zwischen 60 und 150 % ein. „Standard zurücksetzen“ stellt alles wieder auf 100 %.'],
+      ['Grafik', 'Unter Optionen → Grafik wählst du die Auflösung (4K, 2K, 1080p als Standard, 720p) die Schatten (Leicht, Mittel, Hoch als Standard, Sehr hoch), die Beleuchtung und die Bildeffekte. Ruckelt das Spiel, hilft eine kleinere Auflösung oder leichtere Schatten.'],
+      ['Beleuchtung', 'Unter Optionen → Grafik → Beleuchtung stellst du ein, wie hell die Fenster der Häuser nachts leuchten: Leicht, Mittel, Hoch (Standard) oder Sehr stark. Am Tag sieht man den Unterschied kaum.'],
+      ['Bildeffekte', 'Sind sie an (Standard), leuchten Lichter und Feuer, die Farben sind gedämpft und düster, und der Bildrand wird dunkler. Aus macht das Bild schlichter und läuft auf schwachen Rechnern flüssiger.'],
+      ['Hauptmenü (Esc)', 'Tagebuch mit allen Quests, Karte, Fähigkeiten, Inventar / Ausrüstung, Reisen, Herausforderungen, Tipps, Speichern, Laden und Optionen mit allen Einstellungen.'],
+      ['Spielstände', 'Drei Plätze zum Speichern zeigen Kapitel, Stufe, deine gesamte Spielzeit, den Gesamtfortschritt in Prozent und wann gespeichert wurde. Mit „Spielstand löschen“ leerst du einen Platz. Vor dem Überschreiben und Löschen fragt das Spiel nach. Deine Spielzeit steht auch im Inventar unter den Fähigkeitspunkten.'],
+      ['Inventar / Ausrüstung (I)', 'Links das Angelegte und deine Werte, rechts alles, was du trägst: Waffen, Bögen, Pfeile, Rüstungen, Kleidung, Vorräte und Material. Anklicken legt an oder ab.'],
     ],
   },
 ]

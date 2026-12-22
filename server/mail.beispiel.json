@@ -1,0 +1,8 @@
+{
+  "host": "smtp.beispiel.de",
+  "port": 465,
+  "benutzer": "noreply@beispiel.de",
+  "passwort": "PASSWORT DES POSTFACHS",
+  "absender": "noreply@beispiel.de",
+  "adresse": "https://deine-spielseite.de"
+}

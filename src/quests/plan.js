@@ -149,10 +149,10 @@ export const TITEL = {
 
 /** Verbesserungen für das geheime Versteck. */
 export const AUSBAU = {
-  balken: { name: 'Eichenbalken', text: 'Der Holzfäller Joris liefert Balken für Dach und Wände.' },
-  stollen: { name: 'Gestützter Stollen', text: 'Die Bergleute aus der Klamm sichern einen zweiten Ausgang.' },
-  lager: { name: 'Vorratslager', text: 'Die Händler von Valenfurt richten ein Lager ein.' },
-  kueche: { name: 'Lagerküche', text: 'Hedda schickt Kessel, Vorräte und eine Köchin.' },
+  balken: { name: 'Eichenbalken', text: 'Der Holzfäller Joris liefert Balken für den Anbau der Werkstatt.' },
+  stollen: { name: 'Gestützter Stollen', text: 'Die Bergleute aus der Klamm stützen den Fluchtstollen ab: ein zweiter Ausgang.' },
+  lager: { name: 'Vorratslager', text: 'Die Händler von Valenfurt richten den Schuppen für das Vorratslager ein.' },
+  kueche: { name: 'Lagerküche', text: 'Hedda schickt Kessel und Vorräte für die Lagerküche.' },
 }
 
 export const VERBUENDET = {

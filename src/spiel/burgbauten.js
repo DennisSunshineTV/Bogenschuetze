@@ -19,6 +19,7 @@ export class Burgbauten extends Dorfbauten {
     M.statue = new THREE.MeshStandardMaterial({ color: 0x8c8a84, roughness: 0.85, flatShading: true })
     M.holz = mat(0x4a3a2c, steinTextur(9, 12, 1, 3))
     M.licht = new THREE.MeshBasicMaterial({ color: 0xffa24a })
+    M.licht.userData.nachtglanz = true // leuchtet nachts kräftig (himmelslauf.js)
   }
 
   /** Wie an(), aber auf fester Höhe statt auf dem Gelände. */

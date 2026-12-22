@@ -135,7 +135,7 @@ export class Gegner {
 
   /**
    * schlaf: { x, z, blick, hoch, sitzt, nachts, darf }. Ohne x, z schläft er auf seinem Posten. hoch: Höhe eines Bettes.
-   * nachts: nur im Dunkeln, tagsüber geht er seinen Weg. darf: hat frei, der Hauptmann weckt ihn nicht.
+   * nachts: schläft nur von 22 bis 6 Uhr, sonst geht er seinen Weg. darf: hat frei, der Hauptmann weckt ihn nicht.
    */
   #richteBett({ schlaf, y }) {
     const { welt } = this.spiel
@@ -146,7 +146,12 @@ export class Gegner {
   }
 
   get #schlafenszeit() {
-    return this.bett && (!this.bett.nachts || this.spiel.himmelslauf.nacht > 0.5) && this.spiel.zeit > (this.wachsamBis ?? 0)
+    return this.bett && (!this.bett.nachts || this.spiel.himmelslauf.schlafenszeit) && this.spiel.zeit > (this.wachsamBis ?? 0)
+  }
+
+  /** Beim Wachwechsel im Morgengrauen und am Abend stehen die Streifen kurz still. */
+  get wechseltWache() {
+    return this.spiel.himmelslauf.wachwechsel && this.weg.length > 1 && !this.fest && !this.lauert && !this.folgt && !this.stuermt && this.zustand === 'ruhig'
   }
 
   #legeSichHin() {
@@ -172,7 +177,7 @@ export class Gegner {
     this.schlaf = damp(this.schlaf, 1, 4, dt)
     this.tempo = this.sichtweite = this.entdeckt = 0
     const d = spieler.pos.distanceTo(this.pos)
-    if (this.bett.nachts && himmelslauf.nacht < 0.4) this.wecke(true)
+    if (this.bett.nachts && !himmelslauf.schlafenszeit) this.wecke(true)
     else if (this.wirkt?.fessel || (d < 0.85 && spieler.tempo > 2.4)) {
       this.wecke()
       this.hoere(spieler.pos)
@@ -481,7 +486,7 @@ export class Gegner {
     const wachsam = this.zustand === 'suche' || this.spiel.zeit < (this.wachsamBis ?? 0)
     let weite = this.zustand === 'kampf' ? (spieler.versteckt ? 9 : 42) : this.spiel.schleichen.weite * (wachsam ? 1.2 : 1)
     if (spieler.versteck && !spieler.versteck.verraten) weite = 0
-    if (this.zustand !== 'kampf') weite *= (this.wesen.sicht ?? 1) * (this.redetMit ? 0.8 : 1)
+    if (this.zustand !== 'kampf') weite *= (this.wesen.sicht ?? 1) * (this.redetMit ? 0.8 : 1) * (this.wechseltWache ? 0.6 : 1)
     weite *= (this.spiel.kap.KAPITEL.sicht ?? 1) * (this.spiel.himmelslauf.innen > 0.5 ? 1 : this.spiel.himmelslauf.sicht)
     if (this.spiel.verhuellt && spieler === this.spiel.spieler) weite = Math.min(weite * 0.35, 6)
     this.sichtweite = weite
@@ -676,6 +681,9 @@ export class Gegner {
       else if (this.#schlafenszeit) {
         [ziel, tempo] = [this.bett.ort, 1.35]
         if (Math.hypot(ziel.x - this.pos.x, ziel.z - this.pos.z) < 0.6) this.#legeSichHin()
+      } else if (this.wechseltWache) {
+        // Wachwechsel: die Streife bleibt stehen, redet mit der Ablösung und schaut kaum hin.
+        this.blick += winkelDiff(this.posten + Math.sin(this.spiel.zeit * 0.3 + this.phase) * 1.2, this.blick) * Math.min(1, dt * 1.5)
       } else if (this.folgt && (this.anfuehrer ??= this.spiel.gegner.find((g) => g.id === this.folgt))?.lebt) {
         const { pos, blick, tempo: schritt } = this.anfuehrer
         const [hinten, seite] = [1.7 * this.reihe, this.reihe % 2 ? 0.55 : -0.55]
@@ -686,12 +694,15 @@ export class Gegner {
           ziel = null
           this.blick += winkelDiff(blick + Math.sin(this.spiel.zeit * 0.5 + this.phase) * 0.6, this.blick) * Math.min(1, dt * 2)
         }
-      } else if (d > 0.7) [ziel, tempo] = [punkt, 1.35]
+      } else if (d > 0.7) [ziel, tempo] = [punkt, this.spiel.himmelslauf.nachtwache ? 1.15 : 1.35]
       else if (this.weg.length > 1) {
+        // Die Nachtwache geht ihre Runde andersherum und bleibt an jedem Punkt länger stehen.
+        const nachts = this.spiel.himmelslauf.nachtwache
         this.warten += dt
-        if (this.warten > 2.5) {
+        if (this.warten > (nachts ? 4 : 2.5)) {
           this.warten = 0
-          this.wegpunkt = (this.wegpunkt + 1) % this.weg.length
+          const n = this.weg.length
+          this.wegpunkt = (this.wegpunkt + (nachts && n > 2 ? n - 1 : 1)) % n
         }
       } else {
         this.blick += winkelDiff(this.posten + Math.sin(this.spiel.zeit * 0.4 + this.phase) * 0.5, this.blick) * Math.min(1, dt * 2)

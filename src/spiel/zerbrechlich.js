@@ -43,7 +43,7 @@ export class Zerbrechliches {
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide })
     const formen = Object.fromEntries(ARTEN.map((a) => [a, form(a)]))
     const wege = [...kap.SOLDATEN, ...(kap.BEWOHNER ?? [])].map((d) => d.weg)
-    const anker = kap.PUNKTE.filter((p) => !p.chronik && !p.hochsitz && !p.folge && p.personZ === undefined)
+    const anker = kap.PUNKTE.filter((p) => !p.chronik && !p.hochsitz && !p.folge && !p.station && p.personZ === undefined)
     const p = new THREE.Vector3()
     for (let versuch = 0; versuch < 5000 && this.liste.length < ANZAHL && anker.length; versuch++) {
       const a = anker[Math.floor(r() * anker.length)]

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Konten der Mitglieder (Email-Adressen, Passwort-Hashes): nie einchecken
+server/daten
+server/mail.json

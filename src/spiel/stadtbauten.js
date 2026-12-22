@@ -61,7 +61,9 @@ export class Stadtbauten extends Burgbauten {
     M.schmutz = mat(0x55483a, steinTextur(9, 12, 1, 3))
     M.stadtdunkel = new THREE.MeshStandardMaterial({ color: 0x0b0f16, roughness: 0.25, metalness: 0.4 })
     M.fensterlicht = new THREE.MeshBasicMaterial({ color: 0xf09a42 })
+    M.fensterlicht.userData.nachtglanz = true // leuchtet nachts kräftig (himmelslauf.js)
     M.ladenlicht = new THREE.MeshBasicMaterial({ color: 0xc9772e })
+    M.ladenlicht.userData.nachtglanz = true // leuchtet nachts kräftig (himmelslauf.js)
     M.glas = [0x2f5fae, 0xa83a32, 0xc98a2c, 0x3f8a5a].map((color) => new THREE.MeshBasicMaterial({ color }))
   }
 

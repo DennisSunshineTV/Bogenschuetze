@@ -96,8 +96,8 @@ export class Alltag {
     return {
       nummer: kap.KAPITEL.nummer,
       stunde,
-      abend: stunde >= 18 && stunde < 23,
-      nacht: stunde >= 23 || stunde < 5,
+      abend: stunde >= 18 && stunde < 22,
+      nacht: stunde >= 22 || stunde < 4,
       regen: (h?.wert.regen ?? 0) > 0.5,
       frei: Boolean(stand.fertig) || this.spiel.heimkehr,
     }
@@ -174,7 +174,7 @@ export class Alltag {
     else if (spieler.ducken > 0.5 && r < 0.5) topf = GRUSS.schleicht
     else if ((lage.frei || this.ruhm >= 2) && r < 0.6) topf = GRUSS.ruhm
     else if (lage.regen && r < 0.5) topf = GRUSS.regen
-    else topf = lage.stunde < 5 || lage.stunde >= 22 ? GRUSS.nacht : lage.stunde < 10 ? GRUSS.morgen : lage.stunde < 18 ? GRUSS.tag : GRUSS.abend
+    else topf = lage.stunde < 4 || lage.stunde >= 22 ? GRUSS.nacht : lage.stunde < 10 ? GRUSS.morgen : lage.stunde < 18 ? GRUSS.tag : GRUSS.abend
     b.sage(topf[Math.floor(Math.random() * topf.length)], 8, 2.6)
   }
 

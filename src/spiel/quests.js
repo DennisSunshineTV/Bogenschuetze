@@ -167,7 +167,7 @@ export class Quests {
     spiel.speichere()
   }
 
-  /** Welche Quest Kompass und Karte zeigen. */
+  /** Welche Quest Kompass und Karte hervorheben (Haupt- oder Nebenquest, auch eine noch nicht angenommene). */
   verfolge(id) {
     const { stand } = this.spiel
     stand.verfolgt = stand.verfolgt === id ? null : id
@@ -579,7 +579,7 @@ export class Quests {
   /** Marken für Kompass und Karte: verfügbare Quests und das Ziel der verfolgten. */
   marken() {
     const { stand } = this.spiel
-    const liste = this.punkte.filter((p) => p.geber && ['offen', 'fehl'].includes(this.status(p.quest))).map((p) => ({ id: p.id, x: p.x, z: p.z, art: this.von(p.quest).haupt ? undefined : 'neu', wer: this.von(p.quest).name }))
+    const liste = this.punkte.filter((p) => p.geber && ['offen', 'fehl'].includes(this.status(p.quest))).map((p) => ({ id: p.id, x: p.x, z: p.z, art: this.von(p.quest).haupt ? undefined : 'neu', wer: this.von(p.quest).name, verfolgt: p.quest === stand.verfolgt }))
     for (const l of this.lauf.values()) if (l.q.haupt || l.q.id === stand.verfolgt) this.#zielmarken(l, liste)
     return liste
   }
@@ -588,7 +588,8 @@ export class Quests {
     const { tiere, gegner } = this.spiel
     const { erledigt } = this.spiel.stand
     const { s, q, k } = l
-    const mit = ({ x, z }, i = 0) => liste.push({ id: `${marke(q.id, k)}:${i}`, x, z, art: q.haupt ? undefined : 'quest', wer: s.text })
+    const verfolgt = q.id === this.spiel.stand.verfolgt
+    const mit = ({ x, z }, i = 0) => liste.push({ id: `${marke(q.id, k)}:${i}`, x, z, art: q.haupt ? undefined : 'quest', wer: s.text, verfolgt })
     if (s.suche && !l.genau) return mit(s.suche)
     if (s.nachts && !this.#nacht && s.warte) mit(s.warte)
     else this.punkte.filter((p) => p.quest === q.id && p.schritt === k && !erledigt.has(p.id) && (!p.nach || erledigt.has(p.nach))).forEach(mit)

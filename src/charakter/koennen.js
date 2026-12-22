@@ -1,6 +1,7 @@
 import { AUSRUESTUNG, wirkung } from './ausruestung.js'
 import { BAUARTEN, bogenVon } from './bogen.js'
 import { klingeVon } from './klingen.js'
+import { AUSGERUHT, ausbauStufe, vorbereitungVon } from './versteck.js'
 
 // Stufen, Fähigkeiten und Verbesserungen. Jede Wirkung ist ein Faktor je Rang, siehe ausruestung.js.
 // Zusätzlich (je Rang addiert): leben, heilung, bergen, ausdauer, sammeln, traenke, regen.
@@ -290,5 +291,12 @@ export function gesamtwirkung(s) {
   dazu(BAUARTEN[AUSRUESTUNG[bogen].bauart], 1)
   for (const t of TALENTE) dazu(t, s.talente[t.id] ?? 0)
   for (const v of VERBESSERUNGEN) dazu(v, s.verbessert[v.id] ?? 0)
+  // Aus dem Versteck: die Vorbereitung für die nächste Mission und die Nacht in der Schlafkammer
+  const plan = vorbereitungVon(s.vorbereitung)
+  if (plan) dazu(plan, 1)
+  if (istAusgeruht(s)) w.leben += AUSGERUHT.leben[ausbauStufe(s, 'schlafkammer')]
   return w
 }
+
+/** Hat Lorian in der Schlafkammer des Verstecks geschlafen, und wirkt das noch? */
+export const istAusgeruht = (s) => (s.gesamtzeit ?? 0) < (s.ausgeruhtBis ?? 0)

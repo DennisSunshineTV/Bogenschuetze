@@ -1,5 +1,7 @@
 import * as THREE from 'three'
-import { regen } from '../three/helfer.js'
+import { flocken, regen, scheinTextur } from '../three/helfer.js'
+import { RAUCHLICHT } from './feuer.js'
+import { fensterGlanz } from './grafik.js'
 
 const { damp, lerp, clamp, smoothstep } = THREE.MathUtils
 const STUNDE = 75 // Sekunden je Spielstunde, ein Tag dauert also eine halbe Stunde
@@ -11,24 +13,45 @@ const STUNDE = 75 // Sekunden je Spielstunde, ein Tag dauert also eine halbe Stu
  * solange die Geschichte des Kapitels läuft.
  */
 const GEBIETE = {
-  1: { stunde: 18.5, wetter: ['klar', 'wolkig', 'nebel', 'regen'] },
-  2: { stunde: 21, wetter: ['klar', 'nebel', 'regen', 'wolkig'] },
-  3: { stunde: 8, wetter: ['klar', 'wolkig', 'klar', 'regen', 'nebel'] },
-  4: { stunde: 21, wetter: ['regen', 'wolkig', 'regen'], eigen: true },
-  5: { stunde: 7, wetter: ['nebel', 'wolkig', 'klar'], eigen: true },
-  6: { stunde: 22, wetter: ['klar', 'regen', 'wolkig'] },
-  7: { stunde: 21, wetter: ['klar', 'regen', 'wolkig', 'nebel'] },
-  8: { stunde: 22, wetter: ['klar', 'wolkig', 'regen'], sekunden: 260 },
-  9: { stunde: 7.5, wetter: ['klar', 'wolkig', 'klar', 'nebel', 'regen'] },
-  10: { stunde: 22, wetter: ['gewitter', 'wolkig', 'regen', 'gewitter'], sekunden: 220 },
+  0: { stunde: 19, wetter: ['klar', 'wolkig', 'klar', 'nebel', 'regen', 'sturm', 'klar', 'schnee'] },
+  1: { stunde: 18.5, wetter: ['klar', 'wolkig', 'nebel', 'regen', 'sturm'] },
+  2: { stunde: 21, wetter: ['klar', 'nebel', 'regen', 'wolkig', 'schnee'] },
+  3: { stunde: 8, wetter: ['klar', 'wolkig', 'klar', 'regen', 'nebel', 'sturm'] },
+  4: { stunde: 21, wetter: ['regen', 'wolkig', 'schnee', 'regen', 'sturm'], eigen: true },
+  5: { stunde: 7, wetter: ['nebel', 'wolkig', 'klar', 'nebel', 'regen'], eigen: true },
+  6: { stunde: 22, wetter: ['klar', 'regen', 'wolkig', 'sturm'] },
+  7: { stunde: 21, wetter: ['klar', 'regen', 'wolkig', 'nebel', 'gewitter'] },
+  8: { stunde: 22, wetter: ['klar', 'wolkig', 'regen', 'sturm'], sekunden: 260 },
+  9: { stunde: 7.5, wetter: ['klar', 'wolkig', 'schnee', 'klar', 'nebel', 'regen', 'sturm'] },
+  10: { stunde: 22, wetter: ['gewitter', 'wolkig', 'regen', 'sturm', 'gewitter'], sekunden: 220 },
 }
+// regen, dunst, wolken, schnee, wind: 0 bis 1. name: so heißt das Wetter am Tag, nachts gilt nachtname, wenn es einen gibt.
 const LAGE = {
-  klar: { regen: 0, dunst: 0, wolken: 0, name: 'klar' },
-  wolkig: { regen: 0, dunst: 0.15, wolken: 0.6, name: 'bewölkt' },
-  nebel: { regen: 0, dunst: 1, wolken: 0.4, name: 'neblig' },
-  regen: { regen: 0.75, dunst: 0.4, wolken: 0.8, name: 'Regen' },
-  gewitter: { regen: 1, dunst: 0.35, wolken: 1, name: 'Gewitter' },
+  klar: { regen: 0, dunst: 0, wolken: 0, schnee: 0, wind: 0.1, name: 'Sonnenschein', nachtname: 'Sternklar' },
+  wolkig: { regen: 0, dunst: 0.15, wolken: 0.6, schnee: 0, wind: 0.25, name: 'Bewölkt' },
+  nebel: { regen: 0, dunst: 1, wolken: 0.4, schnee: 0, wind: 0, name: 'Nebel' },
+  regen: { regen: 0.75, dunst: 0.4, wolken: 0.8, schnee: 0, wind: 0.3, name: 'Regen' },
+  gewitter: { regen: 1, dunst: 0.35, wolken: 1, schnee: 0, wind: 0.6, name: 'Gewitter' },
+  schnee: { regen: 0, dunst: 0.55, wolken: 0.75, schnee: 1, wind: 0.2, name: 'Schneefall' },
+  sturm: { regen: 0.08, dunst: 0.1, wolken: 0.7, schnee: 0, wind: 1, name: 'Starker Wind' },
 }
+const FELDER = ['regen', 'dunst', 'wolken', 'schnee', 'wind']
+export const WETTER = LAGE
+/** Die Tageszeiten. bis: Stunde, an der die nächste beginnt. */
+export const TAGESZEITEN = [
+  { name: 'Nacht', bis: 4 },
+  { name: 'Morgendämmerung', bis: 6 },
+  { name: 'Früher Morgen', bis: 8 },
+  { name: 'Morgen', bis: 10 },
+  { name: 'Vormittag', bis: 12 },
+  { name: 'Mittag', bis: 14 },
+  { name: 'Nachmittag', bis: 18 },
+  { name: 'Abend', bis: 22 },
+  { name: 'Nacht', bis: 24 },
+]
+export const tageszeitVon = (h) => TAGESZEITEN.find((t) => h < t.bis)?.name ?? 'Nacht'
+// Zweimal am Tag lösen sich die Wachen ab: wenn der frühe Morgen beginnt und wenn die Nacht beginnt, jeweils eine knappe halbe Stunde.
+const WACHWECHSEL = [[6, 6.4], [22, 22.4]]
 // Stunde, Stärke von Sonne oder Mond, ihre Farbe, Himmelsfarbe, Himmelslicht
 const TAG = [
   [0, 0.3, 0x9db8ea, [0.09, 0.12, 0.21], 0.3],
@@ -56,6 +79,7 @@ function schluessel(stunde) {
 const teile = (a, b) => new THREE.Color(clamp(a.r / b.r, 0.05, 7), clamp(a.g / b.g, 0.05, 7), clamp(a.b / b.b, 0.05, 7))
 const istNacht = (h) => 1 - smoothstep(h, 5, 7) * (1 - smoothstep(h, 18.6, 20.6))
 const ACHSE = new THREE.Vector3(0, 0, 1)
+const SCHNEELICHT = new THREE.Color(0.82, 0.86, 0.92)
 
 export class Himmelslauf {
   wert = { regen: 0, dunst: 0, wolken: 0 }
@@ -81,12 +105,21 @@ export class Himmelslauf {
       else if (o.name === 'dunst') this.dunstbilder.push(o)
       else if (o.name === 'sonnenschein') this.schein = o
       else if (o.name === 'regen') this.eigenerRegen = o
+      else if (o.name === 'boden' && o.material) (this.boeden ??= []).push(o.material)
+      for (const m of [o.material ?? []].flat()) if (m.userData?.nachtglanz) (this.fensterlicht ??= new Set()).add(m)
     })
     if (!this.gebiet.eigen) {
       this.guss = regen(szene, { anzahl: 2000, farbe: 0xa9bccc, deckkraft: 0.3 })
       this.linien = szene.children.at(-1)
       this.linien.visible = false
     }
+    // Schnee und vom Sturm gejagtes Laub treiben um die Kamera.
+    this.schneeTreiben = flocken(szene, { anzahl: 3200, farbe: 0xffffff, groesse: 0.2, fall: 1.1, name: 'schnee', bild: scheinTextur() })
+    this.schneeFlocken = szene.children.at(-1)
+    this.laubTreiben = flocken(szene, { anzahl: 420, farbe: 0x8a7434, groesse: 0.13, fall: 0.7, name: 'laub', deckkraft: 0.85 })
+    this.laubFlocken = szene.children.at(-1)
+    this.windWinkel = Math.random() * Math.PI * 2
+    this.windZiel = this.windWinkel
     this.nr = 0
     this.wechselt = 100 + Math.random() * 80
     this.naechsterBlitz = 6
@@ -95,23 +128,67 @@ export class Himmelslauf {
 
   setzeWetter(name, sofort = false) {
     this.lage = name
-    if (sofort) this.wert = { ...LAGE[name] }
+    // Mit jedem Wetter dreht der Wind ein wenig.
+    this.windZiel = (this.windZiel ?? 0) + (Math.random() - 0.5) * 2.2
+    if (sofort) {
+      this.wert = Object.fromEntries(FELDER.map((k) => [k, LAGE[name][k]]))
+      this.naesse = LAGE[name].regen > 0.25 ? 1 : 0
+      this.windWinkel = this.windZiel
+    }
   }
 
   get nacht() {
     return istNacht(this.stunde)
   }
 
-  /** Sichtweite der Wachen gegenüber dem gewohnten Licht dieses Gebiets. */
+  /** Nacht, Morgendämmerung, Früher Morgen, Morgen, Vormittag, Mittag, Nachmittag oder Abend. */
+  get tageszeit() {
+    return tageszeitVon(this.stunde)
+  }
+
+  /** So heißt das Wetter gerade, nachts wird aus Sonnenschein ein sternklarer Himmel. */
+  get wettername() {
+    const l = LAGE[this.lage]
+    return this.nacht > 0.5 && l.nachtname ? l.nachtname : l.name
+  }
+
+  /** Die Wachen lösen sich gerade ab. */
+  get wachwechsel() {
+    return WACHWECHSEL.some(([a, b]) => this.stunde >= a && this.stunde < b)
+  }
+
+  /** Nacht und Morgendämmerung: Wer nur nachts schläft, liegt von 22 bis 6 Uhr. */
+  get schlafenszeit() {
+    return this.stunde >= 22 || this.stunde < 6
+  }
+
+  /** Nach dem Wechsel um 22 Uhr übernimmt die Nachtwache und geht ihre Runden andersherum, bis 6 Uhr. */
+  get nachtwache() {
+    return this.stunde >= 22.2 || this.stunde < 6.2
+  }
+
+  /** Wind in m/s als Richtung über den Boden, drinnen und unter Dächern still. */
+  get windVektor() {
+    const v = this.wert.wind * 11 * (1 - this.innen)
+    return { x: Math.sin(this.windWinkel) * v, z: Math.cos(this.windWinkel) * v }
+  }
+
+  /** Sichtweite der Wachen gegenüber dem gewohnten Licht dieses Gebiets. Nebel, Regen und Schnee verschlucken viel. */
   get sicht() {
     const s = (n) => 1 - 0.28 * n
-    return clamp(s(this.nacht) / s(istNacht(this.anfang)), 0.7, 1.15) * (1 - 0.22 * Math.max(this.wert.dunst, this.wert.regen) * (this.gebiet.eigen ? 0.4 : 1))
+    const { dunst, regen, schnee } = this.wert
+    return clamp(s(this.nacht) / s(istNacht(this.anfang)), 0.7, 1.15) * (1 - 0.3 * Math.max(dunst, regen, 0.85 * schnee) * (this.gebiet.eigen ? 0.4 : 1))
+  }
+
+  /** Wie stark Wetter Geräusche schluckt: Regen prasselt, Wind heult, Schnee dämpft. 1: gar nicht. */
+  get stille() {
+    const { regen, wind, schnee } = this.wert
+    const donner = this.spiel.zeit < (this.grollt ?? 0) ? 0.55 : 1
+    return clamp(1 - (0.35 * regen + 0.28 * wind + 0.15 * schnee) * (1 - this.innen), 0.45, 1) * donner
   }
 
   get text() {
-    const h = this.stunde
-    const zeit = h < 5 || h >= 21.5 ? 'Nacht' : h < 8 ? 'Früher Morgen' : h < 11 ? 'Vormittag' : h < 14 ? 'Mittag' : h < 18 ? 'Nachmittag' : 'Abend'
-    return `${zeit}, ${LAGE[this.lage].name}`
+    return `${this.tageszeit}, ${this.wettername}`
   }
 
   #merke(objekt, feld) {
@@ -142,7 +219,8 @@ export class Himmelslauf {
         this.setzeWetter(this.gebiet.wetter[this.nr % this.gebiet.wetter.length])
       }
     }
-    for (const k of ['regen', 'dunst', 'wolken']) wert[k] = damp(wert[k], LAGE[this.lage][k], 0.18, dt)
+    for (const k of FELDER) wert[k] = damp(wert[k] ?? 0, LAGE[this.lage][k], 0.18, dt)
+    this.windWinkel = damp(this.windWinkel, this.windZiel, 0.1, dt)
     const dach = (spiel.welt.decke?.(pos.x, pos.z, pos.y) ?? Infinity) < Infinity
     const kammer = spiel.quests.drin
     const unten = kammer || (pos.y < -1.5 && dach) || (szene.userData.land?.dunkel ?? 0) > 0.8
@@ -156,6 +234,7 @@ export class Himmelslauf {
     const EINS = new THREE.Color(1, 1, 1)
     const farbig = himmel.clone().multiplyScalar(grau).lerp(EINS, innen)
     const hell = lerp((jetzt.licht / basis.licht) * (1 - 0.22 * wert.wolken), 1, innen)
+    RAUCHLICHT.value = clamp((jetzt.licht / 1.05) * (1 - 0.25 * wert.wolken), 0.2, 1)
 
     // Gewitter: kurzes Aufleuchten, der Donner folgt
     if (this.lage === 'gewitter' && wert.regen > 0.6 && spiel.zeit > this.naechsterBlitz) {
@@ -183,6 +262,30 @@ export class Himmelslauf {
     sonne.color.multiply(teile(jetzt.farbe, basis.farbe).lerp(EINS, innen))
     const grund = this.#merke(licht, 'intensity')
     licht.intensity = Math.min(Math.max(2.9, grund), grund * hell) + zucken * 3.4
+    // Erleuchtete Fenster glühen nachts hell, am Tag sieht man das Licht kaum.
+    // Wie stark, stellt man unter Optionen → Grafik → Beleuchtung ein.
+    const glanz = lerp(1, fensterGlanz(this.spiel.grafik?.beleuchtung), this.nacht)
+    for (const m of this.fensterlicht ?? []) {
+      m.userData.grund ??= m.color.clone()
+      m.color.copy(m.userData.grund).multiplyScalar(glanz)
+    }
+    // Regen macht den Boden nass: dunkler und glänzend, Lichter spiegeln sich. Danach trocknet er langsam.
+    const regnet = wert.regen > 0.25
+    this.naesse = damp(this.naesse ?? 0, regnet ? Math.min(1, wert.regen * 1.2) : 0, regnet ? 0.06 : 0.015, dt)
+    for (const m of this.boeden ?? []) {
+      m.userData.rauh ??= m.roughness
+      m.userData.farbe ??= m.color.clone()
+      const n = this.naesse * (1 - (this.schneedecke ?? 0) * 0.8)
+      m.roughness = lerp(m.userData.rauh, 0.32, n)
+      m.color.copy(m.userData.farbe).multiplyScalar(1 - 0.38 * n)
+      m.envMapIntensity = 1 + 0.6 * n
+    }
+    // Liegt erst Schnee, wirft der Boden helleres Licht zurück.
+    this.schneedecke = damp(this.schneedecke ?? 0, wert.schnee > 0.5 ? 1 : 0, wert.schnee > 0.5 ? 0.03 : 0.012, dt)
+    if (licht.groundColor) {
+      this.#merke(licht, 'groundColor')
+      licht.groundColor.lerp(SCHNEELICHT, 0.5 * this.schneedecke * (1 - innen))
+    }
     const umgebung = this.#merke(szene, 'environmentIntensity')
     szene.environmentIntensity = clamp(umgebung * hell, 0, 1.4)
     this.#merke(szene.fog, 'color')
@@ -190,8 +293,15 @@ export class Himmelslauf {
     szene.fog.color.r = Math.min(0.85, szene.fog.color.r)
     const dichte = this.#merke(szene.fog, 'density')
     szene.fog.density = dichte * lerp(1 + (this.gebiet.eigen ? 0.25 : 0.9) * wert.dunst, 1, innen)
+    // Im Schneetreiben wird der Dunst weißgrau, nachts bläulich.
+    const weiss = wert.schnee * (1 - innen)
+    if (weiss > 0.01) {
+      const schneelicht = SCHNEELICHT.clone().multiplyScalar(clamp(hell, 0.22, 1) * 0.8)
+      szene.fog.color.lerp(schneelicht, 0.55 * weiss)
+      szene.fog.density *= 1 + 0.35 * weiss
+    }
     this.#merke(kuppel.material, 'color')
-    kuppel.material.color.multiply(farbig).addScalar(zucken * 0.7)
+    kuppel.material.color.multiply(farbig).lerp(szene.fog.color, 0.5 * weiss).addScalar(zucken * 0.7)
     for (const f of this.fern ?? []) {
       this.#merke(f.material, 'color')
       f.material.color.multiply(farbig).lerp(szene.fog.color, 0.35 * wert.dunst)
@@ -221,8 +331,22 @@ export class Himmelslauf {
     if (this.eigenerRegen) this.eigenerRegen.visible = !kammer
     if (this.linien) {
       this.linien.visible = wert.regen > 0.04 && !this.dach
-      this.linien.material.opacity = 0.34 * wert.regen
-      if (this.linien.visible) this.guss(spiel.zeit, spiel.kamera)
+      this.linien.material.opacity = 0.34 * Math.max(wert.regen, wert.wind > 0.6 ? 0.25 : 0)
+      if (this.linien.visible) this.guss(spiel.zeit, spiel.kamera, this.windVektor)
+    }
+    const draussen = !this.dach && !kammer
+    this.schneeFlocken.visible = draussen && wert.schnee > 0.03
+    if (this.schneeFlocken.visible) {
+      this.schneeFlocken.material.opacity = 0.95 * wert.schnee
+      this.schneeFlocken.material.color.setScalar(clamp(0.35 + 0.75 * hell, 0.35, 1))
+      this.schneeTreiben(spiel.zeit, spiel.kamera, this.windVektor)
+    }
+    this.laubFlocken.visible = draussen && wert.wind > 0.5 && wert.schnee < 0.5
+    if (this.laubFlocken.visible) {
+      this.laubFlocken.material.opacity = 0.9 * clamp((wert.wind - 0.5) * 2.5, 0, 1)
+      this.laubFlocken.material.color.setHex(0x8a7434).multiplyScalar(clamp(0.3 + 0.7 * hell, 0.3, 1))
+      const w = this.windVektor
+      this.laubTreiben(spiel.zeit, spiel.kamera, { x: w.x * 1.3, z: w.z * 1.3 })
     }
   }
 

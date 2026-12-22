@@ -1,5 +1,10 @@
 // Kamerafahrten am Anfang der Kapitel. von, nach, blick: [x, Höhe über dem Boden, z]. Der Einleitungstext wird auf die Bilder verteilt.
 export const FILME = {
+  // Lorians Versteck: über die Wipfel zur Lichtung, dann vor die offene Tür
+  0: [
+    { von: [30, 24, 46], nach: [16, 14, 30], blick: [0, 3, 0] },
+    { von: [3, 2.4, 16], nach: [1, 2, 10.5], blick: [0, 1.6, 0] },
+  ],
   1: [
     { von: [60, 34, 78], nach: [36, 26, 66], blick: [0, 4, 0] },
     { von: [18, 5, 44], nach: [4, 3.2, 40], blick: [6, 5, -20] },

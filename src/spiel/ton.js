@@ -2,7 +2,7 @@ import { Musik } from './musik.js'
 
 const SCHLUESSEL = 'bogenschuetze-ton'
 /** Lautstärke der Gruppen von 0 bis 1. Was zu keiner Gruppe gehört, läuft über die Summe. */
-const LAUT = { musik: 1, umgebung: 1, schritte: 1, bogen: 1 }
+export const LAUT = { musik: 1, umgebung: 1, schritte: 1, bogen: 1 }
 const GRUPPE = { schuss: 'bogen', spannen: 'bogen', nocke: 'bogen', armbrust: 'bogen', schritt: 'schritte', donner: 'umgebung' }
 // Das Ohr hört nicht linear: so klingt 50 % etwa halb so laut.
 const pegel = (wert) => wert ** 2
@@ -59,6 +59,7 @@ export class Ton {
     const d = this.rauschen.getChannelData(0)
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1
     this.wind = this.#schleife('lowpass', 260, 0.12)
+    this.sturm = this.#schleife('bandpass', 480, 0) // heulender Sturm
     this.feuer = this.#schleife('bandpass', 900, 0)
     this.wasser = this.#schleife('bandpass', 520, 0)
     this.regen = this.#schleife('highpass', 1700, 0)
@@ -105,7 +106,7 @@ export class Ton {
    * feuer, wasser 0..1: Nähe zum nächsten Feuer und zum Fluss. regen, nacht 0..1.
    * natur: wie viele Vögel und Grillen es gibt. innen: unter einem Dach.
    */
-  umgebung(t, feuer, wasser = 0, { regen = 0, nacht = 0, natur = 0, innen = 0 } = {}) {
+  umgebung(t, feuer, wasser = 0, { regen = 0, nacht = 0, natur = 0, innen = 0, wind = 0 } = {}) {
     if (!this.ctx) return
     this.regen.value = regen * 0.16
     const weg = this.wege.umgebung
@@ -124,7 +125,9 @@ export class Ton {
         this.naechsterLaut = t + 0.8 + Math.random()
       }
     }
-    this.wind.value = 0.1 + 0.05 * Math.sin(t * 0.3) + 0.03 * Math.sin(t * 0.73)
+    const boeen = 0.75 + 0.25 * Math.sin(t * 0.9) * Math.sin(t * 0.37 + 1)
+    this.wind.value = (0.1 + 0.05 * Math.sin(t * 0.3) + 0.03 * Math.sin(t * 0.73)) * (1 + 2.2 * wind * boeen * (innen ? 0.3 : 1))
+    if (this.sturm) this.sturm.value = wind * wind * 0.22 * boeen * (innen ? 0.25 : 1)
     this.feuer.value = feuer * (0.12 + Math.random() * 0.12)
     this.wasser.value = wasser * (0.3 + 0.04 * Math.sin(t * 2.3))
   }

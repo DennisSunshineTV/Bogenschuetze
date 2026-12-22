@@ -2,6 +2,8 @@ import { useCallback, useRef, useState } from 'react'
 import { GESAMTANSICHT, charakterEinstellung } from './charakter/lorian.js'
 import Charakter from './components/Charakter.jsx'
 import Hintergrund from './components/Hintergrund.jsx'
+import { useMenueMusik } from './components/menuemusik.js'
+import { useKonto } from './konto/konto.js'
 import Prolog from './components/Prolog.jsx'
 import Spielansicht from './components/Spielansicht.jsx'
 import Titelbild from './components/Titelbild.jsx'
@@ -14,6 +16,8 @@ export default function App() {
   const [seite, setSeite] = useState(0)
   const [stand, setStand] = useState(ladeStand)
   const steuerung = useRef(null)
+  const menueTon = useMenueMusik(bildschirm !== 'spiel')
+  const konto = useKonto() // läuft auch im Spiel weiter, damit man online bleibt
 
   const zumTitel = useCallback(() => {
     setStand(ladeStand())
@@ -59,6 +63,8 @@ export default function App() {
           onLaden={spiele}
           onWeiter={stand ? () => setBildschirm('spiel') : null}
           onCharakter={zumCharakter}
+          ton={menueTon}
+          konto={konto}
         />
       )}
       {bildschirm === 'prolog' && <Prolog seite={seite} onSeite={zurSeite} onEnde={neuesSpiel} onTitel={zumTitel} />}

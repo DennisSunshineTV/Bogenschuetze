@@ -237,19 +237,54 @@ export function regen(szene, { anzahl = 2600, farbe = 0x9fc0e0, deckkraft = 0.32
   linien.frustumCulled = false
   szene.add(linien)
   const mod = (a, n) => ((a % n) + n) % n
-  return (t, kamera) => {
+  return (t, kamera, wind = { x: 0, z: 0 }) => {
     const k = kamera.position
     tropfen.forEach(([x, y, z, v], i) => {
-      const px = k.x + mod(x - k.x, B) - B / 2
+      const px = k.x + mod(x + t * wind.x - k.x, B) - B / 2
       const py = k.y + mod(y - t * v - k.y, H) - H / 2
-      const pz = k.z + mod(z - k.z, B) - B / 2
+      const pz = k.z + mod(z + t * wind.z - k.z, B) - B / 2
       const j = i * 6
       pos[j] = px
       pos[j + 1] = py
       pos[j + 2] = pz
-      pos[j + 3] = px + 0.03
+      // Der Strich zeigt in Flugrichtung, im Sturm fällt der Regen schräg.
+      pos[j + 3] = px + 0.03 - (wind.x / v) * 0.55
       pos[j + 4] = py + 0.55
-      pos[j + 5] = pz
+      pos[j + 5] = pz - (wind.z / v) * 0.55
+    })
+    geo.attributes.position.needsUpdate = true
+  }
+}
+
+/**
+ * Treibende Flocken um die Kamera: Schnee oder vom Sturm gejagte Blätter.
+ * Rückgabe: (t, kamera, wind) => void, wind = { x, z } in m/s.
+ */
+export function flocken(szene, { anzahl = 1800, farbe = 0xffffff, groesse = 0.09, fall = 1.2, name = 'flocken', bild = null, deckkraft = 0.9 } = {}) {
+  const r = zufall(name.length * 31 + 7)
+  const B = 34
+  const H = 20
+  const teile = Array.from({ length: anzahl }, () => [r() * B, r() * H, r() * B, fall * (0.6 + r() * 0.8), r() * 6.28])
+  const pos = new Float32Array(anzahl * 3)
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  const punkte = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({ color: farbe, size: groesse, map: bild, transparent: true, opacity: deckkraft, depthWrite: false, sizeAttenuation: true }),
+  )
+  punkte.name = name
+  punkte.frustumCulled = false
+  punkte.visible = false
+  szene.add(punkte)
+  const mod = (a, n) => ((a % n) + n) % n
+  return (t, kamera, wind = { x: 0, z: 0 }) => {
+    const k = kamera.position
+    teile.forEach(([x, y, z, v, phase], i) => {
+      const wackel = Math.sin(t * 1.3 + phase) * 0.6
+      const j = i * 3
+      pos[j] = k.x + mod(x + t * wind.x * (0.7 + 0.3 * Math.sin(phase)) + wackel - k.x, B) - B / 2
+      pos[j + 1] = k.y + mod(y - t * v - k.y, H) - H / 2
+      pos[j + 2] = k.z + mod(z + t * wind.z * (0.7 + 0.3 * Math.cos(phase)) + Math.cos(t * 1.1 + phase) * 0.6 - k.z, B) - B / 2
     })
     geo.attributes.position.needsUpdate = true
   }
