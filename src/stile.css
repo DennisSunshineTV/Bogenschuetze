@@ -1,0 +1,278 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #05080e;
+  color: #e6ebf2;
+  font-family: 'EB Garamond', Georgia, serif;
+  overflow: hidden;
+}
+
+.hintergrund {
+  position: fixed;
+  inset: 0;
+}
+
+.hintergrund canvas {
+  display: block;
+}
+
+.titelbild,
+.prolog {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: clamp(1.25rem, 5vw, 4.5rem);
+  background: linear-gradient(to top, rgb(5 8 14 / 0.9), rgb(5 8 14 / 0.55) 30%, transparent 62%);
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.7);
+}
+
+h1 {
+  font-size: clamp(2.2rem, 8.6vw, 7rem);
+}
+
+h1 span {
+  display: block;
+  margin-top: 0.7em;
+  font-size: clamp(1.05rem, 2.7vw, 2.1rem);
+  font-weight: 500;
+  color: #ffb570;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 5.6vw, 4.2rem);
+  color: #ffb570;
+}
+
+.erzaehlung {
+  max-width: 38rem;
+  animation: erscheinen 0.9s 0.35s both ease-out;
+}
+
+.erzaehlung h2 {
+  white-space: nowrap;
+}
+
+.erzaehlung p {
+  margin: 0 0 0.8em;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.9);
+}
+
+.erzaehlung > :last-child {
+  margin-bottom: 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+button {
+  min-height: 2.9rem;
+  padding: 0.4rem 1.3rem;
+  border: 1px solid rgb(230 235 242 / 0.35);
+  border-radius: 2px;
+  background: rgb(5 8 14 / 0.55);
+  color: inherit;
+  font: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  border-color: #ffb570;
+}
+
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+button.haupt {
+  border-color: #ffb570;
+  background: #ffb570;
+  color: #1a0f05;
+}
+
+button.haupt:hover {
+  background: #ffcb98;
+}
+
+.ecke {
+  position: absolute;
+  z-index: 1;
+  top: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+}
+
+.charakter {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  padding: clamp(1.25rem, 5vw, 4.5rem);
+  background: linear-gradient(to right, rgb(8 10 8 / 0.92), rgb(8 10 8 / 0.75) 38%, transparent 64%);
+}
+
+.drehflaeche {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.drehflaeche:active {
+  cursor: grabbing;
+}
+
+.bogen {
+  position: relative;
+  width: min(31rem, 46vw);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.bogen h2 {
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+}
+
+.inhalt {
+  height: 25rem;
+  overflow-y: auto;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.inhalt p {
+  margin: 0 0 0.8em;
+  text-wrap: pretty;
+}
+
+.inhalt dl {
+  margin: 0 0 1.4rem;
+}
+
+.inhalt dl div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  padding: 0.3rem 0;
+}
+
+.inhalt dt {
+  color: #ffb570;
+}
+
+.inhalt dd {
+  margin: 0;
+}
+
+.inhalt ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inhalt li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgb(230 235 242 / 0.16);
+}
+
+.inhalt .ausruestung li {
+  padding: 0;
+  border: 0;
+}
+
+.ausruestung button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 0.4rem;
+  text-align: left;
+}
+
+.ausruestung button:focus-visible {
+  outline-offset: -3px;
+}
+
+button[aria-pressed='true'] {
+  border-color: #ffb570;
+  color: #ffb570;
+}
+
+@media (orientation: portrait) {
+  .charakter {
+    align-items: flex-end;
+    background: linear-gradient(to top, rgb(8 10 8 / 0.95), rgb(8 10 8 / 0.85) 42%, transparent 62%);
+  }
+
+  .bogen {
+    width: 100%;
+    gap: 1rem;
+  }
+
+  .bogen nav {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+
+  .bogen nav button {
+    padding-inline: 0.8rem;
+  }
+
+  .inhalt {
+    height: 34dvh;
+    font-size: 1.15rem;
+  }
+}
+
+.zaehler {
+  margin-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes erscheinen {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erzaehlung {
+    animation: none;
+  }
+}
+
+.warnung {
+  width: 100%;
+  margin: 0;
+  font-size: 1.1rem;
+}
