@@ -12,6 +12,7 @@ import { mailKonfig, sendeMail } from './mail.js'
 const DATEI = join(process.env.KONTEN_ORDNER ?? join(dirname(fileURLToPath(import.meta.url)), 'daten'), 'konten.json')
 const STAENDE = join(dirname(DATEI), 'spielstaende') // je Mitglied eine Datei <id>.json
 const STAND_GRENZE = 2_000_000 // Zeichen je Spielstand
+const SCHADEN_MAX = 500 // wie in src/spiel/schadenswerte.js
 const ONLINE_SEKUNDEN = 75 // so lange nach dem letzten Lebenszeichen gilt man als online
 const SITZUNG_TAGE = 30
 const FEHLVERSUCHE = 10 // je IP in zehn Minuten
@@ -242,7 +243,8 @@ const WEGE = {
   'GET /api/ich': async (req, res) => {
     const m = mitgliedVon(req)
     if (m) lebenszeichen(req, m)
-    antworte(res, 200, { ich: m ? oeffentlich(m) : null })
+    // schaden: im Admin-Menu eingestellter Schaden je Gegner- und Tierart, gilt für alle Spieler
+    antworte(res, 200, { ich: m ? oeffentlich(m) : null, schaden: daten.schaden ?? {} })
   },
 
   /** Seite geschlossen: sofort offline, nicht erst nach Ablauf der Frist. */
@@ -387,6 +389,22 @@ const WEGE = {
     if (stand) schreibeStand(m, stand.daten)
     sichere()
     antworte(res, 200, { name: m.name, email: m.email, rang: rangVon(m), gesperrt: Boolean(m.gesperrt), ipGesperrt: ipGesperrt(m.ip), passwortNeu: neuPasswort !== undefined })
+  },
+
+  /** Admins: Schaden je Gegner- und Tierart. { schaden: { art: wert } }, nur Abweichungen vom Standard; {} = alles Standard. */
+  'POST /api/admin/schaden': async (req, res) => {
+    if (!adminPruefen(req, res)) return
+    const { schaden } = await leseKoerper(req)
+    if (!schaden || typeof schaden !== 'object' || Array.isArray(schaden) || Object.keys(schaden).length > 100) return antworte(res, 400, { fehler: 'Keine Schadenswerte.' })
+    const neu = {}
+    for (const [art, wert] of Object.entries(schaden)) {
+      if (!/^[a-z_]{1,30}$/.test(art)) return antworte(res, 400, { fehler: `Unbekannte Art: ${art}` })
+      if (typeof wert !== 'number' || !Number.isFinite(wert) || wert < 0 || wert > SCHADEN_MAX) return antworte(res, 400, { fehler: `Schaden: eine Zahl von 0 bis ${SCHADEN_MAX}.` })
+      neu[art] = Math.round(wert * 10) / 10
+    }
+    daten.schaden = neu
+    sichere()
+    antworte(res, 200, { schaden: neu })
   },
 
   'GET /api/mitglieder': async (req, res) => {

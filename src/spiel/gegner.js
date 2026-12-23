@@ -6,50 +6,50 @@ import { decke, lager, wesenVon, wirdAnvisiert } from './fraktionen.js'
 
 const { damp, clamp } = THREE.MathUtils
 // parade: wie oft er leichte Hiebe abwehrt. wucht: Anteil schwerer Hiebe, denen man nur ausweichen kann.
-const WERTE = {
-  schwert: { leben: 70, schaden: 11, tempo: 4.4, parade: 0.2, wucht: 0.12, beute: { pfeile: 2, muenzen: 3 }, name: 'Soldat' },
-  bogen: { leben: 55, schaden: 12, tempo: 3.8, schiesst: true, beute: { pfeile: 6, muenzen: 2 }, name: 'Bogenschütze' },
-  hauptmann: { leben: 150, schaden: 24, tempo: 4.2, parade: 0.4, wucht: 0.35, beute: { pfeile: 4, kraeuter: 1, muenzen: 12 }, name: 'Hauptmann' },
-  wache: { leben: 80, schaden: 17, tempo: 4, reichweite: 2.7, schild: true, wucht: 0.15, beute: { pfeile: 2, steine: 1, muenzen: 3 }, name: 'Wache' },
-  soeldner: { leben: 125, schaden: 19, tempo: 4.6, panzer: 0.25, parade: 0.4, wucht: 0.25, beute: { pfeile: 2, muenzen: 11, kraeuter: 1 }, name: 'Söldner' },
+export const WERTE = {
+  schwert: { leben: 70, schaden: 8.8, tempo: 4.4, parade: 0.2, wucht: 0.12, beute: { pfeile: 2, muenzen: 3 }, name: 'Soldat' },
+  bogen: { leben: 55, schaden: 8.6, tempo: 3.8, schiesst: true, beute: { pfeile: 6, muenzen: 2 }, name: 'Bogenschütze' },
+  hauptmann: { leben: 150, schaden: 19.2, tempo: 4.2, parade: 0.4, wucht: 0.35, beute: { pfeile: 4, kraeuter: 1, muenzen: 12 }, name: 'Hauptmann' },
+  wache: { leben: 80, schaden: 13.6, tempo: 4, reichweite: 2.7, schild: true, wucht: 0.15, beute: { pfeile: 2, steine: 1, muenzen: 3 }, name: 'Wache' },
+  soeldner: { leben: 125, schaden: 15.2, tempo: 4.6, panzer: 0.25, parade: 0.4, wucht: 0.25, beute: { pfeile: 2, muenzen: 11, kraeuter: 1 }, name: 'Söldner' },
   // laden: Sekunden zum Spannen der Armbrust
-  spaeher: { leben: 55, schaden: 16, tempo: 5, schiesst: true, bolzen: true, laden: 2.4, beute: { bolzen: 5, muenzen: 4 }, name: 'Späher' },
-  bandit: { leben: 60, schaden: 13, tempo: 4.7, wucht: 0.2, beute: { pfeile: 2, holz: 1, muenzen: 4 }, name: 'Bandit' },
+  spaeher: { leben: 55, schaden: 12.8, tempo: 5, schiesst: true, bolzen: true, laden: 2.4, beute: { bolzen: 5, muenzen: 4 }, name: 'Späher' },
+  bandit: { leben: 60, schaden: 9.4, tempo: 4.7, wucht: 0.2, beute: { pfeile: 2, holz: 1, muenzen: 4 }, name: 'Bandit' },
   // panzer: Anteil, den die Rüstung von Körpertreffern schluckt. Bodkinspitzen schlagen durch.
-  ritter: { leben: 170, schaden: 22, tempo: 3.7, reichweite: 2.5, panzer: 0.6, parade: 0.3, wucht: 0.35, beute: { pfeile: 3, muenzen: 8 }, name: 'Ritter' },
+  ritter: { leben: 170, schaden: 17.6, tempo: 3.7, reichweite: 2.5, panzer: 0.6, parade: 0.3, wucht: 0.35, beute: { pfeile: 3, muenzen: 8 }, name: 'Ritter' },
   // mustert Fremde: wer ihm zu lange zu nahe kommt, wird erkannt
-  spion: { leben: 60, schaden: 18, tempo: 5, mustert: 6, parade: 0.35, beute: { muenzen: 9, kraeuter: 1 }, name: 'Spion' },
+  spion: { leben: 60, schaden: 14.4, tempo: 5, mustert: 6, parade: 0.35, beute: { muenzen: 9, kraeuter: 1 }, name: 'Spion' },
   burghauptmann: {
-    leben: 520, schaden: 28, tempo: 4.3, reichweite: 2.7, panzer: 0.5, schild: true, ansturm: true, boss: true,
+    leben: 520, schaden: 22.4, tempo: 4.3, reichweite: 2.7, panzer: 0.5, schild: true, ansturm: true, boss: true,
     beute: { muenzen: 60, kraeuter: 2 }, name: 'Burghauptmann Harnulf',
   },
   kerkermeister: {
-    leben: 620, schaden: 27, tempo: 4.5, reichweite: 2.9, panzer: 0.35, ansturm: true, boss: true,
+    leben: 620, schaden: 21.6, tempo: 4.5, reichweite: 2.9, panzer: 0.35, ansturm: true, boss: true,
     beute: { muenzen: 50, kraeuter: 2, pfeile: 8 }, name: 'Kerkermeister Vorgrim',
   },
-  leibwache: { leben: 150, schaden: 20, tempo: 4, reichweite: 2.7, panzer: 0.45, schild: true, beute: { pfeile: 2, muenzen: 9 }, name: 'Leibwache' },
+  leibwache: { leben: 150, schaden: 16, tempo: 4, reichweite: 2.7, panzer: 0.45, schild: true, beute: { pfeile: 2, muenzen: 9 }, name: 'Leibwache' },
   // ruft bei halbem Leben Verstärkung. Mit kniet in den Daten ergibt er sich, statt zu sterben.
   verraeter: {
-    leben: 700, schaden: 29, tempo: 4.5, reichweite: 3, panzer: 0.4, ansturm: true, boss: true, ruft: true,
+    leben: 700, schaden: 23.2, tempo: 4.5, reichweite: 3, panzer: 0.4, ansturm: true, boss: true, ruft: true,
     beute: { muenzen: 80, kraeuter: 2 }, name: 'Großkanzler Grauwald',
   },
   // Hauptmann der Roten Schar: Söldnerführer, der sich nicht hetzen lässt
   serik: {
-    leben: 560, schaden: 25, tempo: 4.9, panzer: 0.3, parade: 0.5, wucht: 0.3, ansturm: true, boss: true,
+    leben: 560, schaden: 20, tempo: 4.9, panzer: 0.3, parade: 0.5, wucht: 0.3, ansturm: true, boss: true,
     beute: { muenzen: 80, kraeuter: 1 }, name: 'Serik, Hauptmann der Roten Schar',
   },
   general: {
-    leben: 1400, schaden: 30, tempo: 4.6, reichweite: 3, panzer: 0.45, schild: true, ansturm: true, boss: true, ruft: true,
+    leben: 1400, schaden: 24, tempo: 4.6, reichweite: 3, panzer: 0.45, schild: true, ansturm: true, boss: true, ruft: true,
     beute: { muenzen: 100, kraeuter: 2, pfeile: 10 }, name: 'General Roderik Sturm',
   },
   // Malrecs Elite in Kapitel 10
-  elite: { leben: 130, schaden: 20, tempo: 4.7, panzer: 0.25, parade: 0.4, wucht: 0.25, beute: { pfeile: 3, muenzen: 7 }, name: 'Elite-Soldat' },
-  elitebogen: { leben: 85, schaden: 15, tempo: 4, schiesst: true, beute: { pfeile: 8, muenzen: 5 }, name: 'Elite-Bogenschütze' },
-  vogt: { leben: 1100, schaden: 38, tempo: 3.7, reichweite: 3.2, panzer: 0.5, ansturm: true, boss: true, beute: { muenzen: 60, kraeuter: 2 }, name: 'Der Eiserne Vogt' },
-  schatten: { leben: 850, schaden: 24, tempo: 6, reichweite: 2.8, ansturm: true, boss: true, beute: { muenzen: 60, kraeuter: 2, pfeile: 10 }, name: 'Malrecs Schatten' },
-  schemen: { leben: 95, schaden: 15, tempo: 5.2, beute: { pfeile: 4, kraeuter: 1 }, name: 'Schatten' },
-  malrec: { leben: 2000, schaden: 32, tempo: 4.8, reichweite: 3.1, panzer: 0.4, ansturm: true, boss: true, ruft: true, beute: { muenzen: 200 }, name: 'Lord Malrec' },
-  banditbogen: { leben: 48, schaden: 11, tempo: 4, schiesst: true, beute: { pfeile: 5, steine: 1, muenzen: 3 }, name: 'Bandit' },
+  elite: { leben: 130, schaden: 16, tempo: 4.7, panzer: 0.25, parade: 0.4, wucht: 0.25, beute: { pfeile: 3, muenzen: 7 }, name: 'Elite-Soldat' },
+  elitebogen: { leben: 85, schaden: 10.8, tempo: 4, schiesst: true, beute: { pfeile: 8, muenzen: 5 }, name: 'Elite-Bogenschütze' },
+  vogt: { leben: 1100, schaden: 30.4, tempo: 3.7, reichweite: 3.2, panzer: 0.5, ansturm: true, boss: true, beute: { muenzen: 60, kraeuter: 2 }, name: 'Der Eiserne Vogt' },
+  schatten: { leben: 850, schaden: 19.2, tempo: 6, reichweite: 2.8, ansturm: true, boss: true, beute: { muenzen: 60, kraeuter: 2, pfeile: 10 }, name: 'Malrecs Schatten' },
+  schemen: { leben: 95, schaden: 12, tempo: 5.2, beute: { pfeile: 4, kraeuter: 1 }, name: 'Schatten' },
+  malrec: { leben: 2000, schaden: 25.6, tempo: 4.8, reichweite: 3.1, panzer: 0.4, ansturm: true, boss: true, ruft: true, beute: { muenzen: 200 }, name: 'Lord Malrec' },
+  banditbogen: { leben: 48, schaden: 7.9, tempo: 4, schiesst: true, beute: { pfeile: 5, steine: 1, muenzen: 3 }, name: 'Bandit' },
 }
 
 export const winkelDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b))

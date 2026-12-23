@@ -3,6 +3,7 @@ import { MAX_STUFE, stufeVon } from '../charakter/koennen.js'
 import { KAPITEL_LISTE } from '../kapitel/index.js'
 import { MUENZEN_MAX, NAME_MAX, PASSWORT_MIN, RAENGE, STAND_HAUPT, pruefeEmail, pruefeName, pruefePasswort } from '../konto/regeln.js'
 import { STATUS, questStand } from '../quests/plan.js'
+import { SCHADEN_GRUPPEN, SCHADEN_MAX } from '../spiel/schadenswerte.js'
 import { gebietStand } from '../spiel/aufgaben.js'
 import { STAND_SCHLUESSEL, ergaenze, spielzeitVon } from '../spiel/spielstand.js'
 
@@ -101,6 +102,7 @@ export function Mitglieder({ konto, onZurueck }) {
   const [fehler, setFehler] = useState(null)
   const [bearbeite, setBearbeite] = useState(null) // Name des Kontos, das gerade bearbeitet wird
   const [zeiten, setZeiten] = useState(null) // Name des Kontos, dessen Spielzeiten gerade offen sind
+  const [schaden, setSchaden] = useState(false) // Fenster „Schaden der Gegner und Tiere“ offen
   const { mitglieder } = konto
 
   useEffect(() => {
@@ -117,6 +119,7 @@ export function Mitglieder({ konto, onZurueck }) {
     }
   }, [mitglieder, bearbeite])
 
+  if (schaden) return <SchadenEinstellen konto={konto} onZurueck={() => setSchaden(false)} />
   if (zeiten) return <Spielzeiten name={zeiten} konto={konto} onZurueck={() => setZeiten(null)} />
   if (bearbeite) return <KontoBearbeiten name={bearbeite} konto={konto} onZurueck={() => setBearbeite(null)} />
   const online = liste?.filter((m) => m.online).length ?? 0
@@ -179,7 +182,117 @@ export function Mitglieder({ konto, onZurueck }) {
         )}
         <nav>
           <button type="button" className="haupt" onClick={onZurueck} autoFocus>Zurück</button>
+          <button type="button" className="bearbeiten" onClick={() => setSchaden(true)}>Schaden der Gegner und Tiere</button>
         </nav>
+      </div>
+    </main>
+  )
+}
+
+const zahl = (text) => Number(String(text).replace(',', '.'))
+const zeigeZahl = (wert) => String(Math.round(wert * 10) / 10).replace('.', ',')
+
+/** Admin-Menu: Schaden je Gegner-, Boss- und Tierart. Gilt nach dem Speichern für alle Spieler (spätestens nach 30 Sekunden). */
+function SchadenEinstellen({ konto, onZurueck }) {
+  const anfang = () => Object.fromEntries(SCHADEN_GRUPPEN.flatMap((g) => g.arten).map((e) => [e.art, zeigeZahl(e.werte.schaden)]))
+  const [felder, setFelder] = useState(anfang)
+  const [prozent, setProzent] = useState({}) // Gruppe -> Text im Prozentfeld
+  const [fehler, setFehler] = useState(null)
+  const [meldung, setMeldung] = useState(null)
+  const [schickt, setSchickt] = useState(false)
+
+  const setze = (art, text) => {
+    setFelder((f) => ({ ...f, [art]: text }))
+    setMeldung(null)
+  }
+  const gruppeAuf = (g) => {
+    const p = zahl(prozent[g.titel] ?? '')
+    if (!Number.isFinite(p) || p < 0) return setFehler('Bitte eine Prozentzahl ab 0 eingeben.')
+    setFehler(null)
+    setMeldung(null)
+    setFelder((f) => ({ ...f, ...Object.fromEntries(g.arten.map((e) => [e.art, zeigeZahl(Math.min(SCHADEN_MAX, (e.standard * p) / 100))])) }))
+  }
+  const standard = () => {
+    setFelder(Object.fromEntries(SCHADEN_GRUPPEN.flatMap((g) => g.arten).map((e) => [e.art, zeigeZahl(e.standard)])))
+    setMeldung(null)
+  }
+
+  const speichern = async (e) => {
+    e.preventDefault()
+    const abweichungen = {}
+    for (const g of SCHADEN_GRUPPEN) {
+      for (const a of g.arten) {
+        const wert = zahl(felder[a.art])
+        if (felder[a.art] === '' || !Number.isFinite(wert) || wert < 0 || wert > SCHADEN_MAX) return setFehler(`${a.name}: bitte eine Zahl von 0 bis ${SCHADEN_MAX} eingeben.`)
+        if (Math.round(wert * 10) / 10 !== a.standard) abweichungen[a.art] = Math.round(wert * 10) / 10
+      }
+    }
+    setSchickt(true)
+    setFehler(null)
+    try {
+      await konto.adminSchaden(abweichungen)
+      setFelder(anfang())
+      setMeldung('Gespeichert. Gilt sofort hier und bei allen anderen Spielern spätestens nach 30 Sekunden.')
+    } catch (f) {
+      setFehler(f.message)
+    }
+    setSchickt(false)
+  }
+
+  return (
+    <main className="schleier">
+      <div className="fenster mitgliederfenster kontobearbeiten schadenfenster" role="dialog" aria-label="Admin-Menu: Schaden der Gegner und Tiere">
+        <h2>
+          <small>Admin-Menu</small>
+          Schaden der Gegner und Tiere
+        </h2>
+        <p className="zusammenfassung">Grundschaden je Treffer gegen Lorian. Gilt nach dem Speichern für alle Spieler.</p>
+        <form className="kontoformular" onSubmit={speichern} noValidate>
+          <div className="schadengruppen">
+            {SCHADEN_GRUPPEN.map((g) => (
+              <section key={g.titel}>
+                <h3>{g.titel}</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Art</th>
+                      <th>Standard</th>
+                      <th>Schaden</th>
+                      <th>%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {g.arten.map((a) => {
+                      const wert = zahl(felder[a.art])
+                      const anteil = Number.isFinite(wert) && felder[a.art] !== '' && a.standard ? Math.round((wert / a.standard) * 100) : null
+                      return (
+                        <tr key={a.art} className={anteil !== null && anteil !== 100 ? 'geaendert' : ''}>
+                          <td>{a.name}</td>
+                          <td>{zeigeZahl(a.standard)}</td>
+                          <td>
+                            <input inputMode="decimal" value={felder[a.art]} onChange={(e) => setze(a.art, e.target.value)} aria-label={`Schaden ${a.name}`} />
+                          </td>
+                          <td>{anteil === null ? '–' : `${anteil} %`}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+                <div className="gruppeprozent">
+                  <input inputMode="decimal" placeholder="z. B. 80" value={prozent[g.titel] ?? ''} onChange={(e) => setProzent((p) => ({ ...p, [g.titel]: e.target.value }))} aria-label={`Prozent für alle ${g.titel}`} />
+                  <button type="button" className="bearbeiten" onClick={() => gruppeAuf(g)}>% vom Standard für alle {g.titel}</button>
+                </div>
+              </section>
+            ))}
+          </div>
+          {fehler && <p className="fehler" role="alert">{fehler}</p>}
+          {meldung && <p className="erfolg" role="status">{meldung}</p>}
+          <nav>
+            <button type="submit" className="haupt" disabled={schickt}>Speichern</button>
+            <button type="button" onClick={standard} disabled={schickt}>Alles auf Standard</button>
+            <button type="button" onClick={onZurueck}>Zurück</button>
+          </nav>
+        </form>
       </div>
     </main>
   )

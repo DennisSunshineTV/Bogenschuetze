@@ -8,15 +8,15 @@ const { damp } = THREE.MathUtils
  * jagt: greift an, sobald es Lorian bemerkt. wehrt: greift nur an, wenn er zu nah kommt oder trifft.
  * kopf: [ab, bis, Mindesthöhe] entlang der Längsachse. rumpf: [halbe Länge, Höhe, halbe Breite].
  */
-const ARTEN = {
+export const ARTEN = {
   hirsch: { leben: 50, merkt: 21, lauf: 8.2, hoch: 2, kopf: [0.5, 1.15, 1.2], rumpf: [0.85, 1.45, 0.34], dick: 0.6, beute: { felle: 1, kraeuter: 1 }, name: 'Hirsch' },
-  wolf: { jagt: true, leben: 40, merkt: 17, lauf: 6.3, schaden: 9, pause: 1.3, hoch: 1.05, kopf: [0.5, 1.15, 0.5], rumpf: [0.6, 0.95, 0.34], dick: 0.45, beute: { felle: 1 }, name: 'Wolf' },
-  eber: { wehrt: 5, leben: 75, merkt: 15, lauf: 7.2, schaden: 16, pause: 1.7, hoch: 1.1, kopf: [0.5, 1.05, 0.3], rumpf: [0.7, 1, 0.36], dick: 0.5, beute: { felle: 1 }, name: 'Wildschwein' },
+  wolf: { jagt: true, leben: 40, merkt: 17, lauf: 6.3, schaden: 5.8, pause: 1.3, hoch: 1.05, kopf: [0.5, 1.15, 0.5], rumpf: [0.6, 0.95, 0.34], dick: 0.45, beute: { felle: 1 }, name: 'Wolf' },
+  eber: { wehrt: 5, leben: 75, merkt: 15, lauf: 7.2, schaden: 10.2, pause: 1.7, hoch: 1.1, kopf: [0.5, 1.05, 0.3], rumpf: [0.7, 1, 0.36], dick: 0.5, beute: { felle: 1 }, name: 'Wildschwein' },
   schaf: { zahm: true, leben: 1, merkt: 2.5, lauf: 3.5, hoch: 1, kopf: [0, 0, 9], rumpf: [0, 0, 0], dick: 0.45, beute: {}, name: 'Schaf' },
   // lauert: liegt im Wasser, nur die Augen schauen heraus; hört Platschen
-  echse: { jagt: true, lauert: true, leben: 70, merkt: 9, lauf: 6.6, schaden: 14, pause: 1.2, hoch: 0.75, kopf: [0.6, 1.3, 0.15], rumpf: [0.9, 0.7, 0.32], dick: 0.55, beute: { felle: 1 }, name: 'Moorechse' },
-  moorbestie: { jagt: true, lauert: true, leben: 340, merkt: 12, lauf: 6.2, schaden: 30, pause: 1.5, hoch: 1.2, kopf: [1, 2.2, 0.3], rumpf: [1.5, 1.2, 0.55], dick: 0.95, beute: { felle: 3, kraeuter: 2 }, name: 'Moorbestie' },
-  baer: { jagt: true, leben: 230, merkt: 13, lauf: 5.6, schaden: 26, pause: 1.7, hoch: 1.6, kopf: [0.8, 1.6, 0.7], rumpf: [1.05, 1.55, 0.55], dick: 0.8, beute: { felle: 3 }, name: 'Bär' },
+  echse: { jagt: true, lauert: true, leben: 70, merkt: 9, lauf: 6.6, schaden: 9, pause: 1.2, hoch: 0.75, kopf: [0.6, 1.3, 0.15], rumpf: [0.9, 0.7, 0.32], dick: 0.55, beute: { felle: 1 }, name: 'Moorechse' },
+  moorbestie: { jagt: true, lauert: true, leben: 340, merkt: 12, lauf: 6.2, schaden: 19.2, pause: 1.5, hoch: 1.2, kopf: [1, 2.2, 0.3], rumpf: [1.5, 1.2, 0.55], dick: 0.95, beute: { felle: 3, kraeuter: 2 }, name: 'Moorbestie' },
+  baer: { jagt: true, leben: 230, merkt: 13, lauf: 5.6, schaden: 16.6, pause: 1.7, hoch: 1.6, kopf: [0.8, 1.6, 0.7], rumpf: [1.05, 1.55, 0.55], dick: 0.8, beute: { felle: 3 }, name: 'Bär' },
 }
 
 /** Hirsche fliehen, Wölfe und Bären greifen an, Wildschweine wehren sich. */
@@ -68,7 +68,7 @@ export class Wildtier {
       this.lebt = false
       this.spiel.tierErlegt(this)
     } else if (!dauernd || this.zustand === 'grasen') {
-      this.zustand = this.werte.schaden ? 'angreifen' : 'fliehen'
+      this.zustand = this.werte.schaden !== undefined ? 'angreifen' : 'fliehen'
       this.dauer = 8
     }
   }

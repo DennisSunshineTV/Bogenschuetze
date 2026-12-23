@@ -9825,3 +9825,53 @@
   .weltkarte ol button,
   .weltkarte ol .gesamtzeile > div { grid-template-columns: 2.1rem 1fr 4rem 2.8rem; }
 }
+
+/* Admin-Menu: Schaden der Gegner und Tiere, drei Gruppen nebeneinander */
+.schadenfenster {
+  width: min(84rem, 100%);
+}
+
+.schadengruppen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.schadengruppen h3 {
+  margin: 0 0 0.4rem;
+  color: #ffb570;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.2rem;
+}
+
+.schadengruppen td,
+.schadengruppen th {
+  padding: 0.3rem 0.5rem;
+}
+
+.schadengruppen td:nth-child(2),
+.schadengruppen td:nth-child(4) {
+  color: rgb(230 235 242 / 0.6);
+}
+
+.schadengruppen td input {
+  width: 4.5rem;
+  min-height: 1.9rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.schadengruppen tr.geaendert td:first-child,
+.schadengruppen tr.geaendert td:nth-child(4) {
+  color: #ffb36b;
+}
+
+.schadengruppen .gruppeprozent {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.schadengruppen .gruppeprozent input {
+  width: 5rem;
+}

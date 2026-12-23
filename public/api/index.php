@@ -14,6 +14,7 @@ const FEHLVERSUCHE = 10;     // Einloggen, je IP in zehn Minuten
 const LINKS_JE_IP = 5;       // Passwort vergessen, je IP in zehn Minuten
 const LINK_MINUTEN = 60;
 const STAND_GRENZE = 2000000; // Zeichen je Spielstand
+const SCHADEN_MAX = 500;      // wie in src/spiel/schadenswerte.js
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -317,7 +318,8 @@ switch ($weg) {
     case 'GET ich': {
         $i = ich();
         if ($i !== null) lebenszeichen($daten['mitglieder'][$i]);
-        antworte(200, ['ich' => $i !== null ? oeffentlich($daten['mitglieder'][$i]) : null]);
+        // schaden: im Admin-Menu eingestellter Schaden je Gegner- und Tierart, gilt für alle Spieler
+        antworte(200, ['ich' => $i !== null ? oeffentlich($daten['mitglieder'][$i]) : null, 'schaden' => (object) ($daten['schaden'] ?? [])]);
     }
 
     case 'POST abwesend': {
@@ -460,6 +462,23 @@ switch ($weg) {
         if ($stand !== null) schreibeStand($m, $stand['daten']);
         $geaendert = true;
         antworte(200, ['name' => $daten['mitglieder'][$i]['name'], 'email' => $daten['mitglieder'][$i]['email'], 'rang' => rangVon($daten['mitglieder'][$i]), 'gesperrt' => !empty($daten['mitglieder'][$i]['gesperrt']), 'ipGesperrt' => ipGesperrt($m['ip'] ?? null), 'passwortNeu' => $neuPasswort !== null]);
+    }
+
+    /** Admins: Schaden je Gegner- und Tierart. { schaden: { art: wert } }, nur Abweichungen vom Standard; {} = alles Standard. */
+    case 'POST admin/schaden': {
+        adminPruefen();
+        $schaden = $koerper['schaden'] ?? null;
+        // {} kommt aus json_decode als leeres Array an: das heißt „alles Standard“
+        if (!is_array($schaden) || ($schaden !== [] && array_is_list_kompat($schaden)) || count($schaden) > 100) antworte(400, ['fehler' => 'Keine Schadenswerte.']);
+        $neu = [];
+        foreach ($schaden as $art => $wert) {
+            if (!is_string($art) || !preg_match('/^[a-z_]{1,30}$/', $art)) antworte(400, ['fehler' => "Unbekannte Art: $art"]);
+            if ((!is_int($wert) && !is_float($wert)) || $wert < 0 || $wert > SCHADEN_MAX) antworte(400, ['fehler' => 'Schaden: eine Zahl von 0 bis ' . SCHADEN_MAX . '.']);
+            $neu[$art] = round((float) $wert, 1);
+        }
+        $daten['schaden'] = $neu;
+        $geaendert = true;
+        antworte(200, ['schaden' => (object) $neu]);
     }
 
     case 'GET mitglieder': {

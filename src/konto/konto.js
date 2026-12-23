@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { wendeSchadenAn } from '../spiel/schadenswerte.js'
 import { wolkeJetzt } from './wolke.js'
 
 const PULS = 30_000 // so oft meldet sich der Browser beim Server, damit man als online gilt
@@ -27,6 +28,8 @@ export function useKonto() {
     let aus = false
     const puls = () => frage('/api/ich').then((d) => {
         if (aus) return
+        // Vom Admin eingestellter Schaden der Gegner und Tiere, auch für Gäste
+        if (d.schaden) wendeSchadenAn(d.schaden)
         // gleiches Konto mit gleichem Rang: kein neues Objekt, sonst holt App den Spielstand bei jedem Puls neu
         setIch((alt) => (alt?.name === d.ich?.name && alt?.rang === d.ich?.rang ? alt : d.ich))
         setBekannt(true)
@@ -63,6 +66,12 @@ export function useKonto() {
   const adminKonto = useCallback((name) => frage(`/api/admin/konto?name=${encodeURIComponent(name)}`), [])
   const adminAendern = useCallback((felder) => frage('/api/admin/konto', felder), [])
   const mitglieder = useCallback(async () => (await frage('/api/mitglieder')).mitglieder, [])
+  /** Speichert den Schaden je Art ({ art: wert }, nur Abweichungen) und wendet ihn sofort hier an. */
+  const adminSchaden = useCallback(async (schaden) => {
+    const d = await frage('/api/admin/schaden', { schaden })
+    wendeSchadenAn(d.schaden)
+    return d.schaden
+  }, [])
 
-  return { ich, bekannt, registrieren, einloggen, ausloggen, vergessen, neuesPasswort, mitglieder, adminKonto, adminAendern }
+  return { ich, bekannt, registrieren, einloggen, ausloggen, vergessen, neuesPasswort, mitglieder, adminKonto, adminAendern, adminSchaden }
 }
