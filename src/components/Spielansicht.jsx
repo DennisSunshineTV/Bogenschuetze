@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AUSRUESTUNG, zeichenVon } from '../charakter/ausruestung.js'
+import { FPS_GEAENDERT, leseFpsAnzeige, leseVsync } from '../spiel/fpsanzeige.js'
 import { PFEILARTEN, PFEILE } from '../charakter/bogen.js'
 import { kapitelNummer } from '../kapitel/index.js'
 import { STUFEN, belohnungText } from '../quests/plan.js'
@@ -7,6 +8,8 @@ import { Spiel } from '../spiel/spiel.js'
 import Handel from './Handel.jsx'
 import Koennen from './Koennen.jsx'
 import Minimap from './Minimap.jsx'
+import { wolkeJetzt } from '../konto/wolke.js'
+import { Mitglieder } from './Konto.jsx'
 import Optionen from './Optionen.jsx'
 import Speicherplaetze from './Speicherplaetze.jsx'
 import Symbol from './Symbol.jsx'
@@ -34,8 +37,8 @@ const STEUERUNG = [
   {
     titel: 'Bogen', zeichen: '➹',
     zeilen: [
-      [[['MR', 'halten']], 'Bogen anlegen und spannen'],
-      [[['ML']], 'Pfeil abschießen'],
+      [[['MR', 'halten']], 'Bogen anlegen'],
+      [[['ML', 'halten']], 'Bogen spannen und schießen', 'Je länger gehalten, desto stärker. Der Pfeil fliegt beim Loslassen'],
       [[['RAD']], 'Zielzoom', 'Mausrad beim Zielen'],
       [[['R']], 'Pfeil nachlegen'],
       [[['Q'], ['RAD']], 'Pfeiltyp wechseln', 'Mausrad: vor und zurück'],
@@ -84,7 +87,8 @@ const STEUERUNG = [
 
 const HEIMKEHR = { kapitel: 7, ort: { x: 0, z: 126, y: undefined, blick: 0 } }
 
-export default function Spielansicht({ stand, onNeuladen, onReise, onLaden, onTitel }) {
+/** konto: wer eingeloggt ist; Sysadmin und Admins bekommen im Pausenmenü das Admin-Menu. */
+export default function Spielansicht({ stand, konto, anleitung, onNeuladen, onReise, onLaden, onTitel }) {
   const flaeche = useRef(null)
   const [spiel, setSpiel] = useState(null)
   const [fehler, setFehler] = useState(false)
@@ -124,18 +128,23 @@ export default function Spielansicht({ stand, onNeuladen, onReise, onLaden, onTi
           <p>{kapitelNummer(stand?.kapitel ?? 1).KAPITEL.titel} wird geladen …</p>
         </div>
       )}
-      {spiel && <Anzeige spiel={spiel} fortgesetzt={Boolean(stand?.erledigt)} onNeuladen={onNeuladen} onReise={onReise} onLaden={onLaden} onTitel={onTitel} />}
+      {spiel && <Anzeige spiel={spiel} konto={konto} anleitung={anleitung} onNeuladen={onNeuladen} onReise={onReise} onLaden={onLaden} onTitel={onTitel} />}
     </main>
   )
 }
 
-function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) {
+function Anzeige({ spiel, konto, anleitung, onNeuladen, onReise, onLaden, onTitel }) {
   const [seite, setSeite] = useState('menue') // Pause: menue | optionen | tipps | plaetze
   const hud = useSyncExternalStore(spiel.abonniere, spiel.leseHud)
   const { zustand } = hud
   const { KAPITEL, ORTE } = spiel.kap
   const folgt = kapitelNummer(KAPITEL.nummer + 1)?.KAPITEL
   const weiter = () => spiel.spiele()
+  // Kapiteltitel und Steuerungsübersicht nur nach „Neues Spiel“; sonst geht es direkt los (bei neuem Kapitel mit dem Anfangsfilm).
+  const direkt = !anleitung
+  useEffect(() => {
+    if (direkt && spiel.zustand === 'einleitung') spiel.spiele()
+  }, [spiel, direkt])
   const zurueck = () => spiel.schliesseMenue() // ins Pausenmenü, wenn es von dort geöffnet wurde
   const zumMenue = () => setSeite('menue')
   const vollbild = useVollbild()
@@ -168,11 +177,15 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
       e.preventDefault()
       e.returnValue = ''
     }
+    // Rechtsklick öffnet nirgends das Menü des Browsers, auch nicht über Film, Dialog oder Anzeigen. Nur Eingabefelder behalten es (Kopieren, Einfügen).
+    const kontext = (e) => !e.target.closest?.('input, textarea') && e.preventDefault()
     wendeHudAn() // gespeicherte Größen der HUD-Teile
+    window.addEventListener('contextmenu', kontext, { capture: true })
     window.addEventListener('keydown', sperre, { capture: true })
     window.addEventListener('wheel', rad, { capture: true, passive: false })
     window.addEventListener('beforeunload', verlassen)
     return () => {
+      window.removeEventListener('contextmenu', kontext, { capture: true })
       window.removeEventListener('keydown', sperre, { capture: true })
       window.removeEventListener('wheel', rad, { capture: true })
       window.removeEventListener('beforeunload', verlassen)
@@ -207,20 +220,20 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
             <div className="waffen">
               <p className="waffe">
                 <Symbol art={zeichenVon(hud.bogen)} />
-                <span><small>Fernkampf</small>{AUSRUESTUNG[hud.bogen].name}</span>
+                <span title={AUSRUESTUNG[hud.bogen].name}><small>Fernkampf</small><b>{AUSRUESTUNG[hud.bogen].name}</b></span>
               </p>
               <p className="waffe">
                 <Symbol art={zeichenVon(hud.klinge)} />
-                <span><small>Nahkampf <kbd>G</kbd></small>{hud.waffe}</span>
+                <span title={hud.waffe}><small>Nahkampf <kbd>G</kbd></small><b>{hud.waffe}</b></span>
               </p>
             </div>
             <Koecher hud={hud} />
             <p className="vorrat">
               <span><Zeichen art="kraut" /><b>{hud.kraeuter}</b> {hud.kraeuter === 1 ? 'Heilkraut' : 'Heilkräuter'}</span>
-              {hud.traenke > 0 && <span><b>{hud.traenke}</b> {hud.traenke === 1 ? 'Heiltrank' : 'Heiltränke'}</span>}
-              {hud.nebeltraenke > 0 && <span><b>{hud.nebeltraenke}</b> {hud.nebeltraenke === 1 ? 'Nebeltrank' : 'Nebeltränke'}</span>}
-              {hud.essen > 0 && <span><b>{hud.essen}</b> Nahrung</span>}
-              {hud.fallen > 0 && <span><b>{hud.fallen}</b> {hud.fallen === 1 ? 'Falle' : 'Fallen'}</span>}
+              {hud.traenke > 0 && <span><Zeichen art="trank" /><b>{hud.traenke}</b> {hud.traenke === 1 ? 'Heiltrank' : 'Heiltränke'}</span>}
+              {hud.nebeltraenke > 0 && <span><Zeichen art="trank" /><b>{hud.nebeltraenke}</b> {hud.nebeltraenke === 1 ? 'Nebeltrank' : 'Nebeltränke'}</span>}
+              {hud.essen > 0 && <span><Zeichen art="apfel" /><b>{hud.essen}</b> Nahrung</span>}
+              {hud.fallen > 0 && <span><Zeichen art="falle" /><b>{hud.fallen}</b> {hud.fallen === 1 ? 'Falle' : 'Fallen'}</span>}
             </p>
             {hud.nachwirkung && <p className="nachwirkung">{hud.nachwirkung}</p>}
             {hud.punkte > 0 && <p className="talente">{hud.punkte === 1 ? '1 Fähigkeitspunkt' : `${hud.punkte} Fähigkeitspunkte`} frei (Taste I)</p>}
@@ -256,7 +269,6 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
           {hud.ruf && <p className={`ruf ${hud.ruf[0] === '!' ? 'schlecht' : ''}`} key={hud.ruf}>{hud.ruf.replace(/^!/, '')}</p>}
           {hud.laedt > 0 && <i className={`ladung ${hud.laedt >= 1 ? 'voll' : ''}`} style={{ '--f': hud.laedt }} aria-hidden="true" />}
           {hud.deckt && <p className="deckung">Deckung</p>}
-          {hud.zielen && <Zielmarken spiel={spiel} />}
           {hud.zielen && !hud.aufgelegt && hud.pfeile > 0 && <p className="nachlegen"><kbd>R</kbd> {hud.pfeilart === 'bolzen' ? 'Armbrust spannen' : 'Pfeil nachlegen'}</p>}
           {hud.kopftreffer > 0 && <p className="kopftreffer">Kopftreffer <small>{hud.kopftreffer} m</small></p>}
           {hud.zoom > 1 && <p className="zoom">{hud.zoom.toLocaleString('de')}×</p>}
@@ -266,17 +278,21 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
             </p>
           )}
           <div className="rechtsoben">
-            <div className="infospalte">
+            <InfoSpalte spiel={spiel}>
               {hud.tageszeit && <p className="tageszeit" role="timer" aria-label="Uhrzeit im Spiel"><small>Uhrzeit im Spiel</small>{hud.tageszeit}</p>}
               <p className="geldbeutel" aria-label="Geld"><small>Geld</small><span><b>{hud.muenzen}</b> {hud.muenzen === 1 ? 'Münze' : 'Münzen'}</span></p>
               {hud.wetter && <Wetter wert={hud.wetter} />}
               <p className="spielzeit" role="timer" aria-label="Aktuelle Spielzeit"><small>Aktuelle Spielzeit</small>{uhrzeit(hud.zeit)}</p>
-            </div>
+            </InfoSpalte>
             <Minimap spiel={spiel} />
           </div>
           {hud.gespeichert && <p className="gespeichert">Gespeichert</p>}
+          {hud.aufstieg && <Aufstieg wert={hud.aufstieg} />}
           <div className="meldungen" aria-live="polite">
-            {hud.meldungen && hud.meldungen.split('\n').map((m, i) => <p key={m + i}>{m}</p>)}
+            {/* Jede Meldung ganz ausgeschrieben; nach einem Punkt geht es in der nächsten Zeile weiter. */}
+            {hud.meldungen && hud.meldungen.split('\n').map((m, i) => (
+              <p key={m + i}>{m.split(/(?<=[.!?])\s+/).map((satz, j) => <span key={j}>{satz}</span>)}</p>
+            ))}
           </div>
         </>
       )}
@@ -321,17 +337,17 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
         </div>
       )}
 
-      {zustand === 'einleitung' && (
-        <div className="schleier">
+      {zustand === 'einleitung' && !direkt && (
+        <Einpassen>
           <h2>
             <small>{KAPITEL.versteck ? 'Rückzugsort' : `Kapitel ${KAPITEL.nummer}`}</small>
             {KAPITEL.titel}
           </h2>
           <Steuerung />
           <button type="button" className="haupt" onClick={weiter} autoFocus>
-            {fortgesetzt ? 'Weiterspielen' : KAPITEL.versteck ? 'Zum Versteck' : 'Kapitel beginnen'}
+            {KAPITEL.versteck ? 'Zum Versteck' : 'Kapitel beginnen'}
           </button>
-        </div>
+        </Einpassen>
       )}
 
       {zustand === 'pause' && (seite === 'speichern' || seite === 'laden') && <Speicherplaetze spiel={spiel} modus={seite} onLaden={onLaden} onZurueck={zumMenue} />}
@@ -345,6 +361,8 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
         </div>
       )}
 
+      {zustand === 'pause' && seite === 'admin' && konto?.ich?.admin && <Mitglieder konto={konto} onZurueck={zumMenue} />}
+
       {zustand === 'pause' && seite === 'tipps' && (
         <div className="schleier">
           <div className="fenster" role="dialog" aria-label="Tipps">
@@ -355,10 +373,20 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
       )}
 
       {zustand === 'pause' && seite === 'menue' && (
-        <div className="schleier">
-          <div className="fenster pause" role="dialog" aria-label="Pause">
+        <Eingepasst>
             <header>
-              <h2>Pause</h2>
+              <div className="pausetitel">
+                <h2>Pause</h2>
+                {konto?.ich?.admin && (
+                  <button type="button" className="adminmenue" onClick={() => {
+                    // Den Stand dieses Augenblicks auf den Server, damit das Admin-Menu ihn schon zeigt
+                    spiel.speichere()
+                    wolkeJetzt().catch(() => {}).finally(() => setSeite('admin'))
+                  }}>
+                    Admin-Menu
+                  </button>
+                )}
+              </div>
               <PauseLage kapitel={KAPITEL} hud={hud} />
             </header>
             <nav>
@@ -381,8 +409,7 @@ function Anzeige({ spiel, fortgesetzt, onNeuladen, onReise, onLaden, onTitel }) 
               <h3>Steuerung</h3>
               <Steuerung />
             </section>
-          </div>
-        </div>
+        </Eingepasst>
       )}
 
       {zustand === 'karte' && <Gebietskarte spiel={spiel} onZu={zurueck} onReisen={() => spiel.pausiere('reise')} />}
@@ -476,6 +503,124 @@ function Taste({ t }) {
   return <kbd className={t.length > 3 ? 'lang' : undefined}>{t}</kbd>
 }
 
+/** Kapitelanfang: verkleinert den Inhalt so weit, dass er ohne Scrollen ins Fenster passt. */
+function Einpassen({ children }) {
+  const rahmen = useRef(null)
+  const inhalt = useRef(null)
+  useLayoutEffect(() => {
+    const passe = () => {
+      const r = rahmen.current
+      const i = inhalt.current
+      if (!r || !i) return
+      i.style.zoom = 1
+      const stil = getComputedStyle(r)
+      const platz = r.clientHeight - parseFloat(stil.paddingTop) - parseFloat(stil.paddingBottom)
+      const breite = r.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight)
+      const f = Math.min(1, platz / i.scrollHeight, breite / i.scrollWidth)
+      i.style.zoom = f < 1 ? f.toFixed(3) : 1
+    }
+    passe()
+    document.fonts?.ready.then(passe)
+    const beobachter = new ResizeObserver(passe)
+    beobachter.observe(rahmen.current)
+    return () => beobachter.disconnect()
+  }, [])
+  return (
+    <div className="schleier einleitung" ref={rahmen}>
+      <div className="einleitunginhalt" ref={inhalt}>{children}</div>
+    </div>
+  )
+}
+
+/** Die Kästchen oben rechts; ist „FPS anzeigen“ an, steht links neben der Uhrzeit ein Kästchen mit den Bildern pro Sekunde. */
+function InfoSpalte({ spiel, children }) {
+  const [an, setAn] = useState(leseFpsAnzeige)
+  useEffect(() => {
+    const neu = () => setAn(leseFpsAnzeige())
+    window.addEventListener(FPS_GEAENDERT, neu)
+    window.addEventListener('storage', neu)
+    return () => {
+      window.removeEventListener(FPS_GEAENDERT, neu)
+      window.removeEventListener('storage', neu)
+    }
+  }, [])
+  return (
+    <div className={`infospalte ${an ? 'mitfps' : ''}`}>
+      {an && <Fps spiel={spiel} />}
+      {children}
+    </div>
+  )
+}
+
+/** Bilder pro Sekunde: zählt die Bilder, die das Spiel wirklich zeichnet (mit VSYNC also höchstens 60), zweimal in der Sekunde. */
+function Fps({ spiel }) {
+  const [fps, setFps] = useState(null)
+  useEffect(() => {
+    // Zählt das Spiel seine Bilder nicht (z. B. eine ältere, noch laufende Spielrunde), zählt die Anzeige die Bildwechsel selbst.
+    let eigene = 0
+    let id = requestAnimationFrame(function zaehle() {
+      eigene++
+      id = requestAnimationFrame(zaehle)
+    })
+    const zaehler = () => spiel.gezeichnet ?? eigene
+    let bilder = zaehler()
+    let seit = performance.now()
+    const uhr = setInterval(() => {
+      const jetzt = performance.now()
+      const n = zaehler()
+      setFps(Math.max(0, Math.round(((n - bilder) * 1000) / (jetzt - seit))))
+      bilder = n
+      seit = jetzt
+    }, 500)
+    return () => {
+      clearInterval(uhr)
+      cancelAnimationFrame(id)
+    }
+  }, [spiel])
+  const vsync = leseVsync()
+  return <p className="fps" aria-label={`Bilder pro Sekunde: ${fps ?? '–'}${vsync ? ', VSYNC an' : ''}`}><small>Bilder pro Sekunde</small>{fps ?? '–'} FPS{vsync && <em className="vsync">VSYNC</em>}</p>
+}
+
+/** Das Pausenmenü passt immer ganz auf den Bildschirm: wenn nötig etwas kleiner gezeichnet, nie gescrollt. */
+/** „Stufe X erreicht!“ groß und golden in der Bildmitte. Der Schlüssel startet die Animation bei jedem Aufstieg neu. */
+function Aufstieg({ wert }) {
+  const [nr, stufe, hoechst] = wert.split(':')
+  const text = `${hoechst === '1' ? 'Höchststufe' : 'Stufe'} ${stufe} erreicht!`
+  return (
+    <div className="aufstieg" key={nr} role="status" aria-live="assertive">
+      <span className="strahlen" aria-hidden="true" />
+      <p data-text={text}>{text}</p>
+    </div>
+  )
+}
+
+function Eingepasst({ children }) {
+  const fenster = useRef(null)
+  useLayoutEffect(() => {
+    const f = fenster.current
+    const huelle = f?.parentElement
+    if (!f || !huelle) return
+    const passe = () => {
+      f.style.zoom = 1
+      const stil = getComputedStyle(huelle)
+      const hoehe = huelle.clientHeight - parseFloat(stil.paddingTop) - parseFloat(stil.paddingBottom)
+      const breite = huelle.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight)
+      const z = Math.min(1, hoehe / f.offsetHeight, breite / f.offsetWidth)
+      f.style.zoom = z < 1 ? Math.max(0.6, z).toFixed(3) : 1
+    }
+    passe()
+    document.fonts?.ready.then(passe)
+    const beobachter = new ResizeObserver(passe)
+    beobachter.observe(huelle)
+    return () => beobachter.disconnect()
+  }, [])
+  return (
+    <div className="schleier eingepasst">
+      <div className="fenster pause" role="dialog" aria-label="Pause" ref={fenster}>{children}</div>
+    </div>
+  )
+}
+
 function Steuerung() {
   return (
     <div className="steuerung">
@@ -514,6 +659,9 @@ const ZEICHEN = {
   pfeil: 'M4 20 L18 6 M13 5 H19 V11 M4 16 V20 H8 M7 13 V17 H11',
   kraut: 'M12 21 V10 M12 14 C6 14 4 10 4 6 C9 6 12 9 12 14 M12 11 C12 6 15 3 20 3 C20 8 17 11 12 11',
   schwert: 'M20 4 L9 15 M20 4 L15 5 L7 13 M20 4 L19 9 L11 17 M6 12 L12 18 M8 16 L4 20',
+  trank: 'M10 3 H14 M10.5 3 V8 L6 15 C5 18 7 21 10 21 H14 C17 21 19 18 18 15 L13.5 8 V3',
+  apfel: 'M12 7 C8 4 4 7 5 12 C6 18 9 21 12 19 C15 21 18 18 19 12 C20 7 16 4 12 7 Z M12 7 C12 5 13 3 15 2',
+  falle: 'M3 17 H21 M3 20 H21 M5 17 L7 10 L9 17 L11 10 L13 17 L15 10 L17 17 L19 10 L20 17',
 }
 const Zeichen = ({ art }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ZEICHEN[art]} /></svg>
 
@@ -549,25 +697,6 @@ function Koecher({ hud }) {
       </ul>
     </div>
   )
-}
-
-/** Striche unter dem Fadenkreuz: dort trifft der Pfeil in 20, 40 und 60 m. Läuft unabhängig von React in jedem Bild mit. */
-function Zielmarken({ spiel }) {
-  const feld = useRef(null)
-  useEffect(() => {
-    let bild
-    const lauf = () => {
-      const marken = spiel.zielmarken()
-      for (const [i, k] of [...feld.current.children].entries()) {
-        k.hidden = !marken[i] || marken[i].px > innerHeight * 0.42
-        if (!k.hidden) k.style.transform = `translate(-50%, ${marken[i].px}px)`
-      }
-      bild = requestAnimationFrame(lauf)
-    }
-    lauf()
-    return () => cancelAnimationFrame(bild)
-  }, [spiel])
-  return <div className="zielmarken" ref={feld} aria-hidden="true">{[20, 40, 60].map((m) => <i key={m} hidden><span>{m}</span></i>)}</div>
 }
 
 function Aufgaben({ spiel }) {

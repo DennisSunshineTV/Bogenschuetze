@@ -89,7 +89,7 @@ export default function Tagebuch({ spiel, onZu }) {
                       const verfolgt = q.id === stand.verfolgt && welt === hier
                       return (
                         <li key={q.id}>
-                          <button type="button" className={`${s}${verfolgt ? ' verfolgt' : ''}`} aria-pressed={q.id === wahl} onClick={() => setWahl(q.id)}>
+                          <button type="button" className={`${s} ${q.haupt ? 'haupt' : 'neben'}${verfolgt ? ' verfolgt' : ''}`} aria-pressed={q.id === wahl} onClick={() => setWahl(q.id)}>
                             <i className="punkt" aria-hidden="true">{s === 'fertig' ? '✓' : s === 'verborgen' ? '?' : s === 'fehl' ? '✕' : ''}</i>
                             <span>{s === 'verborgen' ? 'Noch nicht entdeckt' : q.name}</span>
                             {s !== 'verborgen' && (
@@ -201,8 +201,7 @@ function Eintrag({ eintrag: { q, s, schritt, stand, ziel, anteil }, hier }) {
       )}
       <h4>{s === 'fertig' ? 'Erhalten' : 'Belohnung'}</h4>
       <ul className="lohn">{belohnungText(q.belohnung, AUSRUESTUNG).map((z) => <li key={z}>{z}</li>)}</ul>
-      {q.haupt && ['offen', 'aktiv', 'fehl'].includes(s) && <p className="buchnotiz">Hauptquests stehen immer auf Kompass und Karte. Verfolgst du eine, wird ihr Ziel besonders hervorgehoben.</p>}
-      {!q.haupt && ['offen', 'aktiv', 'fehl'].includes(s) && <p className="buchnotiz">Eine verfolgte Quest leuchtet auf Kompass, Minikarte und Karte. Liegt das Ziel hinter dir, zeigt ein Pfeil am Kompassrand die Richtung.</p>}
+      {['offen', 'aktiv', 'fehl'].includes(s) && <p className="buchnotiz">Eine verfolgte Quest leuchtet auf Kompass, Minikarte und Karte. Liegt das Ziel hinter dir, zeigt ein Pfeil am Kompassrand die Richtung. Verfolgt wird immer nur eine Quest; eine neue Hauptquest übernimmt das von selbst.</p>}
     </article>
   )
 }

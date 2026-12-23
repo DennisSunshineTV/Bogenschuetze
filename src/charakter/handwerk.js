@@ -18,23 +18,23 @@ export const NAHRUNG = { aepfel: 12, fleisch: 10, fische: 15, brot: 25, fischbra
 
 /** Vorräte im Inventar: Fach, Zeichen und Erklärung. Pfeile stehen in bogen.js. */
 export const VORRAETE = {
-  kraeuter: { fach: 'traenke', zeichen: 'kraut', text: 'Heilt sofort etwas Lebensenergie (H). Am Lagerfeuer Zutat für Tränke.' },
+  kraeuter: { fach: 'traenke', zeichen: 'kraut', farbe: '#6fbf6a', text: 'Heilt sofort etwas Lebensenergie (H). Am Lagerfeuer Zutat für Tränke.' },
   traenke: { fach: 'traenke', zeichen: 'trank', farbe: '#e0524a', text: 'Füllt die Lebensenergie ganz auf (U).' },
   nebeltraenke: { fach: 'traenke', zeichen: 'trank', farbe: '#9fb4d8', text: 'Gegner sehen dich eine Weile nur aus der Nähe (O).' },
-  aepfel: { fach: 'nahrung', zeichen: 'apfel', text: 'Ein Happen für unterwegs.' },
-  brot: { fach: 'nahrung', zeichen: 'brot', text: 'Sättigt gut. Gibt es beim Wirt und beim Händler.' },
-  fische: { fach: 'nahrung', zeichen: 'fisch', text: 'Roh essbar, gebraten am Lagerfeuer viel besser. Händler kaufen Fisch.' },
+  aepfel: { fach: 'nahrung', zeichen: 'apfel', farbe: '#d9534a', text: 'Ein Happen für unterwegs.' },
+  brot: { fach: 'nahrung', zeichen: 'brot', farbe: '#c98a4b', text: 'Sättigt gut. Gibt es beim Wirt und beim Händler.' },
+  fische: { fach: 'nahrung', zeichen: 'fisch', farbe: '#7fb7d8', text: 'Roh essbar, gebraten am Lagerfeuer viel besser. Händler kaufen Fisch.' },
   fischbraten: { fach: 'nahrung', zeichen: 'fisch', farbe: '#d8964a', text: 'Am Lagerfeuer gebraten.' },
-  fleisch: { fach: 'nahrung', zeichen: 'fleisch', text: 'Von erlegten Tieren. Roh kaum nahrhaft, am Lagerfeuer wird ein Braten daraus.' },
+  fleisch: { fach: 'nahrung', zeichen: 'fleisch', farbe: '#c8645a', text: 'Von erlegten Tieren. Roh kaum nahrhaft, am Lagerfeuer wird ein Braten daraus.' },
   braten: { fach: 'nahrung', zeichen: 'fleisch', farbe: '#b8743a', text: 'Am Lagerfeuer gebraten: das Beste, was die Wildnis bietet.' },
-  fallen: { fach: 'waffen', zeichen: 'falle', text: 'Mit L vor dir auslegen. Wer hineintritt, wird verletzt und festgehalten. Mit E wieder aufheben.' },
-  holz: { fach: 'material', zeichen: 'holz', text: 'Für Pfeile, Bolzen und Fallen.' },
-  federn: { fach: 'material', zeichen: 'feder', text: 'Für Pfeile. Bogenschützen tragen welche bei sich, Händler verkaufen sie.' },
-  steine: { fach: 'material', zeichen: 'stein', text: 'Spitzen für schwere Pfeile, Durchschlagspfeile und Bolzen.' },
-  felle: { fach: 'material', zeichen: 'fell', text: 'Für Brandpfeile, Seile, den Köcher und Polster. Händler zahlen gut.' },
-  seil: { fach: 'material', zeichen: 'seil', text: 'Für Fallen und Seilpfeile. Am Lagerfeuer aus Fell gedreht.' },
+  fallen: { fach: 'waffen', zeichen: 'falle', farbe: '#b0b8c0', text: 'Mit L vor dir auslegen. Wer hineintritt, wird verletzt und festgehalten. Mit E wieder aufheben.' },
+  holz: { fach: 'material', zeichen: 'holz', farbe: '#b8874f', text: 'Für Pfeile, Bolzen und Fallen.' },
+  federn: { fach: 'material', zeichen: 'feder', farbe: '#ece6da', text: 'Für Pfeile. Bogenschützen tragen welche bei sich, Händler verkaufen sie.' },
+  steine: { fach: 'material', zeichen: 'stein', farbe: '#a8a29a', text: 'Spitzen für schwere Pfeile, Durchschlagspfeile und Bolzen.' },
+  felle: { fach: 'material', zeichen: 'fell', farbe: '#a87b52', text: 'Für Brandpfeile, Seile, den Köcher und Polster. Händler zahlen gut.' },
+  seil: { fach: 'material', zeichen: 'seil', farbe: '#c9a87a', text: 'Für Fallen und Seilpfeile. Am Lagerfeuer aus Fell gedreht.' },
   gift: { fach: 'material', zeichen: 'trank', farbe: '#7fcf5a', text: 'Macht aus Holzpfeilen Giftpfeile. Moorechsen, Spione und Kräuterhändler haben es.' },
-  erz: { fach: 'material', zeichen: 'erz', text: 'Für die vierte Verbesserung beim Schmied.' },
+  erz: { fach: 'material', zeichen: 'erz', farbe: '#8fa3b5', text: 'Für die vierte Verbesserung beim Schmied.' },
 }
 
 /** Was erlegte Tiere und manche Gegner zusätzlich bei sich haben. */

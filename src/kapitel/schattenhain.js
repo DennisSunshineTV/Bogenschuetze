@@ -43,7 +43,7 @@ export function schattenhain(renderer) {
 
   // ---------- Schattenhain ----------
   for (const h of HAEUSER) bau.an(h.x, h.z, h.d, () => bau.haus(h))
-  bau.an(-17, -8, Math.PI / 2, () => bau.brandruine(9, 7))
+  bau.an(-17, -8, Math.PI / 2, () => bau.brandruine(9, 7, false)) // Die Balken darin liegen als Quest-Schutt und verschwinden nach dem Wegräumen
   bau.an(8, -34, 0, () => bau.kirche())
   bau.an(6.5, 14.5, 0.4, () => bau.brunnen())
   bau.an(-6, 41, 1.1, () => bau.karren())

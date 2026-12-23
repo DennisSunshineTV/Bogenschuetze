@@ -13,7 +13,18 @@ export default function Titelbild({ stand, ton, konto, onNeu, onWeiter, onCharak
   // Link aus der Mail „Passwort vergessen“: ?zuruecksetzen=…
   const [token] = useState(() => new URLSearchParams(window.location.search).get('zuruecksetzen'))
   const [menue, setMenue] = useState(token ? 'neupasswort' : null) // null | karte | laden | neu | optionen | einloggen | registrieren | vergessen | neupasswort | mitglieder
-  const zurueck = () => setMenue(null)
+  const [grund, setGrund] = useState(null) // warum das Registrieren-Fenster aufging
+  const zurueck = () => {
+    setGrund(null)
+    setMenue(null)
+  }
+  // Spielen nur mit Konto: sonst erst registrieren oder einloggen
+  const mitKonto = (fn) => (...werte) => {
+    if (konto.ich) return fn(...werte)
+    setGrund('Zum Spielen brauchst du ein Konto. Registriere dich oder logge dich ein, dann wird dein Spielstand auf dem Server gespeichert.')
+    setMenue('registrieren')
+  }
+  const neu = mitKonto(onNeu)
   const linkFertig = () => {
     window.history.replaceState(null, '', window.location.pathname) // der Link gilt nur einmal
     setMenue(null)
@@ -24,12 +35,12 @@ export default function Titelbild({ stand, ton, konto, onNeu, onWeiter, onCharak
     () => menue === 'optionen' && { ton: ton ?? new Ton(), grafik: leseGrafik(), stelleGrafik: speichereGrafik, zustand: 'laeuft' },
     [menue, ton],
   )
-  if (menue === 'karte') return <main className="schleier"><Weltkarte stand={stand} onReise={onReise} onZurueck={zurueck} /></main>
+  if (menue === 'karte') return <main className="schleier"><Weltkarte stand={stand} onReise={mitKonto(onReise)} onZurueck={zurueck} /></main>
   if (menue === 'laden') return <main><Speicherplaetze onLaden={onLaden} onZurueck={zurueck} /></main>
-  if (menue === 'einloggen' || menue === 'registrieren') return <KontoFormular key={menue} art={menue} konto={konto} onFertig={zurueck} onWechsel={setMenue} />
+  if (menue === 'einloggen' || menue === 'registrieren') return <KontoFormular key={menue} art={menue} konto={konto} grund={grund} onFertig={zurueck} onWechsel={setMenue} />
   if (menue === 'vergessen') return <PasswortVergessen konto={konto} onZurueck={() => setMenue('einloggen')} />
   if (menue === 'neupasswort' && token) return <NeuesPasswort token={token} konto={konto} onFertig={linkFertig} />
-  if (menue === 'mitglieder' && konto.ich?.sysadmin) return <Mitglieder konto={konto} onZurueck={zurueck} />
+  if (menue === 'mitglieder' && konto.ich?.admin) return <Mitglieder konto={konto} onZurueck={zurueck} />
   if (menue === 'optionen') {
     return (
       <main className="schleier">
@@ -51,17 +62,18 @@ export default function Titelbild({ stand, ton, konto, onNeu, onWeiter, onCharak
       {menue === 'neu' ? (
         <nav aria-label="Neues Spiel">
           <p className="warnung">Ein neues Spiel ersetzt deinen laufenden Spielstand. Von Hand gespeicherte Plätze bleiben erhalten.</p>
-          <button type="button" className="haupt" onClick={onNeu}>Neu beginnen</button>
+          <button type="button" className="haupt" onClick={neu}>Neu beginnen</button>
           <button type="button" onClick={zurueck} autoFocus>Zurück</button>
         </nav>
       ) : (
         <nav aria-label="Hauptmenü">
+          {/* „Fortsetzen“ gibt es nur mit Spielstand */}
           {onWeiter && (
             <button type="button" className="haupt" onClick={onWeiter} autoFocus>
               Fortsetzen
             </button>
           )}
-          <button type="button" className={onWeiter ? '' : 'haupt'} onClick={onWeiter ? () => setMenue('neu') : onNeu} autoFocus={!onWeiter}>
+          <button type="button" className={onWeiter ? '' : 'haupt'} onClick={onWeiter ? () => setMenue('neu') : neu} autoFocus={!onWeiter}>
             Neues Spiel
           </button>
           <button type="button" onClick={() => setMenue('karte')}>Kapitelübersicht</button>

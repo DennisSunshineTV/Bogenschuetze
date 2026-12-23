@@ -299,14 +299,34 @@ export class Ton {
         k(520, 530, 0.14, 0.2 * laut)
         setTimeout(() => k(780, 790, 0.25, 0.2 * laut), 90)
         break
+      case 'upgrade':
+        // Fähigkeit gelernt: tiefer Anschlag, aufsteigende Tonfolge, heller Glanz zum Schluss
+        k(130, 98, 0.35, 0.3 * laut, 'sine')
+        ;[523, 659, 784, 1047].forEach((f, i) => setTimeout(() => {
+          k(f, f, 0.45, 0.17 * laut, 'triangle')
+          k(f * 2, f * 2, 0.25, 0.04 * laut, 'sine')
+        }, 40 + i * 75))
+        setTimeout(() => {
+          k(1568, 1580, 0.9, 0.07 * laut, 'sine')
+          k(2093, 2100, 0.7, 0.05 * laut, 'sine')
+          s(6000, 0.35, 0.08 * laut, 'highpass', 4000)
+        }, 340)
+        break
       case 'aufgabe':
         ;[392, 523, 659].forEach((f, i) => setTimeout(() => k(f, f, 0.5, 0.2 * laut), i * 130))
         break
     }
   }
 
+  /** Gibt den Ton frei. Ein schon geschlossener Ton (oder einer ohne Audiogerät) darf hier keinen Fehler werfen. */
   ende() {
-    this.ctx?.close()
+    const ctx = this.ctx
     this.ctx = null
+    if (!ctx || ctx.state === 'closed') return
+    try {
+      ctx.close().catch(() => {})
+    } catch {
+      /* siehe oben */
+    }
   }
 }

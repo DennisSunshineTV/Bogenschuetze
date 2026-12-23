@@ -1,0 +1,9 @@
+# Konten auf dem Webspace: /api/registrieren usw. gehen alle an index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([a-z-]+(/[a-z-]+)?)$ index.php?weg=$1 [QSA,L]
+
+# Die Kontodaten selbst nie ausliefern
+<FilesMatch "^(konten|regeln)\.">
+  Require all denied
+</FilesMatch>

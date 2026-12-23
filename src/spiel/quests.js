@@ -160,14 +160,15 @@ export class Quests {
     const neu = !erledigt.has(marke(q.id, 0))
     erledigt.add(marke(q.id, 0))
     this.#setze(q.id, 'aktiv')
-    if (!q.haupt) spiel.stand.verfolgt = q.id
+    // Eine neue Hauptquest wird sofort verfolgt und löst die bisher verfolgte ab. Nebenquests verfolgt man im Tagebuch.
+    if (q.haupt) spiel.stand.verfolgt = q.id
     spiel.nachricht(`${neu ? q.haupt ? 'Hauptquest' : 'Quest angenommen' : 'Neuer Versuch'}: ${q.name}`)
     spiel.ton.spiele('aufgabe')
     this.#beginne(q, this.schritt(q), !neu)
     spiel.speichere()
   }
 
-  /** Welche Quest Kompass und Karte hervorheben (Haupt- oder Nebenquest, auch eine noch nicht angenommene). */
+  /** Welche Quest Kompass und Karte hervorheben (Haupt- oder Nebenquest, auch eine noch nicht angenommene). Es gibt immer nur eine verfolgte Quest. */
   verfolge(id) {
     const { stand } = this.spiel
     stand.verfolgt = stand.verfolgt === id ? null : id
@@ -317,7 +318,7 @@ export class Quests {
     }
     const naechste = q.haupt && this.liste.find((x) => x.haupt && this.status(x.id) === 'offen')
     if (naechste && !q.frei) spiel.nachricht(`Neue Hauptquest: ${naechste.name}`)
-    if (s.verfolgt === q.id) s.verfolgt = this.liste.find((x) => !x.haupt && this.status(x.id) === 'aktiv')?.id ?? null
+    if (s.verfolgt === q.id) s.verfolgt = null
     this.#sichtbar()
   }
 
@@ -535,7 +536,8 @@ export class Quests {
       const an = da && (p.immer || (this.status(q.id) === 'aktiv' && k === p.schritt))
       // danach: der Gegenstand steht erst da, wenn Lorian ihn gebracht hat
       if (p.danach) p.bild.visible = !da
-      else if (p.bild) p.bild.visible = an || (FEST.includes(p.ding) && (p.immer || k >= p.schritt))
+      // Schutt liegt schon vor der Quest da und verschwindet erst, wenn Lorian ihn wegräumt
+      else if (p.bild) p.bild.visible = an || (p.ding === 'schutt' && da) || (FEST.includes(p.ding) && (p.immer || k >= p.schritt))
       if (p.fund) p.fund.visible = an
     }
     // schaltet: Merkmal der Karte, das mit dem Abschluss der Quest angeht, zum Beispiel ein Mühlrad
@@ -576,11 +578,11 @@ export class Quests {
     if (this.drin) this.feuer.update(zeit, spieler.pos, hoch)
   }
 
-  /** Marken für Kompass und Karte: verfügbare Quests und das Ziel der verfolgten. */
+  /** Marken für Kompass und Karte: verfügbare Quests, Ziele der Hauptquest und aller angenommenen Nebenquests (die verfolgte hervorgehoben). */
   marken() {
     const { stand } = this.spiel
     const liste = this.punkte.filter((p) => p.geber && ['offen', 'fehl'].includes(this.status(p.quest))).map((p) => ({ id: p.id, x: p.x, z: p.z, art: this.von(p.quest).haupt ? undefined : 'neu', wer: this.von(p.quest).name, verfolgt: p.quest === stand.verfolgt }))
-    for (const l of this.lauf.values()) if (l.q.haupt || l.q.id === stand.verfolgt) this.#zielmarken(l, liste)
+    for (const l of this.lauf.values()) this.#zielmarken(l, liste)
     return liste
   }
 

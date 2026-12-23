@@ -204,8 +204,8 @@ export class Bauwerke extends Bau {
     this.sperre(0, 0, b + 0.2, t + 0.2, h + first * 0.6)
   }
 
-  /** Bis auf Grundmauern und Balken niedergebrannt. */
-  brandruine(b, t) {
+  /** Bis auf Grundmauern und Balken niedergebrannt. schutt: verkohlte Balken im Inneren (fehlt, wo eine Quest sie wegräumen lässt). */
+  brandruine(b, t, schutt = true) {
     const { M, r } = this
     for (const s of [-1, 1]) {
       for (let i = 0; i < 9; i++) {
@@ -221,7 +221,7 @@ export class Bauwerke extends Bau {
       this.sperre(0, (s * t) / 2, b, 0.5, 1.6)
     }
     this.sperre(-b / 2, 0, 0.5, t, 1.6)
-    for (let i = 0; i < 16; i++) this.stab(M.kohle, V((r() - 0.5) * b, 0.1, (r() - 0.5) * t), V((r() - 0.5) * b, 0.2 + r() * 1.2, (r() - 0.5) * t), 0.16)
+    if (schutt) for (let i = 0; i < 16; i++) this.stab(M.kohle, V((r() - 0.5) * b, 0.1, (r() - 0.5) * t), V((r() - 0.5) * b, 0.2 + r() * 1.2, (r() - 0.5) * t), 0.16)
     this.quader(M.stein, 1.1, 4.2, 1.1, -b / 2 + 0.6, 0, 0, 2.4)
     this.brand(0, 0.1, 0, 0.8, 1, { licht: 35 })
     this.brand(b * 0.3, 0.1, -t * 0.25, 0.4, 0.8, { rauch: false })

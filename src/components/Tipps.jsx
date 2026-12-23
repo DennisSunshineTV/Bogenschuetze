@@ -97,7 +97,7 @@ const REITER = [
     id: 'faehigkeiten', name: 'Fähigkeiten', spalten: ['Thema', 'Gut zu wissen'],
     zeilen: [
       ['Erfahrung', 'Erfahrung gibt es für Aufgaben und Quests, besiegte Gegner (lautlos mehr), Kopftreffer, entdeckte Orte, Truhen, die Chronik und Herausforderungen.'],
-      ['Stufen', 'Lorian kann bis Stufe 50 aufsteigen. Jede Stufe bringt 2 Fähigkeitspunkte, die ersten kommen schnell, die hohen brauchen viel Erfahrung aus Quests, Kämpfen und Herausforderungen. Taste I öffnet Inventar / Ausrüstung, daneben liegen die Reiter Fähigkeiten und Herausforderungen.'],
+      ['Stufen', 'Lorian kann bis Stufe 50 aufsteigen. Jede Stufe bringt 2 Fähigkeitspunkte, die ersten kommen schnell, die hohen brauchen viel Erfahrung aus Quests, Kämpfen, Jagd (10 Erfahrung je Tier) und Herausforderungen. Erlegtes Wild kehrt nach 5 bis 10 Minuten an seinen Platz zurück. Einzigartige Tiere wie die Moorbestie und die Bären bleiben besiegt. Taste I öffnet Inventar / Ausrüstung, daneben liegen die Reiter Fähigkeiten und Herausforderungen.'],
       ['Bäume', 'Bogenschütze, Assassine, Krieger und Überlebenskünstler haben je vier Fähigkeiten mit drei Rängen. Die unteren werden ab Stufe 5, 9 und 13 frei, jeder weitere Rang zehn Stufen später. Rang 1 kostet einen Punkt, Rang 2 zwei, Rang 3 drei.'],
       ['Planen', 'Lange reichen die Punkte nicht für alles. Entscheide, was zu deiner Spielweise passt: erst gegen Ende kannst du alle Bäume meistern.'],
       ['Herausforderungen', 'Im Können-Fenster stehen 144 Herausforderungen in sieben Gruppen, etwa 15 Kopftreffer, 10 lautlos Ausgeschaltete oder 15 Nebenquests. Jede bringt einmal viel Erfahrung.'],
@@ -170,7 +170,7 @@ const REITER = [
       ['Waffen', 'Fernkampf zeigt den angelegten Bogen oder die Armbrust, Nahkampf die Klinge. Tab wechselt reihum durch alle Waffen, B nur zwischen Bogen und Armbrust, G nur die Nahkampfwaffe.'],
       ['Pfeiltyp und Anzahl', 'Der gewählte Pfeiltyp steht groß mit der Anzahl übriger Pfeile, darunter alle Pfeilarten. Wechseln mit Q oder dem Mausrad.'],
       ['Kompass', 'Oben in der Mitte: Himmelsrichtungen, Ziele mit Entfernung in Metern und Wachen, die dich suchen.'],
-      ['Minimap', 'Oben rechts. Deine Blickrichtung zeigt immer nach oben, das N am Rand nach Norden. Goldene Rauten sind Ziele der Hauptmission, blaue die der Nebenquest, ein leuchtendes Ziel gehört zur verfolgten Quest, ein gelbes ! ein neuer Auftrag. Ziele außerhalb sitzen am Rand. Rote Punkte sind beobachtete Wachen, orange suchen dich.'],
+      ['Minimap', 'Oben rechts. Deine Blickrichtung zeigt immer nach oben, das N am Rand nach Norden. Goldene Rauten sind Ziele der Hauptmission, blaue die angenommener Nebenquests, ein großes leuchtendes Ziel gehört zur verfolgten Quest (verfolgen wählst du im Tagebuch), ein gelbes ! ein neuer Auftrag. Ziele außerhalb sitzen am Rand. Rote Punkte sind beobachtete Wachen, orange suchen dich.'],
       ['Aktuelle Mission', 'Oben links stehen Haupt- und Nebenaufgaben. Erledigtes bleibt durchgestrichen stehen.'],
       ['Uhr, Wetter, Geld', 'Vier Kästchen links neben der Minimap: Uhrzeit, Geld, Tageszeit mit Wetter und Wind, Spielzeit. Ist es zu eng, stehen sie darunter.'],
       ['Größe einstellen', 'Unter Optionen → HUD stellst du Minikarte, die vier Kästchen, die Lebensanzeige, die Aufgaben, den Kompass und die Schleichanzeige zwischen 60 und 150 % ein. „Standard zurücksetzen“ stellt alles wieder auf 100 %.'],

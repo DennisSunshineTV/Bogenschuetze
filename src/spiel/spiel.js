@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { AUSRUESTUNG, LAEDEN, PLAETZE, angelegtAus, fachVon, rueckkauf } from '../charakter/ausruestung.js'
 import { FALLE, HANDWERK, NAHRUNG, QUESTSACHEN, ZUSATZBEUTE } from '../charakter/handwerk.js'
-import { BAUARTEN, GRUND, PFEILARTEN, PFEILE, REZEPTE, besser, boegenVon, bogenVon, fall, munition } from '../charakter/bogen.js'
+import { BAUARTEN, GRUND, PFEILARTEN, PFEILE, REZEPTE, besser, boegenVon, bogenVon, munition } from '../charakter/bogen.js'
 import { AUSDAUER, KLINGEN, klingeVon, klingenVon, schaerfer } from '../charakter/klingen.js'
 import { BAEUME, HERAUSFORDERUNGEN, MAX_STUFE, PUNKTE_JE_STUFE, zaehlerVon, TALENTE, VERBESSERUNGEN, VERBESSERUNG_MAX, anteil, epFuer, freiePunkte, gesamtwirkung, istAusgeruht, lernbar, neuAb, stufeVon, verbesserungsPreis, wandleTalente } from '../charakter/koennen.js'
 import { AUSBAUTEN, AUSGERUHT, ERNTE_ALLE, ERNTE_MAX, ERTRAG, LAGERBAR, LAGERPLATZ, SCHLAF, ausbauStufe, ausbauVon, vorbereitungVon } from '../charakter/versteck.js'
@@ -25,15 +25,40 @@ import { Schleichen } from './schleichen.js'
 import { Pfeile } from './pfeile.js'
 import { Quests } from './quests.js'
 import { figurVon } from './questwesen.js'
-import { ergaenze, LETZTES, kapitelStart, reiseStand, sichereStand, sicherePlatz } from './spielstand.js'
+import { ergaenze, LETZTES, kapitelStart, reiseStand, sichereStand, sicherePlatz, spielzeitVon } from './spielstand.js'
 import { Spur } from './spur.js'
 import { Ton } from './ton.js'
 import { Truhen, VERSTECKT } from './truhen.js'
 import { Verbuendeter } from './verbuendete.js'
 import { Wildtier } from './wildtiere.js'
+
+/**
+ * Erlegte Tiere kommen nach 5 bis 10 Minuten Spielzeit wieder. Einzigartige Tiere der Geschichte bleiben tot:
+ * Moorbestie und Bären (je einer im Gebiet, Großwild) sowie jedes Tier, das eine Quest als Ziel nennt.
+ */
+const TIER_ZURUECK = [300, 600]
+const BLEIBT_TOT = new Set(['moorbestie', 'baer'])
+
+/** Ids aller Tiere, die in den Quests eines Gebiets als Ziel vorkommen (Schritte mit ids). */
+function questTiere(kap) {
+  const tiere = new Set((kap.TIERE ?? []).map((t) => t.id))
+  const ziele = new Set()
+  for (const q of kap.QUESTS ?? []) for (const schritt of q.schritte ?? []) for (const id of schritt.ids ?? []) if (tiere.has(id)) ziele.add(id)
+  return ziele
+}
+/** So weit muss Lorian weg sein, damit ein Tier nicht vor seinen Augen auftaucht. */
+const TIER_ABSTAND = 60
+/** In diesen Menüs steht das Spiel, die Uhr der Spielzeit läuft aber weiter (stand.pausenzeit). */
+const PAUSE_ZUSTAENDE = new Set(['pause', 'karte', 'koennen', 'tagebuch', 'reise'])
+/** So lange nach dem Überspringen mit Esc führt eine verlorene Maus nicht ins Pausenmenü. */
+const NACH_ESC_MS = 1200
 import { Wirkungen } from './wirkungen.js'
 import { Zerbrechliches } from './zerbrechlich.js'
 import { leseGrafik, pixeldichte, setzeSchatten, speichereGrafik } from './grafik.js'
+import { leseAutospeichern } from './autospeichern.js'
+import { leseVsync } from './fpsanzeige.js'
+import { leseMeldedauer } from './meldedauer.js'
+import { belichtung, leseHelligkeit, speichereHelligkeit } from './helligkeit.js'
 import { Nachbild } from './nachbild.js'
 
 const { damp, clamp, lerp, smoothstep } = THREE.MathUtils
@@ -96,6 +121,11 @@ const VORRAT = {
 }
 const NEBEL = 25 // Sekunden, die ein Nebeltrank Lorian verbirgt
 const FELLE_KOECHER = 3
+/** So weit muss die Sehne mindestens gezogen sein, damit beim Loslassen ein Pfeil fliegt. */
+const MIN_ZUG = 0.2
+/** Ausdauer je Sekunde Rennen (voll sind 100) und ab welchem Anteil Lorian nach dem Erschöpfen wieder rennen kann. */
+const SPRINT_KOSTEN = 12
+const SPRINT_WIEDER = 0.25
 const SELBST_NACHLEGEN = 1.1 // Sekunden, nach denen Lorian ohne R den nächsten Pfeil holt
 const MUEDE = 3.5 // Sekunden bei voller Spannung, bis der Arm zittert
 // Was bestimmte Gegner manchmal an besonderen Pfeilen dabeihaben: [Pfeil, Anzahl, Wahrscheinlichkeit]
@@ -141,6 +171,8 @@ export class Spiel {
   tasten = new Set()
   hoerer = new Set()
   meldungen = []
+  /** Große goldene Anzeige „Stufe X erreicht!“ in der Bildmitte */
+  aufstieg = null
   treffer = 0
   aufraeumen = []
 
@@ -149,7 +181,7 @@ export class Spiel {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
     this.grafik = leseGrafik() // Auflösung und Schatten aus den Optionen
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.1
+    this.renderer.toneMappingExposure = belichtung(leseHelligkeit())
     this.renderer.shadowMap.enabled = true
     container.append(this.renderer.domElement)
     this.kamera = new THREE.PerspectiveCamera(60, 1, 0.08, 900)
@@ -243,7 +275,10 @@ export class Spiel {
     // In der befreiten Hauptstadt gibt es keine Soldaten Malrecs mehr.
     this.gegner = (heimkehr ? [] : SOLDATEN).filter((d) => !s.erledigt.has(d.id) || d.kniet).map((d) => new Gegner(this, d))
     if (s.fertig && !heimkehr) this.gegner.push(...versprengte(this.kap, s).map((d) => new Gegner(this, d)))
-    this.tiere = TIERE.filter((d) => !s.erledigt.has(d.id)).map((d) => new Wildtier(this, d))
+    // Wiederkehrende Tiere sind da, solange sie nicht auf ihre Rückkehr warten (stand.tierZurueck: id -> Gesamtspielzeit).
+    const einzig = questTiere(this.kap)
+    this.kommtWieder = (d) => !BLEIBT_TOT.has(d.art) && !einzig.has(d.id)
+    this.tiere = TIERE.filter((d) => (this.kommtWieder(d) ? s.tierZurueck?.[d.id] === undefined : !s.erledigt.has(d.id))).map((d) => new Wildtier(this, d))
     this.bewohner = BEWOHNER.map((d) => new Bewohner(this, d))
     this.alltag = new Alltag(this)
     this.leichen = []
@@ -364,7 +399,7 @@ export class Spiel {
       tageszeit: this.#tageszeit(),
       wetter: this.#wetterAnzeige(),
       // Ältere Spielstände kennen nur die Zeit des einzelnen Kapitels.
-      zeit: Math.floor(Math.max(s.gesamtzeit || 0, s.spielzeit || 0)),
+      zeit: Math.floor(spielzeitVon(s)),
       ausruestung: s.ausruestung.length,
       waffe: AUSRUESTUNG[s.klinge].name,
       klinge: s.klinge,
@@ -380,6 +415,7 @@ export class Spiel {
       kampf: this.#kampf(),
       hinweis: this.zustand === 'laeuft' ? (this.moeglich?.text ?? null) : null,
       meldungen: this.meldungen.map((m) => m.text).join('\n'),
+      aufstieg: this.aufstieg && this.zeit < this.aufstieg.bis ? `${this.aufstieg.nr}:${this.aufstieg.stufe}:${this.aufstieg.hoechst ? 1 : 0}` : null,
       ort: this.ortMeldung?.text ?? null,
       aufgaben: this.aufgaben().map((a) => `${a.id}:${a.stand}`).join(),
       gefahr: alarm ? 1 : Math.round(gefahr * 20) / 20,
@@ -462,7 +498,11 @@ export class Spiel {
   }
 
   nachricht(text) {
-    this.meldungen = [...this.meldungen.slice(-3), { text, bis: this.zeit + 4.5 }]
+    // So lange sichtbar, wie unter Optionen → Spiel eingestellt (Standard 10 Sekunden)
+    // Jeder Satz endet mit einem Satzzeichen: fehlt es, kommt ein Punkt dazu
+    text = String(text).trim()
+    if (text && !/[.!?…:]["“”»)]?$/.test(text)) text += '.'
+    this.meldungen = [...this.meldungen.slice(-3), { text, bis: this.zeit + leseMeldedauer() }]
   }
 
   /** weite: Entfernung eines Pfeiltreffers in Metern. */
@@ -502,7 +542,7 @@ export class Spiel {
   zeigeFilm(einstellungen, danach) {
     this.zustand = 'film'
     this.tasten.clear()
-    this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+    this.schussWunsch = this.linksAbzug = this.rechtsGedrueckt = this.mitteGedrueckt = false
     this.vorFilm = { stunde: this.himmelslauf.stunde, lage: this.himmelslauf.lage, wert: { ...this.himmelslauf.wert } }
     this.spieler.held.figur.visible = true
     this.film = new Film(this, einstellungen, danach)
@@ -516,12 +556,20 @@ export class Spiel {
     if (danach) return danach()
     this.zustand = 'laeuft'
     this.#kamera(1)
-    this.#fangeMaus()
+    // Nach Esc die Maus nicht einfangen: Esc gibt sie im Browser gleich wieder frei. Der nächste Klick fängt sie ein.
+    if (!this.#geradeUebersprungen()) this.#fangeMaus()
+  }
+
+  #geradeUebersprungen() {
+    return performance.now() - (this.uebersprungen ?? -Infinity) < NACH_ESC_MS
   }
 
   filmWeiter(alles) {
     if (this.zustand !== 'film') return
-    if (alles) this.film.nr = this.film.einstellungen.length - 1
+    if (alles) {
+      this.uebersprungen = performance.now()
+      this.film.nr = this.film.einstellungen.length - 1
+    }
     this.film.weiter()
   }
 
@@ -560,7 +608,7 @@ export class Spiel {
     this.zustand = zustand
     this.tasten.clear()
     this.schleichen.wurf = null
-    this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+    this.schussWunsch = this.linksAbzug = this.rechtsGedrueckt = this.mitteGedrueckt = false
     this.ton.stumm()
     if (document.pointerLockElement) document.exitPointerLock()
   }
@@ -658,6 +706,8 @@ export class Spiel {
     an(flaeche, 'contextmenu', (e) => e.preventDefault())
     an(flaeche, 'mousedown', (e) => {
       if (this.zustand !== 'laeuft') return
+      // Startete das Spiel ohne Klick (fortgesetzter Spielstand), weckt der erste Klick den Ton.
+      if (this.ton.ctx?.state === 'suspended') this.ton.starte()
       if (!document.pointerLockElement) this.#fangeMaus()
       this.schleichen.heraus()
       if (e.button === 2) this.rechtsGedrueckt = true
@@ -666,14 +716,19 @@ export class Spiel {
         this.mitteGedrueckt = true
       }
       if (e.button === 0) {
-        if (this.rechtsGedrueckt) this.schussWunsch = true
+        // Beim Zielen: links gedrückt halten, der Pfeil fliegt erst beim Loslassen
+        if (this.rechtsGedrueckt) this.linksAbzug = true
         else this.nahkampf.druecke()
       }
     })
     an(window, 'mouseup', (e) => {
       if (e.button === 2) this.rechtsGedrueckt = false
       if (e.button === 1) this.mitteGedrueckt = false
-      if (e.button === 0) this.nahkampf.lasse()
+      if (e.button === 0) {
+        if (this.linksAbzug && this.rechtsGedrueckt && this.zustand === 'laeuft') this.schussWunsch = true
+        this.linksAbzug = false
+        this.nahkampf.lasse()
+      }
     })
     an(flaeche, 'wheel', (e) => {
       e.preventDefault()
@@ -695,11 +750,18 @@ export class Spiel {
       this.nick = clamp(this.nick - e.movementY * k, -1.2, 1)
     })
     an(document, 'pointerlockchange', () => {
-      if (!document.pointerLockElement) this.pausiere()
+      // Esc gibt die Maus frei und öffnet so die Pause, aber nicht direkt nach dem Überspringen eines Films mit Esc.
+      if (!document.pointerLockElement && !this.#geradeUebersprungen()) this.pausiere()
     })
   }
 
   /** Grafik aus den Optionen übernehmen und speichern. */
+  /** Helligkeit aus den Optionen, -5 bis +5. */
+  stelleHelligkeit(n) {
+    speichereHelligkeit(n)
+    this.renderer.toneMappingExposure = belichtung(n)
+  }
+
   stelleGrafik(grafik) {
     this.grafik = grafik
     speichereGrafik(grafik)
@@ -719,7 +781,16 @@ export class Spiel {
 
   #bild() {
     const jetzt = performance.now()
+    // VSYNC an: höchstens 60 Bilder pro Sekunde. Das Ziel rückt in festen Schritten vor, damit es auch bei 144 Hz im Schnitt 60 sind.
+    if (leseVsync()) {
+      const takt = 1000 / 60
+      if (this.naechstesBild && jetzt < this.naechstesBild - 2) return
+      this.naechstesBild = !this.naechstesBild || this.naechstesBild < jetzt - takt ? jetzt + takt : this.naechstesBild + takt
+    } else this.naechstesBild = 0
+    this.gezeichnet = (this.gezeichnet ?? 0) + 1
     let dt = Math.min((jetzt - this.uhr) / 1000, 0.05)
+    // Im Pausenmenü läuft die Spielzeit weiter, in echter Zeit (höchstens eine Sekunde je Bild, falls der Tab im Hintergrund lag).
+    if (PAUSE_ZUSTAENDE.has(this.zustand)) this.stand.pausenzeit = (this.stand.pausenzeit ?? 0) + Math.min((jetzt - this.uhr) / 1000, 1)
     if (this.gebremst > 0) {
       this.gebremst -= dt
       dt *= 0.2
@@ -832,6 +903,7 @@ export class Spiel {
     this.gegner.forEach((g) => g.update(dt))
     this.truppen.update(dt)
     this.tiere.forEach((t) => t.update(dt))
+    this.#tiereKehrenZurueck(dt)
     this.#fallen(dt)
     this.bewohner.forEach((b) => b.update(dt))
     this.alltag.update(dt)
@@ -970,7 +1042,7 @@ export class Spiel {
     this.handel = { punkt: p, laden: p.eigenerLaden ?? LAEDEN[p.laden] ?? { werkbank: true, waren: [], ankauf: {} } }
     this.zustand = 'handel'
     this.tasten.clear()
-    this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+    this.schussWunsch = this.linksAbzug = this.rechtsGedrueckt = this.mitteGedrueckt = false
     if (document.pointerLockElement) document.exitPointerLock()
   }
 
@@ -1190,6 +1262,7 @@ export class Spiel {
     const jetzt = stufeVon(s.ep)
     if (jetzt === vorher) return
     this.zaehle('stufe', jetzt, true)
+    this.aufstieg = { stufe: jetzt, hoechst: jetzt >= MAX_STUFE, bis: this.zeit + 4.5, nr: (this.aufstieg?.nr ?? 0) + 1 }
     const neu = new Set()
     for (let n = vorher + 1; n <= jetzt; n++) neuAb(n, s.talente).forEach((t) => neu.add(t.name))
     this.nachricht(`${jetzt >= MAX_STUFE ? 'Höchststufe' : 'Stufe'} ${jetzt} erreicht: ${(jetzt - vorher) * PUNKTE_JE_STUFE} Fähigkeitspunkte (Taste I)`)
@@ -1246,7 +1319,7 @@ export class Spiel {
     s.talente = { ...s.talente, [id]: rang + 1 }
     this.bonus = gesamtwirkung(s)
     if (t.leben) s.leben += t.leben
-    this.ton.spiele('fund')
+    this.ton.spiele('upgrade')
     this.speichere()
     this.#melde()
   }
@@ -1290,7 +1363,18 @@ export class Spiel {
     const seit = (t.has('KeyD') || t.has('ArrowRight') ? 1 : 0) - (t.has('KeyA') || t.has('ArrowLeft') ? 1 : 0)
     const zielt = this.rechtsGedrueckt && sp.ausweichen <= 0 && sp.schlag < 0
     const { deckt, benommen } = this.nahkampf
-    const rennt = t.has('ShiftLeft') && vor > 0 && !zielt && !deckt && benommen <= 0 && !this.schleichen.traegt
+    // Rennen kostet Ausdauer. Ist sie leer, geht Lorian, bis wieder ein Viertel da ist.
+    const nk = this.nahkampf
+    if (nk.ausdauer >= nk.voll * SPRINT_WIEDER) this.ausserAtem = false
+    const rennt = t.has('ShiftLeft') && vor > 0 && !zielt && !deckt && benommen <= 0 && !this.schleichen.traegt && !this.ausserAtem
+    if (rennt) {
+      nk.ausdauer = Math.max(0, nk.ausdauer - SPRINT_KOSTEN * dt)
+      nk.ruhe = Math.max(nk.ruhe, 0.5)
+      if (nk.ausdauer === 0) {
+        this.ausserAtem = true
+        this.nachricht('Außer Atem')
+      }
+    }
     // Strg gehalten: schleichen, solange die Taste unten ist. C schaltet dauerhaft um.
     const strg = t.has('ControlLeft') || t.has('ControlRight')
     if (strg && !rennt && !this.geduckt) {
@@ -1404,7 +1488,7 @@ export class Spiel {
     return new THREE.Vector3(-Math.sin(gier) * Math.cos(nick), Math.sin(nick), -Math.cos(gier) * Math.cos(nick))
   }
 
-  /** Rechte Maustaste: Bogen anlegen und spannen. Linke: abschießen. Danach muss der nächste Pfeil auf die Sehne (R). */
+  /** Rechte Maustaste: Bogen anlegen. Linke halten: die Sehne zieht sich langsam immer weiter aus, loslassen schießt. Danach muss der nächste Pfeil auf die Sehne (R). */
   #bogen(dt, zielt) {
     const sp = this.spieler
     const s = this.stand
@@ -1423,9 +1507,10 @@ export class Spiel {
       if (sp.ohnePfeil > SELBST_NACHLEGEN) this.#legeNach()
     }
 
-    if (bereit && sp.aufgelegt && s[this.munition] > 0) {
+    // Den Bogen spannt nur die gehaltene linke Maustaste; die Armbrust ist schon gespannt und muss nur noch ins Ziel.
+    if (bereit && this.linksAbzug && !sp.aufgelegt && sp.lege === 0 && s[this.munition] > 0) this.#legeNach()
+    if (bereit && sp.aufgelegt && s[this.munition] > 0 && (this.#armbrust || this.linksAbzug)) {
       if (sp.zug === 0 && !this.#armbrust) this.ton.spiele('spannen')
-      // Die Armbrust ist schon gespannt und muss nur noch ins Ziel.
       sp.zug = Math.min(1, sp.zug + (this.#armbrust ? dt / 0.2 : (dt * this.bonus.spannen) / GRUND.spannzeit))
     } else sp.zug = Math.max(0, sp.zug - dt * 5)
     sp.gespannt = sp.zug >= 1 && !this.#armbrust ? sp.gespannt + dt : 0
@@ -1438,8 +1523,12 @@ export class Spiel {
       } else if (bereit && !sp.aufgelegt) {
         this.schussWunsch = false
         this.#legeNach()
+      } else if (!this.#armbrust) {
+        // Bogen: Der Pfeil fliegt mit der Kraft, die gerade auf der Sehne liegt. Kaum gezogen, bleibt er liegen.
+        this.schussWunsch = false
+        if (sp.zug >= MIN_ZUG) this.#schuss()
       } else if (sp.zug >= 0.5) {
-        // Ein zu früher Klick wartet, bis die Sehne genug Kraft hat.
+        // Armbrust: ein zu früher Klick wartet, bis sie im Ziel ist.
         this.schussWunsch = false
         this.#schuss()
       }
@@ -1529,16 +1618,6 @@ export class Spiel {
   /** Anfangstempo des Pfeils in m/s bei diesem Zug. */
   #pfeilTempo(zug) {
     return GRUND.tempo * this.bonus.tempo * PFEILE[this.munition].tempo * (0.35 + 0.65 * zug)
-  }
-
-  /** Wie tief der Pfeil in 20, 40 und 60 m fällt, als Abstand vom Fadenkreuz in Bildpunkten. */
-  zielmarken() {
-    const sp = this.spieler
-    if (this.zustand !== 'laeuft' || sp.zielen < 0.7 || sp.zug < 0.3) return []
-    const v = this.#pfeilTempo(sp.zug)
-    const { luft } = PFEILE[this.munition]
-    const jeRad = this.container.clientHeight / 2 / Math.tan(THREE.MathUtils.degToRad(this.kamera.fov / 2))
-    return [20, 40, 60].map((m) => ({ m, px: (fall(m, v, luft) / (m + this.kameraWeite)) * jeRad }))
   }
 
   #schuss() {
@@ -1957,7 +2036,7 @@ export class Spiel {
     this.schlafBericht = null
     this.zustand = 'versteck'
     this.tasten.clear()
-    this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+    this.schussWunsch = this.linksAbzug = this.rechtsGedrueckt = this.mitteGedrueckt = false
     if (document.pointerLockElement) document.exitPointerLock()
   }
 
@@ -2276,7 +2355,7 @@ export class Spiel {
       this.dialog = { punkt: p, seite: 0, text }
       this.zustand = 'dialog'
       this.tasten.clear()
-      this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+      this.schussWunsch = this.linksAbzug = this.rechtsGedrueckt = this.mitteGedrueckt = false
       return
     }
     this.#schliesseAb(p)
@@ -2387,7 +2466,7 @@ export class Spiel {
     this.dialog = { punkt, seite: 0, text: punkt.text }
     this.zustand = 'dialog'
     this.tasten.clear()
-    this.schussWunsch = this.rechtsGedrueckt = this.mitteGedrueckt = false
+    this.schussWunsch = this.linksAbzug = this.rechtsGedrueckt = this.mitteGedrueckt = false
   }
 
   #schliesseAb(p) {
@@ -2518,6 +2597,32 @@ export class Spiel {
     return this.reicher(beute)
   }
 
+  /** Alle zwei Sekunden: Tiere, deren Zeit um ist, erscheinen wieder an ihrem Platz, wenn Lorian weit genug weg ist. */
+  #tiereKehrenZurueck(dt) {
+    this.tierUhr = (this.tierUhr ?? 0) - dt
+    if (this.tierUhr > 0) return
+    this.tierUhr = 2
+    const s = this.stand
+    if (!s.tierZurueck) return
+    for (const [id, wann] of Object.entries(s.tierZurueck)) {
+      if (wann > s.gesamtzeit) continue
+      const d = this.kap.TIERE.find((x) => x.id === id)
+      if (d && Math.hypot(this.spieler.pos.x - d.x, this.spieler.pos.z - d.z) < TIER_ABSTAND) continue
+      const rest = { ...s.tierZurueck }
+      delete rest[id]
+      s.tierZurueck = rest
+      if (!d) continue
+      // Das alte, erlegte Tier verschwindet, ein neues tritt an seine Stelle
+      const alt = this.tiere.find((t) => t.id === id)
+      if (alt?.lebt) continue
+      if (alt) {
+        this.welt.szene.remove(alt.modell.figur)
+        this.tiere.splice(this.tiere.indexOf(alt), 1)
+      }
+      this.tiere.push(new Wildtier(this, d))
+    }
+  }
+
   tierErlegt(t) {
     const vorher = this.aufgaben()
     this.stand.erledigt.add(t.id)
@@ -2526,6 +2631,11 @@ export class Spiel {
     if (beute.felle && Math.random() < this.bonus.jagd - 1) beute.felle++
     this.leichen.push({ pos: t.pos, beute, text: `${t.werte.name} ausnehmen` })
     this.zaehle('jagd')
+    this.erfahre(10) // jedes erlegte Tier
+    if (this.kommtWieder(t)) {
+      const [von, bis] = TIER_ZURUECK
+      this.stand.tierZurueck = { ...this.stand.tierZurueck, [t.id]: this.stand.gesamtzeit + von + Math.random() * (bis - von) }
+    }
     if (['wolf', 'hirsch', 'eber', 'baer', 'moorbestie', 'echse'].includes(t.art)) this.zaehle(t.art)
     if (t.art === 'baer' || t.art === 'moorbestie') this.zaehle('grosswild')
     this.#fortschritt(vorher)
@@ -2541,15 +2651,19 @@ export class Spiel {
     this.#fortschritt(vorher)
   }
 
+  /** Automatisches Speichern (bei Aufgaben, Funden, jede Minute). In den Optionen abschaltbar. */
   speichere() {
-    if (!this.spieler.lebt || this.beendet) return
-    sichereStand(this.abbild())
+    if (!this.spieler.lebt || this.beendet || !leseAutospeichern()) return
+    sichereStand({ ...this.abbild(), gesichert: Date.now() })
     this.gesichert = this.zeit
   }
 
-  /** Von Hand auf einem der drei Plätze sichern. */
+  /** Von Hand auf einem der Plätze sichern (PLATZ_ZAHL). Ohne Autospeichern wird das auch der Stand für „Fortsetzen“. */
   sichereAuf(platz) {
-    return !this.imKampf && sicherePlatz(platz, this.abbild())
+    if (this.imKampf) return false
+    const ok = sicherePlatz(platz, this.abbild())
+    if (ok && !leseAutospeichern()) sichereStand({ ...this.abbild(), gesichert: Date.now() })
+    return ok
   }
 
   /** Der Spielstand, wie er im Browser abgelegt wird. */
@@ -2584,3 +2698,6 @@ export class Spiel {
     this.renderer.domElement.remove()
   }
 }
+
+// Entwicklung: Ändert sich diese Datei, die Seite ganz neu laden. Sonst liefe die alte Spielrunde mit dem alten Code weiter.
+if (import.meta.hot) import.meta.hot.accept(() => location.reload())

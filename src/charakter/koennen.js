@@ -264,10 +264,11 @@ export const verbesserungsPreis = (rang, v) => ({ muenzen: [25, 50, 90, 140][ran
 /** Erfahrung, die man für eine Stufe insgesamt braucht. */
 /** Höchste Stufe. Erfahrung darüber hinaus zählt weiter, etwa für Herausforderungen. */
 export const MAX_STUFE = 50
-/** Erfahrung, ab der eine Stufe erreicht ist: Stufe 2 bei 75, Stufe 10 bei 1755, Stufe 30 bei 14 355, Stufe 50 bei 38 955.
+/** Erfahrung, ab der eine Stufe erreicht ist: Stufe 2 bei 310, Stufe 6 bei 1750, Stufe 10 bei 3510, Stufe 30 bei 17 110, Stufe 50 bei 38 710.
+ * Die ersten Stufen kosten bewusst schon einiges, damit man im Schnitt etwa fünf Stufen je Kapitel aufsteigt.
  * Im ganzen Spiel gibt es etwa 42 000: Quests 13 000, Herausforderungen 23 000, der Rest aus Kämpfen, Jagd und Truhen. */
-export const epFuer = (stufe) => 15 * (stufe - 1) * (stufe + 3)
-export const stufeVon = (ep) => Math.min(MAX_STUFE, Math.floor(Math.sqrt(4 + ep / 15) - 1 + 1e-9))
+export const epFuer = (stufe) => 10 * (stufe - 1) * (stufe + 29)
+export const stufeVon = (ep) => Math.min(MAX_STUFE, Math.max(1, Math.floor(Math.sqrt(225 + Math.max(0, ep) / 10) - 14 + 1e-9)))
 /** Fortschritt zur nächsten Stufe, 0 bis 1. Auf der Höchststufe 1. */
 export const anteil = (ep) => {
   const s = stufeVon(ep)

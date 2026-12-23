@@ -8,6 +8,9 @@ const HALTEN = 0.24 // Sekunden, ab denen ein gehaltener Hieb zum schweren wird
 const LADEN = 0.9 // Sekunden bis zur vollen Wucht
 const AUSHOLEN = 0.38 // Stelle der Bewegung, an der die Waffe hinten steht
 const TREFFEN = 0.5
+/** War die Ausdauer ganz leer, füllt sie sich langsamer, bis sie wieder halb voll ist. */
+const ERSCHOEPFT_TEMPO = 0.55
+const ERSCHOEPFT_BIS = 0.5
 
 /** Lorians Nahkampf: leichte und schwere Hiebe, Block, Konter, Ausdauer und Überraschungsangriffe. */
 export class Nahkampf {
@@ -25,6 +28,7 @@ export class Nahkampf {
   konterBis = 0
   benommen = 0
   sprung = null
+  erschoepft = false
 
   constructor(spiel) {
     this.spiel = spiel
@@ -131,7 +135,9 @@ export class Nahkampf {
     if (will) sp.gezogen = Math.max(sp.gezogen, 1.5)
 
     this.ruhe = Math.max(0, this.ruhe - dt)
-    if (this.ruhe === 0 && this.laedt === 0) this.ausdauer = Math.min(this.voll, this.ausdauer + dt * AUSDAUER.erholung * (this.deckt ? 0.35 : 1))
+    if (this.ausdauer <= 0) this.erschoepft = true
+    else if (this.ausdauer >= this.voll * ERSCHOEPFT_BIS) this.erschoepft = false
+    if (this.ruhe === 0 && this.laedt === 0) this.ausdauer = Math.min(this.voll, this.ausdauer + dt * AUSDAUER.erholung * (this.deckt ? 0.35 : 1) * (this.erschoepft ? ERSCHOEPFT_TEMPO : 1))
 
     // Gehaltene Maustaste: ausholen und Kraft sammeln.
     if (this.gehalten !== null && spiel.zeit - this.gehalten >= HALTEN && sp.schlag < 0 && !this.laedt) {

@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { NAME_MAX, PASSWORT_MIN, pruefeEmail, pruefeName, pruefePasswort } from '../konto/regeln.js'
+import { MAX_STUFE, stufeVon } from '../charakter/koennen.js'
+import { KAPITEL_LISTE } from '../kapitel/index.js'
+import { MUENZEN_MAX, NAME_MAX, PASSWORT_MIN, RAENGE, STAND_HAUPT, pruefeEmail, pruefeName, pruefePasswort } from '../konto/regeln.js'
+import { STATUS, questStand } from '../quests/plan.js'
+import { gebietStand } from '../spiel/aufgaben.js'
+import { STAND_SCHLUESSEL, ergaenze, spielzeitVon } from '../spiel/spielstand.js'
 
 /** Oben rechts auf dem Titelbild: Einloggen und Registrieren, eingeloggt der Name, Abmelden und für den Sysadmin die Mitglieder. */
 export function KontoLeiste({ konto, onFenster }) {
@@ -14,18 +19,23 @@ export function KontoLeiste({ konto, onFenster }) {
   }
   return (
     <div className="kontoleiste">
-      <span className="angemeldet">
+      {ich.admin && (
+        <button type="button" className="adminmenue" onClick={() => onFenster('mitglieder')}>
+          Admin-Menu
+        </button>
+      )}
+      {/* Sysadmin und Admins: rotes Kästchen mit ihrem Rang */}
+      <span className={`angemeldet ${ich.admin ? 'sysadmin' : ''}`}>
         {ich.name}
-        {ich.sysadmin && <em>Sysadmin</em>}
+        {ich.admin && <em>{RAENGE[ich.rang]}</em>}
       </span>
-      {ich.sysadmin && <button type="button" onClick={() => onFenster('mitglieder')}>Mitglieder</button>}
       <button type="button" onClick={() => ausloggen().catch(() => {})}>Abmelden</button>
     </div>
   )
 }
 
 /** art: registrieren oder einloggen */
-export function KontoFormular({ art, konto, onFertig, onWechsel }) {
+export function KontoFormular({ art, konto, grund, onFertig, onWechsel }) {
   const neu = art === 'registrieren'
   const [felder, setFelder] = useState({ name: '', email: '', passwort: '' })
   const [fehler, setFehler] = useState(null)
@@ -51,6 +61,7 @@ export function KontoFormular({ art, konto, onFertig, onWechsel }) {
     <main className="schleier">
       <form className="fenster schmal kontoformular" onSubmit={absenden} noValidate aria-label={neu ? 'Registrieren' : 'Einloggen'}>
         <h2>{neu ? 'Registrieren' : 'Einloggen'}</h2>
+        {grund && <p className="kontohinweis">{grund}</p>}
         <label>
           {neu ? 'Benutzername' : 'Benutzername oder Email-Adresse'}
           <input value={felder.name} onChange={setze('name')} autoComplete="username" maxLength={neu ? NAME_MAX : 254} autoFocus required />
@@ -88,6 +99,8 @@ export function KontoFormular({ art, konto, onFertig, onWechsel }) {
 export function Mitglieder({ konto, onZurueck }) {
   const [liste, setListe] = useState(null)
   const [fehler, setFehler] = useState(null)
+  const [bearbeite, setBearbeite] = useState(null) // Name des Kontos, das gerade bearbeitet wird
+  const [zeiten, setZeiten] = useState(null) // Name des Kontos, dessen Spielzeiten gerade offen sind
   const { mitglieder } = konto
 
   useEffect(() => {
@@ -102,13 +115,18 @@ export function Mitglieder({ konto, onZurueck }) {
       aus = true
       clearInterval(uhr)
     }
-  }, [mitglieder])
+  }, [mitglieder, bearbeite])
 
+  if (zeiten) return <Spielzeiten name={zeiten} konto={konto} onZurueck={() => setZeiten(null)} />
+  if (bearbeite) return <KontoBearbeiten name={bearbeite} konto={konto} onZurueck={() => setBearbeite(null)} />
   const online = liste?.filter((m) => m.online).length ?? 0
   return (
     <main className="schleier">
-      <div className="fenster mitgliederfenster" role="dialog" aria-label="Mitglieder">
-        <h2>Mitglieder</h2>
+      <div className="fenster mitgliederfenster" role="dialog" aria-label="Admin-Menu: Mitglieder">
+        <h2>
+          <small>Admin-Menu</small>
+          Mitglieder
+        </h2>
         {liste && <p className="zusammenfassung">{liste.length} registriert, {online} online</p>}
         {fehler && <p className="fehler" role="alert">{fehler}</p>}
         {liste && (
@@ -117,11 +135,13 @@ export function Mitglieder({ konto, onZurueck }) {
               <thead>
                 <tr>
                   <th>Benutzername</th>
+                  <th>Rang</th>
                   <th>Email-Adresse</th>
                   <th>IP-Adresse</th>
                   <th>Browser</th>
                   <th>Betriebssystem</th>
                   <th>Online</th>
+                  <th><span className="versteckt">Aktion</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -129,13 +149,28 @@ export function Mitglieder({ konto, onZurueck }) {
                   <tr key={m.name}>
                     <td>
                       {m.name}
-                      {m.sysadmin && <em>Sysadmin</em>}
+                      {m.gesperrt && <em className="gesperrt">gesperrt</em>}
+                    </td>
+                    <td>
+                      <em className={`rang ${m.rang}`}>{RAENGE[m.rang] ?? RAENGE.mitglied}</em>
                     </td>
                     <td>{m.email}</td>
-                    <td>{m.ip}</td>
+                    <td>
+                      {m.ip}
+                      {m.ipGesperrt && <em className="gesperrt">gesperrt</em>}
+                    </td>
                     <td>{m.browser}</td>
                     <td>{m.system}</td>
                     <td className={m.online ? 'online' : 'offline'}>{m.online ? 'ja' : 'nein'}</td>
+                    <td>
+                      {/* Das Konto des Sysadmin bearbeitet nur er selbst */}
+                      {(!m.sysadmin || konto.ich?.sysadmin) && (
+                        <div className="aktionen">
+                          <button type="button" className="bearbeiten" onClick={() => setBearbeite(m.name)}>Bearbeiten</button>
+                          <button type="button" className="bearbeiten" onClick={() => setZeiten(m.name)}>Spielzeit</button>
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -176,7 +211,7 @@ export function PasswortVergessen({ konto, onZurueck }) {
       <form className="fenster schmal kontoformular" onSubmit={absenden} noValidate aria-label="Passwort vergessen">
         <h2>Passwort vergessen</h2>
         {stand === 'fertig' ? (
-          <p className="hinweis" role="status">
+          <p className="kontohinweis" role="status">
             Wenn es zu <b>{email}</b> ein Konto gibt, ist jetzt eine Email mit einem Link unterwegs. Der Link gilt eine Stunde. Schau auch im Spam-Ordner nach.
           </p>
         ) : (
@@ -237,6 +272,410 @@ export function NeuesPasswort({ token, konto, onFertig }) {
           <button type="button" onClick={onFertig}>Abbrechen</button>
         </nav>
       </form>
+    </main>
+  )
+}
+
+/** Sekunden als „3 Std. 12 Min.“ */
+const TAG_ZEIT = new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+
+/** Admin-Menu: die fünf Speicherplätze eines Kontos mit ihrer Spielzeit, dazu der laufende Stand. */
+function Spielzeiten({ name, konto, onZurueck }) {
+  const { adminKonto } = konto
+  const [info, setInfo] = useState(null)
+  const [fehler, setFehler] = useState(null)
+
+  useEffect(() => {
+    let aus = false
+    const hole = () =>
+      adminKonto(name)
+        .then((d) => !aus && (setInfo(d), setFehler(null)))
+        .catch((f) => !aus && setFehler(f.message))
+    hole()
+    const uhr = setInterval(hole, 10_000)
+    return () => {
+      aus = true
+      clearInterval(uhr)
+    }
+  }, [adminKonto, name])
+
+  const ort = (p) => (p.kapitel === 0 ? 'Lorians Versteck' : `Kapitel ${p.kapitel}: ${KAPITEL_LISTE.find((k) => k.KAPITEL.nummer === p.kapitel)?.KAPITEL.titel ?? ''}`)
+  const laufend = info?.daten?.[STAND_HAUPT] ? ergaenze(info.daten[STAND_HAUPT]) : null
+  const plaetze = STAND_SCHLUESSEL.slice(1).map((k) => (info?.daten?.[k] ? ergaenze(info.daten[k]) : null))
+
+  return (
+    <main className="schleier">
+      <div className="fenster mitgliederfenster spielzeiten" role="dialog" aria-label={`Admin-Menu: Spielzeit von ${name}`}>
+        <h2>
+          <small>Admin-Menu</small>
+          Spielzeit von {name}
+        </h2>
+        {fehler && <p className="fehler" role="alert">{fehler}</p>}
+        {!info && !fehler && <p className="zusammenfassung">Wird geladen …</p>}
+        {info && (
+          <>
+            <p className="zusammenfassung">
+              Laufendes Spiel: {laufend ? <><strong>{dauer(spielzeitVon(laufend))}</strong> ({ort(laufend)}, Stufe {stufeVon(laufend.ep ?? 0)})</> : 'noch keins'}
+            </p>
+            <div className="tabellenrahmen">
+            <table>
+              <thead>
+                <tr>
+                  <th>Platz</th>
+                  <th>Ort</th>
+                  <th>Spielzeit</th>
+                  <th>Gespeichert am</th>
+                  <th>Stufe</th>
+                </tr>
+              </thead>
+              <tbody>
+                {plaetze.map((p, i) => (
+                  <tr key={i} className={p ? '' : 'leer'}>
+                    <td>{i + 1}</td>
+                    <td>{p ? ort(p) : 'Leerer Platz'}</td>
+                    <td>{p ? <strong>{dauer(spielzeitVon(p))}</strong> : '–'}</td>
+                    <td>{p?.gesichert ? `${TAG_ZEIT.format(p.gesichert)} Uhr` : '–'}</td>
+                    <td>{p ? <strong>{stufeVon(p.ep ?? 0)}</strong> : '–'}{p && <small> / {MAX_STUFE}</small>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </>
+        )}
+        <nav>
+          <button type="button" className="haupt" onClick={onZurueck} autoFocus>Zurück</button>
+        </nav>
+      </div>
+    </main>
+  )
+}
+
+function dauer(sekunden = 0) {
+  const min = Math.floor(sekunden / 60)
+  const std = Math.floor(min / 60)
+  if (!std) return `${min} Min.`
+  return `${std.toLocaleString('de-DE')} Std. ${min % 60} Min.`
+}
+
+/**
+ * Was ein Spieler in jedem besuchten Kapitel gerade macht, erledigt hat und noch vor sich hat.
+ * dran: aktive Quests mit ihrem aktuellen Schritt, dazu die nächsten offenen Hauptaufgaben. Nicht entdeckte Quests bleiben weg.
+ */
+function questUebersicht(stand) {
+  const welten = stand?.welten ?? {}
+  return KAPITEL_LISTE.map((kap) => {
+    const { KAPITEL, QUESTS = [] } = kap
+    const w = welten[KAPITEL.nummer]
+    if (!w) return null
+    const liste = questStand(QUESTS, w.quests, new Set(w.erledigt ?? []))
+    // Hauptaufgaben des Kapitels (ohne die Quests, die stehen unten); nur was die Geschichte schon verraten hat
+    const aufgaben = gebietStand(kap, stand).aufgaben.filter((x) => !x.quest)
+    const aktiv = liste.filter((x) => x.s === 'aktiv').map((x) => ({ ...x, verfolgt: w.verfolgt === x.q.id, schrittText: x.q.schritte[x.schritt]?.text }))
+    return {
+      KAPITEL,
+      aktuell: KAPITEL.nummer === stand.kapitel,
+      dran: { aktiv, aufgaben: aufgaben.filter((x) => !x.fertig && x.sichtbar) },
+      fertig: { quests: liste.filter((x) => x.s === 'fertig'), aufgaben: aufgaben.filter((x) => x.fertig) },
+      offen: liste.filter((x) => x.s === 'offen' || x.s === 'fehl'),
+    }
+  }).filter(Boolean)
+}
+
+/** Eine Quest in der Liste: Haupt-Marke, Name, bei aktiven der aktuelle Schritt mit Fortschritt. */
+function QuestZeile({ x, mitSchritt }) {
+  return (
+    <li>
+      {x.q.haupt && <em>Haupt</em>}
+      {x.verfolgt && <em className="verfolgt">Verfolgt</em>}
+      {x.q.name}
+      {x.s === 'fehl' && <small> ({STATUS.fehl.name})</small>}
+      {mitSchritt && x.schrittText && (
+        <small className="schritt">
+          Schritt {x.schritt + 1}/{x.q.schritte.length}: {x.schrittText}
+          {x.ziel > 1 && ` (${x.stand}/${x.ziel})`}
+        </small>
+      )}
+    </li>
+  )
+}
+
+/** Eine Hauptaufgabe des Kapitels mit Fortschritt wie 2/4. */
+function AufgabenZeile({ a }) {
+  return (
+    <li>
+      <em className="aufgabe">Aufgabe</em>
+      {a.text}
+      {a.ziel > 1 && <small> ({a.stand}/{a.ziel})</small>}
+    </li>
+  )
+}
+
+/** Sysadmin: Name und Email-Adresse ändern, Spielstand ansehen, Münzen setzen. */
+function KontoBearbeiten({ name: anfangsName, konto, onZurueck }) {
+  const { adminKonto, adminAendern } = konto
+  const [name, setName] = useState(anfangsName) // folgt einer Umbenennung
+  const [info, setInfo] = useState(null)
+  const [felder, setFelder] = useState(null)
+  const [meldung, setMeldung] = useState(null) // { art: gut | fehler, text }
+  const [schickt, setSchickt] = useState(false)
+
+  // Erst laden, dann alle zehn Sekunden frisch holen: Spielstand, Quests und Online-Status.
+  // Die Eingabefelder bleiben dabei, wie sie sind, damit nichts überschrieben wird, was gerade getippt wird.
+  useEffect(() => {
+    let aus = false
+    let erstes = true
+    const hole = () =>
+      adminKonto(name)
+        .then((d) => {
+          if (aus) return
+          setInfo(d)
+          if (erstes) setFelder({ name: d.name, email: d.email, rang: d.rang, passwort: '', muenzen: String(d.daten?.[STAND_HAUPT]?.muenzen ?? 0) })
+          erstes = false
+        })
+        .catch((f) => !aus && erstes && setMeldung({ art: 'fehler', text: f.message }))
+    hole()
+    const uhr = setInterval(hole, 10_000)
+    return () => {
+      aus = true
+      clearInterval(uhr)
+    }
+  }, [adminKonto, name])
+
+  const stand = info?.daten?.[STAND_HAUPT] ? ergaenze(info.daten[STAND_HAUPT]) : null
+  const kapitel = stand && KAPITEL_LISTE.find((k) => k.KAPITEL.nummer === stand.kapitel)?.KAPITEL
+  const uebersicht = stand ? questUebersicht(stand) : []
+  const setze = (k) => (e) => setFelder({ ...felder, [k]: e.target.value })
+  // Sysadmin bleibt Sysadmin, und den eigenen Rang ändert niemand (sonst sperrt man sich aus)
+  const rangWaehlbar = info && !info.sysadmin && info.name !== konto.ich?.name
+
+  // Sperren wirken sofort, ohne „Speichern“. Der Sysadmin und das eigene Konto lassen sich nicht sperren.
+  const sperrbar = info && !info.sysadmin && info.name !== konto.ich?.name
+  const sperre = async (feld, an, frage) => {
+    if (an && !window.confirm(frage)) return
+    setSchickt(true)
+    try {
+      await adminAendern({ name: info.name, [feld]: an })
+      setInfo(await adminKonto(info.name))
+      const was = feld === 'sperren' ? `Das Konto ${info.name}` : `Die IP-Adresse ${info.ip}`
+      setMeldung({ art: 'gut', text: `${was} ist ${an ? 'gesperrt' : 'wieder frei'}.` })
+    } catch (f) {
+      setMeldung({ art: 'fehler', text: f.message })
+    }
+    setSchickt(false)
+  }
+
+  const speichern = async (e) => {
+    e.preventDefault()
+    const aenderung = { name: info.name }
+    if (felder.name !== info.name) aenderung.neuName = felder.name
+    if (felder.email !== info.email) aenderung.neuEmail = felder.email
+    if (felder.passwort) aenderung.neuPasswort = felder.passwort
+    if (felder.rang !== info.rang) aenderung.neuRang = felder.rang
+    if (stand && Number(felder.muenzen) !== (stand.muenzen ?? 0)) aenderung.muenzen = Number(felder.muenzen)
+    if (Object.keys(aenderung).length === 1) return setMeldung({ art: 'fehler', text: 'Es gibt nichts zu speichern.' })
+    const vorab =
+      (aenderung.neuName !== undefined && pruefeName(aenderung.neuName)) ||
+      (aenderung.neuEmail !== undefined && pruefeEmail(aenderung.neuEmail)) ||
+      (aenderung.neuPasswort !== undefined && pruefePasswort(aenderung.neuPasswort)) ||
+      (aenderung.muenzen !== undefined && !(Number.isInteger(aenderung.muenzen) && aenderung.muenzen >= 0 && aenderung.muenzen <= MUENZEN_MAX) && `Münzen: eine ganze Zahl von 0 bis ${MUENZEN_MAX.toLocaleString('de-DE')}.`)
+    if (vorab) return setMeldung({ art: 'fehler', text: vorab })
+    setSchickt(true)
+    try {
+      const ergebnis = await adminAendern(aenderung)
+      const neu = await adminKonto(aenderung.neuName ?? info.name)
+      setInfo(neu)
+      setName(neu.name)
+      setFelder({ name: neu.name, email: neu.email, rang: neu.rang, passwort: '', muenzen: String(neu.daten?.[STAND_HAUPT]?.muenzen ?? 0) })
+      setMeldung({ art: 'gut', text: ergebnis.passwortNeu ? `Gespeichert. Das neue Passwort wurde manuell gesetzt, das Konto ist auf allen ${info.name === konto.ich?.name ? 'anderen ' : ''}Geräten abgemeldet.` : 'Gespeichert.' })
+    } catch (f) {
+      setMeldung({ art: 'fehler', text: f.message })
+    }
+    setSchickt(false)
+  }
+
+  return (
+    <main className="schleier">
+      <div className="fenster mitgliederfenster kontobearbeiten" role="dialog" aria-label={`Admin-Menu: ${name} bearbeiten`}>
+        <h2>
+          <small>Admin-Menu</small>
+          {info?.name ?? name} bearbeiten
+        </h2>
+        {!info && !meldung && <p className="zusammenfassung">Wird geladen …</p>}
+        {info && felder && (
+          <form className="kontoformular" onSubmit={speichern} noValidate>
+            {info.online && stand && (
+              <p className="kontohinweis achtung">
+                {info.name} ist gerade online. Das laufende Spiel speichert weiter und kann eine geänderte Münzzahl wieder überschreiben. Am sichersten änderst du sie, wenn das Konto offline ist.
+              </p>
+            )}
+            <div className="zweispaltig">
+              <label>
+                Benutzername
+                <input value={felder.name} onChange={setze('name')} maxLength={NAME_MAX} disabled={info.sysadmin} />
+                {info.sysadmin && <small>Der Name des Sysadmin-Kontos bleibt fest.</small>}
+              </label>
+              <label>
+                Email-Adresse
+                <input type="email" value={felder.email} onChange={setze('email')} maxLength={254} />
+              </label>
+              <label>
+                Rang
+                {rangWaehlbar ? (
+                  <select value={felder.rang} onChange={setze('rang')}>
+                    <option value="mitglied">{RAENGE.mitglied}</option>
+                    <option value="admin">{RAENGE.admin}</option>
+                  </select>
+                ) : (
+                  <input value={RAENGE[info.rang]} disabled />
+                )}
+                <small>{info.sysadmin ? 'Der Sysadmin bleibt Sysadmin.' : rangWaehlbar ? 'Admins haben alle Rechte im Admin-Menu, nur das Sysadmin-Konto nicht.' : 'Den eigenen Rang kann man nicht ändern.'}</small>
+              </label>
+              <label>
+                Neues Passwort
+                <input type="password" value={felder.passwort} onChange={setze('passwort')} autoComplete="new-password" placeholder="leer lassen = bleibt" />
+                <small>Mindestens {PASSWORT_MIN} Zeichen. Danach ist das Konto überall abgemeldet.</small>
+              </label>
+            </div>
+
+            {sperrbar && (
+              <section className="sperren">
+                <h3>Sperren</h3>
+                <div>
+                  <p>
+                    Benutzername <strong>{info.name}</strong>
+                    <em className={info.gesperrt ? 'zu' : 'frei'}>{info.gesperrt ? 'gesperrt' : 'frei'}</em>
+                  </p>
+                  <button
+                    type="button"
+                    className={info.gesperrt ? '' : 'gefahr'}
+                    disabled={schickt}
+                    onClick={() => sperre('sperren', !info.gesperrt, `${info.name} sperren? Das Konto wird sofort abgemeldet und kann sich nicht mehr einloggen.`)}
+                  >
+                    {info.gesperrt ? 'Benutzername entsperren' : 'Benutzername sperren'}
+                  </button>
+                </div>
+                <div>
+                  <p>
+                    IP-Adresse <strong>{info.ip || 'unbekannt'}</strong>
+                    {info.ip && <em className={info.ipGesperrt ? 'zu' : 'frei'}>{info.ipGesperrt ? 'gesperrt' : 'frei'}</em>}
+                  </p>
+                  <button
+                    type="button"
+                    className={info.ipGesperrt ? '' : 'gefahr'}
+                    disabled={schickt || !info.ip}
+                    onClick={() => sperre('ipSperren', !info.ipGesperrt, `IP-Adresse ${info.ip} sperren? Von dort kann sich niemand mehr registrieren, einloggen oder spielen.`)}
+                  >
+                    {info.ipGesperrt ? 'IP-Adresse entsperren' : 'IP-Adresse sperren'}
+                  </button>
+                </div>
+                <small>Wirkt sofort, ohne Speichern.</small>
+              </section>
+            )}
+
+            <section className="spielstandinfo">
+              <h3>Spielstand</h3>
+              {!stand ? (
+                <p className="zusammenfassung">Noch kein Spielstand auf dem Server.</p>
+              ) : (
+                <>
+                  <dl>
+                    <div>
+                      <dt>Kapitel</dt>
+                      <dd>{stand.kapitel === 0 ? 'Lorians Versteck' : `${stand.kapitel}${kapitel ? `: ${kapitel.titel}` : ''}`}</dd>
+                    </div>
+                    <div>
+                      <dt>Spielzeit</dt>
+                      <dd>{dauer(spielzeitVon(stand))}</dd>
+                    </div>
+                    <div>
+                      <dt>Münzen</dt>
+                      <dd>
+                        <input type="number" min="0" max={MUENZEN_MAX} step="1" value={felder.muenzen} onChange={setze('muenzen')} aria-label="Münzen" />
+                      </dd>
+                    </div>
+                  </dl>
+                  {uebersicht.find((k) => k.aktuell) && (() => {
+                    const k = uebersicht.find((x) => x.aktuell)
+                    const nichts = !k.dran.aktiv.length && !k.dran.aufgaben.length
+                    return (
+                      <div className="geradedran">
+                        <h4>Gerade dran in Kapitel {k.KAPITEL.nummer}</h4>
+                        {nichts ? (
+                          <p>Keine offenen Aufgaben oder aktiven Quests.</p>
+                        ) : (
+                          <ul>
+                            {k.dran.aktiv.map((x) => <QuestZeile key={x.q.id} x={x} mitSchritt />)}
+                            {k.dran.aufgaben.map((a) => <AufgabenZeile key={a.id} a={a} />)}
+                          </ul>
+                        )}
+                      </div>
+                    )
+                  })()}
+                  <div className="questliste">
+                    {uebersicht.map(({ KAPITEL, aktuell, dran, fertig, offen }) => {
+                      const zahl = { dran: dran.aktiv.length + dran.aufgaben.length, fertig: fertig.quests.length + fertig.aufgaben.length }
+                      return (
+                        <details key={KAPITEL.nummer} open={aktuell}>
+                          <summary>
+                            Kapitel {KAPITEL.nummer}: {KAPITEL.titel}
+                            {aktuell && <em className="hier">aktuell</em>}
+                            <span>
+                              {zahl.dran} dran, {zahl.fertig} abgeschlossen, {offen.length} offen
+                            </span>
+                          </summary>
+                          <div className="questspalten drei">
+                            <div>
+                              <h4>Gerade dran</h4>
+                              {zahl.dran ? (
+                                <ul>
+                                  {dran.aktiv.map((x) => <QuestZeile key={x.q.id} x={x} mitSchritt />)}
+                                  {dran.aufgaben.map((a) => <AufgabenZeile key={a.id} a={a} />)}
+                                </ul>
+                              ) : (
+                                <p>Nichts</p>
+                              )}
+                            </div>
+                            <div>
+                              <h4>Abgeschlossen</h4>
+                              {zahl.fertig ? (
+                                <ul>
+                                  {fertig.quests.map((x) => <QuestZeile key={x.q.id} x={x} />)}
+                                  {fertig.aufgaben.map((a) => <AufgabenZeile key={a.id} a={a} />)}
+                                </ul>
+                              ) : (
+                                <p>Keine</p>
+                              )}
+                            </div>
+                            <div>
+                              <h4>Noch offen</h4>
+                              {offen.length ? <ul>{offen.map((x) => <QuestZeile key={x.q.id} x={x} />)}</ul> : <p>Keine</p>}
+                            </div>
+                          </div>
+                        </details>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+            </section>
+
+            {meldung && <p className={meldung.art === 'gut' ? 'erfolg' : 'fehler'} role={meldung.art === 'gut' ? 'status' : 'alert'}>{meldung.text}</p>}
+            <nav>
+              <button type="submit" className="haupt" disabled={schickt}>Speichern</button>
+              <button type="button" onClick={onZurueck}>Zurück zur Liste</button>
+            </nav>
+          </form>
+        )}
+        {!info && meldung && (
+          <>
+            <p className="fehler" role="alert">{meldung.text}</p>
+            <nav>
+              <button type="button" onClick={onZurueck}>Zurück zur Liste</button>
+            </nav>
+          </>
+        )}
+      </div>
     </main>
   )
 }

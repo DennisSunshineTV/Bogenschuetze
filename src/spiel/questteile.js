@@ -98,9 +98,14 @@ const BAU = {
   feder(t, m) {
     for (let i = 0; i < 3; i++) t(new THREE.SphereGeometry(0.04, 8, 6).scale(1, 0.12, 4), i ? m.dunkel : m.papier, i * 0.08, 0.03, i * 0.04, 0.5 + i)
   },
+  // Verkohlte Balken über Steinen; nach dem Wegräumen verschwindet alles
   schutt(t, m) {
     for (let i = 0; i < 9; i++) t(new THREE.DodecahedronGeometry(0.2 + (i % 4) * 0.08), m.stein, Math.cos(i * 2.4) * (0.2 + i * 0.07), 0.16 + (i < 4 ? 0.28 : 0), Math.sin(i * 2.4) * (0.2 + i * 0.07), i)
-    t(new THREE.BoxGeometry(1.6, 0.16, 0.18), m.holz, 0, 0.62, 0.1, 0.4)
+    const balken = [
+      [2.8, 0.35, 0.55, 0, 0.3], [2.6, -0.4, 0.45, 0.4, 1.9], [2.4, 0.2, 0.8, -0.3, 0.9],
+      [3, -0.25, 0.35, 0.6, 2.6], [2.2, 0.45, 0.6, -0.5, 1.4], [2.5, -0.15, 1.05, 0.1, 0.1],
+    ]
+    for (const [lang, neig, y, z, dreh] of balken) t(new THREE.BoxGeometry(lang, 0.2, 0.22).rotateZ(neig), m.dunkel, 0, y, z, dreh)
   },
   siegel(t, m) {
     t(new THREE.CylinderGeometry(0.34, 0.42, 0.5, 6), m.stein, 0, 0.25, 0)

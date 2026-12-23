@@ -7,7 +7,7 @@ import { decke, lager, wesenVon, wirdAnvisiert } from './fraktionen.js'
 const { damp, clamp } = THREE.MathUtils
 // parade: wie oft er leichte Hiebe abwehrt. wucht: Anteil schwerer Hiebe, denen man nur ausweichen kann.
 const WERTE = {
-  schwert: { leben: 70, schaden: 15, tempo: 4.4, parade: 0.2, wucht: 0.12, beute: { pfeile: 2, muenzen: 3 }, name: 'Soldat' },
+  schwert: { leben: 70, schaden: 11, tempo: 4.4, parade: 0.2, wucht: 0.12, beute: { pfeile: 2, muenzen: 3 }, name: 'Soldat' },
   bogen: { leben: 55, schaden: 12, tempo: 3.8, schiesst: true, beute: { pfeile: 6, muenzen: 2 }, name: 'Bogenschütze' },
   hauptmann: { leben: 150, schaden: 24, tempo: 4.2, parade: 0.4, wucht: 0.35, beute: { pfeile: 4, kraeuter: 1, muenzen: 12 }, name: 'Hauptmann' },
   wache: { leben: 80, schaden: 17, tempo: 4, reichweite: 2.7, schild: true, wucht: 0.15, beute: { pfeile: 2, steine: 1, muenzen: 3 }, name: 'Wache' },

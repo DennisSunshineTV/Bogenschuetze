@@ -423,39 +423,6 @@
   border-color: #ffb570;
 }
 
-.zielmarken {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  pointer-events: none;
-}
-
-.zielmarken i {
-  position: absolute;
-  width: 18px;
-  height: 1.5px;
-  background: rgb(255 255 255 / 0.8);
-  box-shadow: 0 0 3px #000;
-}
-
-.zielmarken i:nth-child(2) {
-  width: 13px;
-}
-
-.zielmarken i:nth-child(3) {
-  width: 9px;
-}
-
-.zielmarken span {
-  position: absolute;
-  left: calc(100% + 5px);
-  top: 50%;
-  translate: 0 -50%;
-  font-size: 0.8rem;
-  font-style: normal;
-  text-shadow: 0 0 3px #000, 0 0 3px #000;
-}
-
 .nachlegen,
 .kopftreffer,
 .zoom {
@@ -3880,6 +3847,18 @@
   line-height: 1.15;
 }
 
+/* Waffenname immer zwei Zeilen hoch, damit das Fenster beim Wechseln (Tab, G) gleich groß bleibt */
+.waffe span b {
+  display: -webkit-box;
+  height: 2.6em;
+  overflow: hidden;
+  line-height: 1.3;
+  font-weight: inherit;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .waffe small,
 .koecher .gewaehlt small {
   font-size: 0.66rem;
@@ -4490,7 +4469,7 @@
 }
 
 /* Grafik-Reiter auf niedrigen Fenstern kompakter */
-@media (max-height: 880px) {
+@media (max-height: 1000px) {
   .optionen .einstellungen.grafik {
     gap: 0.7rem;
   }
@@ -4533,8 +4512,8 @@
   padding-right: 2.6rem; /* rechts bleibt Platz für das Häkchen, „Standard“ rückt davor */
 }
 
-/* Sehr niedrige Fenster: Erklärung im Grafik-Reiter weglassen, Ränder enger */
-@media (max-height: 700px) {
+/* Niedrige Fenster: Erklärung im Grafik-Reiter weglassen, Ränder enger */
+@media (max-height: 780px) {
   .optionen:has(.einstellungen.grafik) .erklaerung {
     display: none;
   }
@@ -4563,7 +4542,7 @@
 }
 
 /* Optionen auf niedrigen Fenstern: engere Ränder */
-@media (max-height: 880px) {
+@media (max-height: 1000px) {
   .fenster.optionsfenster {
     padding-block: 1.1rem;
   }
@@ -5605,6 +5584,19 @@
   border: 1.5px solid #fff4dc;
   box-shadow: 0 0 10px 2px rgb(255 190 110 / 0.8);
   animation: zielpuls 1.4s ease-in-out infinite;
+}
+
+/* Angenommene, aber nicht verfolgte Nebenquests: kleiner blauer Punkt */
+.kompass .marke.quest:not(.verfolgt) {
+  font-size: 0.85rem;
+}
+
+.kompass .marke.quest:not(.verfolgt)::before {
+  top: 0.35rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  transform: translateX(-50%);
 }
 
 .kompass .marke.quest.verfolgt::before {
@@ -7213,10 +7205,46 @@
   font-size: 1.05rem;
 }
 
+/* Der eigene Name als Kästchen, wie die Knöpfe daneben; beim Sysadmin rot */
 .kontoleiste .angemeldet {
-  margin-right: 0.3rem;
-  font-size: 1.1rem;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4rem;
+  padding: 0.3rem 1rem;
+  border: 1px solid rgb(230 235 242 / 0.35);
+  border-radius: 2px;
+  background: rgb(5 8 14 / 0.55);
+  font-size: 1.05rem;
+}
+
+.kontoleiste .angemeldet.sysadmin {
+  border-color: #e0524a;
+  background: rgb(120 24 20 / 0.7);
+  color: #ffe1de;
+}
+
+/* Admin-Menu: rotes Kästchen links neben dem Sysadmin-Namen und im Pausenmenü neben „Pause“ */
+.kontoleiste button.adminmenue,
+.pause button.adminmenue {
+  border-color: #e0524a;
+  background: #c0352c;
+  color: #fff;
+  font-weight: 600;
+}
+
+.kontoleiste button.adminmenue:hover:not(:disabled),
+.pause button.adminmenue:hover:not(:disabled) {
+  border-color: #ff8a80;
+  background: #d8443a;
+}
+
+.mitgliederfenster h2 small {
+  display: block;
+  margin-bottom: 0.35em;
+  color: #ff6f64;
+  font-size: 0.45em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .kontoleiste em,
@@ -7224,7 +7252,7 @@
   margin-left: 0.5rem;
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  background: #5b8fd6;
+  background: #d93a30;
   color: #fff;
   font-size: 0.72rem;
   font-style: normal;
@@ -7299,7 +7327,7 @@
   color: #ffb570;
 }
 
-.kontoformular .hinweis {
+.kontoformular .kontohinweis {
   max-width: none;
   margin: 0;
   font-size: 1.05rem;
@@ -7364,4 +7392,2271 @@
 .mitgliederfenster td.offline {
   color: #ff5a4f;
   font-weight: 700;
+}
+
+/* Fünf Speicherplätze: auf mittelhohen Fenstern enger, damit alle ohne Scrollen sichtbar sind */
+@media (max-height: 1000px) {
+  .speicherliste {
+    gap: 0.45rem;
+    margin-block: 0.8rem 0.6rem;
+  }
+
+  .speicherliste .spielkarte {
+    padding-block: 0.5rem;
+  }
+}
+
+/* ---------- Admin-Menu: Konto bearbeiten ---------- */
+.versteckt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.mitgliederfenster button.bearbeiten {
+  min-height: 2rem;
+  padding: 0.15rem 0.8rem;
+  border-color: #e0524a;
+  font-size: 0.95rem;
+}
+
+.mitgliederfenster button.bearbeiten:hover:not(:disabled) {
+  background: rgb(192 53 44 / 0.35);
+}
+
+.kontobearbeiten {
+  width: min(62rem, 100%);
+  max-height: calc(100dvh - 3rem);
+  overflow-y: auto;
+}
+
+.kontobearbeiten .zweispaltig {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kontobearbeiten input:disabled {
+  opacity: 0.6;
+}
+
+.kontoformular .kontohinweis.achtung {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #ffb570;
+  background: rgb(255 181 112 / 0.1);
+}
+
+.kontobearbeiten .erfolg {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #4cd964;
+  background: rgb(76 217 100 / 0.1);
+  color: #b6f5c0;
+  font-size: 1rem;
+}
+
+.spielstandinfo h3 {
+  margin: 0.3rem 0 0.6rem;
+  color: #ffb570;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 1.2rem;
+}
+
+.spielstandinfo dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin: 0 0 0.9rem;
+}
+
+.spielstandinfo dt {
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.85rem;
+}
+
+.spielstandinfo dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+}
+
+/* Münzen: kleines Feld, so hoch wie die Zeile daneben */
+.spielstandinfo dd input {
+  width: 6.5rem;
+  min-height: 1.9rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.95rem;
+}
+
+.questliste {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.questliste details {
+  border: 1px solid rgb(230 235 242 / 0.12);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.02);
+}
+
+.questliste summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.questliste summary span {
+  color: rgb(230 235 242 / 0.6);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.questspalten {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 0.2rem 0.8rem 0.7rem;
+  font-size: 0.95rem;
+}
+
+.questspalten h4 {
+  margin: 0 0 0.3rem;
+  color: #ffb570;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.questspalten ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.questspalten p {
+  margin: 0;
+  color: rgb(230 235 242 / 0.5);
+}
+
+.questspalten small {
+  color: rgb(230 235 242 / 0.55);
+}
+
+.questspalten em {
+  margin-right: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: rgb(255 181 112 / 0.2);
+  color: #ffb570;
+  font-size: 0.72rem;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+@media (max-width: 720px) {
+  .kontobearbeiten .zweispaltig,
+  .questspalten {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pausenkopf: „Pause“ und daneben das Admin-Menu, rechts die Lage */
+.pause .pausetitel {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.pause .pausetitel button.adminmenue {
+  min-height: 2.4rem;
+  padding: 0.3rem 1rem;
+  font-size: 1.05rem;
+}
+
+/* Pausenkopf: Kapitel, Uhrzeit und Wetter etwas größer (so hoch wie der Titel „Pause“, das Fenster wächst nicht) */
+.pauselage {
+  gap: 0.75rem;
+}
+
+.pauselage .lagekachel {
+  gap: 0.75rem;
+  padding: 0.45rem 1.05rem;
+  border-radius: 14px;
+}
+
+.pauselage .lagekachel i {
+  width: 2.35rem;
+  height: 2.35rem;
+  font-size: 1.3rem;
+}
+
+.pauselage .lagekachel small {
+  font-size: 0.8rem;
+}
+
+.pauselage .kapitelkachel {
+  max-width: 22rem;
+}
+
+.pauselage .kapitelkachel b,
+.pauselage .wetterkachel b {
+  font-size: 1.15rem;
+}
+
+.pauselage .uhrkachel b {
+  font-size: 1.55rem;
+}
+
+.pauselage .uhrkachel small {
+  font-size: 0.88rem;
+}
+
+@media (max-width: 1100px) {
+  .pauselage .kapitelkachel {
+    max-width: 15rem;
+  }
+
+  .pauselage .lagekachel {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* Ränge in der Mitgliederliste: Sysadmin und Admin rot, Mitglied grau */
+.mitgliederfenster td em.rang {
+  margin-left: 0;
+}
+
+.mitgliederfenster td em.rang.admin {
+  background: #b8473f;
+}
+
+.mitgliederfenster td em.rang.mitglied {
+  background: rgb(230 235 242 / 0.15);
+  color: rgb(230 235 242 / 0.85);
+}
+
+.kontobearbeiten .zweispaltig {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kontoformular select {
+  min-height: 2.6rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid rgb(230 235 242 / 0.3);
+  border-radius: 6px;
+  background: #15110e;
+  color: inherit;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+@media (max-width: 900px) {
+  .kontobearbeiten .zweispaltig {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Sperren: Benutzername und IP-Adresse */
+.mitgliederfenster td em.gesperrt {
+  background: #6b1f1a;
+  color: #ffd9d4;
+}
+
+.kontobearbeiten .sperren {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.9rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(255 90 79 / 0.35);
+  border-radius: 8px;
+  background: rgb(255 90 79 / 0.06);
+}
+
+.kontobearbeiten .sperren h3 {
+  margin: 0;
+}
+
+.kontobearbeiten .sperren > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.kontobearbeiten .sperren p {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.kontobearbeiten .sperren em {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+.kontobearbeiten .sperren em.frei {
+  background: rgb(76 217 100 / 0.18);
+  color: #4cd964;
+}
+
+.kontobearbeiten .sperren em.zu {
+  background: rgb(255 90 79 / 0.2);
+  color: #ff5a4f;
+}
+
+.kontobearbeiten .sperren button {
+  min-width: 13rem;
+}
+
+.kontobearbeiten .sperren button.gefahr {
+  border-color: #d2463c;
+  background: #a8352d;
+  color: #fff;
+}
+
+.kontobearbeiten .sperren small {
+  opacity: 0.7;
+}
+
+/* Admin-Menu, Konto bearbeiten: was der Spieler gerade macht */
+.geradedran {
+  margin-bottom: 0.7rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid rgb(255 181 112 / 0.4);
+  border-left: 4px solid #ffb570;
+  border-radius: 8px;
+  background: rgb(255 181 112 / 0.07);
+  font-size: 0.98rem;
+}
+
+.geradedran h4 {
+  margin: 0 0 0.35rem;
+  color: #ffb570;
+  font-size: 0.95rem;
+}
+
+.geradedran ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.geradedran p {
+  margin: 0;
+  color: rgb(230 235 242 / 0.6);
+}
+
+.questspalten.drei {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.questspalten li,
+.geradedran li {
+  margin-bottom: 0.25rem;
+}
+
+.questspalten small.schritt,
+.geradedran small.schritt {
+  display: block;
+  color: rgb(230 235 242 / 0.65);
+  font-size: 0.85rem;
+}
+
+.questspalten em.aufgabe,
+.geradedran em.aufgabe {
+  background: rgb(143 208 255 / 0.15);
+  color: #b8e0ff;
+}
+
+.questspalten em.verfolgt,
+.geradedran em.verfolgt {
+  background: rgb(76 217 100 / 0.15);
+  color: #9be8a9;
+}
+
+.geradedran em {
+  margin-right: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  background: rgb(255 181 112 / 0.2);
+  color: #ffb570;
+  font-size: 0.72rem;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+.questliste summary em.hier {
+  margin-left: 0.5rem;
+  margin-right: auto;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: #ffb570;
+  color: #1c130b;
+  font-size: 0.72rem;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .questspalten.drei {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Admin-Menu: Bearbeiten und Spielzeit untereinander; Spielzeit-Übersicht */
+.mitgliederfenster td .aktionen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.mitgliederfenster td .aktionen button {
+  width: 100%;
+}
+
+.spielzeiten table tr.leer td {
+  opacity: 0.5;
+}
+
+.spielzeiten td strong,
+.spielzeiten .zusammenfassung strong {
+  color: #ffb36b;
+}
+
+/* Tagebuch: Hauptquests immer gelb, Nebenquests blau (verfügbar und aktiv) */
+.tagebuch .links .haupt.aktiv .punkt,
+.tagebuch .links .haupt.offen .punkt {
+  border-color: var(--gold);
+  background: radial-gradient(circle, var(--gold) 0 35%, transparent 40%);
+}
+
+.tagebuch .links .neben.aktiv .punkt,
+.tagebuch .links .neben.offen .punkt {
+  border-color: #6fb0e8;
+  background: radial-gradient(circle, #6fb0e8 0 35%, transparent 40%);
+}
+
+.tagebuch .links .haupt .siegel.aktiv {
+  --farbe: #e8b45e;
+}
+
+/* Kapitelanfang nach „Neues Spiel“: passt immer ohne Scrollen ins Fenster (Einpassen verkleinert bei Bedarf) */
+.schleier.einleitung {
+  overflow: hidden;
+}
+
+.einleitunginhalt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  width: min(66rem, 100%);
+}
+
+.einleitunginhalt .steuerung {
+  width: 100%;
+}
+
+/* ---------- Inventar, modern: Reiter mit Symbolen, Kacheln mit Namen, Detailkarte ---------- */
+.inventar.modern .faecher {
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+  padding: 0.3rem;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.inventar.modern .faecher button {
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgb(230 235 242 / 0.8);
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.inventar.modern .faecher button:hover {
+  background: rgb(255 255 255 / 0.05);
+  color: #f4ede2;
+}
+
+.inventar.modern .faecher button .symbol {
+  width: 1rem;
+  height: 1rem;
+  color: var(--farbe);
+}
+
+.inventar.modern .faecher button small {
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 0.72rem;
+  opacity: 1;
+}
+
+.inventar.modern .faecher button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--farbe) 55%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--farbe) 22%, transparent), color-mix(in srgb, var(--farbe) 8%, transparent));
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--farbe) 18%, transparent);
+  color: #fff8ec;
+}
+
+.inventar.modern .tasche-innen {
+  grid-template-columns: minmax(0, 1fr) 17.5rem;
+  gap: 1rem;
+}
+
+.inventar.modern .raster {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-height: calc(100vh - 22rem);
+  padding: 0.15rem 0.3rem 0.3rem 0.15rem;
+}
+
+/* Kachel: Symbol oben, Name unten, Anzahl rechts oben, Haken links oben */
+.inventar.modern .raster .feld {
+  grid-template-rows: 1fr auto;
+  gap: 0.15rem;
+  aspect-ratio: 1 / 1.08;
+  padding: 0.45rem 0.3rem 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 12px;
+  background:
+    radial-gradient(90% 70% at 50% 30%, color-mix(in srgb, var(--farbe) 16%, transparent), transparent 75%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.25));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -2px 0 color-mix(in srgb, var(--farbe) 45%, transparent);
+}
+
+.inventar.modern .raster .feld:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--farbe) 60%, transparent);
+  transform: translateY(-2px);
+  box-shadow: inset 0 -2px 0 var(--farbe), 0 8px 18px rgb(0 0 0 / 0.45);
+}
+
+.inventar.modern .raster .feld.gewaehlt {
+  border-color: var(--farbe);
+  box-shadow: inset 0 -2px 0 var(--farbe), 0 0 0 1px var(--farbe), 0 0 18px color-mix(in srgb, var(--farbe) 40%, transparent);
+}
+
+.inventar.modern .raster .feld.an::after {
+  content: none;
+}
+
+.inventar.modern .feld .bild {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.inventar.modern .raster .feld .bild .symbol {
+  width: 2.1rem;
+  height: 2.1rem;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--farbe) 35%, transparent));
+}
+
+.inventar.modern .feld .name {
+  overflow: hidden;
+  max-width: 100%;
+  color: rgb(244 237 226 / 0.85);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inventar.modern .feld b.anzahl {
+  top: 5px;
+  right: 5px;
+  bottom: auto;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  color: #fff3dc;
+  font-size: 0.7rem;
+  line-height: 1.2rem;
+  text-align: center;
+  text-shadow: none;
+}
+
+.inventar.modern .feld .haken {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: #4caf50;
+  box-shadow: 0 0 8px rgb(76 175 80 / 0.6);
+  color: #08200a;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.inventar.modern .raster li.frei {
+  aspect-ratio: 1 / 1.08;
+  border: 1px dashed rgb(255 255 255 / 0.06);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.18);
+}
+
+/* Detailkarte */
+.inventar.modern .beschreibung {
+  gap: 0.7rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--farbe) 35%, rgb(255 255 255 / 0.08));
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(24 19 14 / 0.96), rgb(12 10 8 / 0.96));
+}
+
+.inventar.modern .beschreibung > :not(.kopf) {
+  margin-inline: 0.9rem;
+}
+
+.inventar.modern .beschreibung > :last-child {
+  margin-bottom: 0.9rem;
+}
+
+.inventar.modern .beschreibung .kopf {
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--farbe) 25%, transparent);
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--farbe) 26%, transparent), transparent 70%);
+}
+
+.inventar.modern .beschreibung .gross {
+  width: 3.8rem;
+  height: 3.8rem;
+  border-color: color-mix(in srgb, var(--farbe) 55%, transparent);
+  border-radius: 14px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--farbe) 22%, transparent), rgb(0 0 0 / 0.35) 75%);
+}
+
+.inventar.modern .beschreibung .gross .symbol {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+
+.inventar.modern .beschreibung .fachchip {
+  display: inline-block;
+  margin-bottom: 0.2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--farbe) 18%, transparent);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.inventar.modern .beschreibung h4 {
+  font-size: 1.15rem;
+}
+
+.inventar.modern .beschreibung .status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.inventar.modern .beschreibung .status em {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-style: normal;
+}
+
+.inventar.modern .beschreibung .status em.gruen {
+  border-color: rgb(76 175 80 / 0.5);
+  background: rgb(76 175 80 / 0.12);
+  color: #8fd88a;
+}
+
+.inventar.modern .wirkung {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.inventar.modern .wirkung li {
+  padding: 0.3rem 0.55rem;
+  border-left: 2px solid #6fbf6a;
+  border-radius: 0 6px 6px 0;
+  background: rgb(111 191 106 / 0.08);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.inventar.modern .taten {
+  display: grid;
+}
+
+.inventar.modern .taten:empty {
+  display: none;
+}
+
+.inventar.modern .taten button {
+  width: 100%;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+}
+
+@media (max-width: 1100px) {
+  .inventar.modern .tasche-innen {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+  }
+
+  .inventar.modern .raster {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 760px) {
+  .inventar.modern .raster {
+    max-height: calc(100vh - 19rem);
+  }
+
+  .inventar.modern .raster .feld .bild .symbol {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+}
+
+/* Orts- und Questmeldung in der Mitte: bleibt rechts von der Questliste und bricht lieber um */
+.ortsname {
+  box-sizing: border-box;
+  padding-inline: calc(min(20rem, 28vw - 2rem) + 2.8rem);
+  font-size: clamp(1.4rem, 3vw, 2.6rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Speicherfenster: Karte für den automatisch gespeicherten Stand über Platz 1 */
+.speicherliste .spielkarte.auto {
+  border-color: rgb(127 189 240 / 0.45);
+  background: linear-gradient(90deg, rgb(127 189 240 / 0.1), transparent 60%), rgb(14 12 10 / 0.6);
+}
+
+.speicherliste .spielkarte.auto .kartennummer {
+  border-color: rgb(127 189 240 / 0.5);
+  color: #9fd0f8;
+}
+
+.speicherliste .spielkarte.auto .kartennummer .zeichen {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.speicherliste .spielkarte.auto .kartenkapitel {
+  color: #9fd0f8;
+}
+
+.speicherliste .spielkarte.auto.leer strong {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.speicherliste .autostatus {
+  margin-left: 0.45rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+.speicherliste .autostatus.an {
+  background: rgb(76 175 80 / 0.18);
+  color: #8fd88a;
+}
+
+.speicherliste .autostatus.aus {
+  background: rgb(255 90 79 / 0.18);
+  color: #ff8a80;
+}
+
+.speicherliste .autohinweis {
+  max-width: 9rem;
+  color: rgb(230 235 242 / 0.65);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+/* Optionen, Reiter Spiel: eine Kartenreihe über die ganze Breite */
+.optionen .einstellungen.ablauf {
+  grid-template-columns: 1fr;
+}
+
+/* Helligkeit: Zahlen -5 bis +5 unter der Spur */
+.optionen .regler .skala {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  margin-top: 0.15rem;
+  color: rgb(230 235 242 / 0.45);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.optionen .regler .skala span {
+  width: 1.6rem;
+  text-align: center;
+}
+
+.optionen .regler .skala span.an {
+  color: #ffb570;
+  font-weight: 700;
+}
+
+/* Lorian-Fenster: Kopf- und Fußzeile so breit wie das Inventar darunter.
+   Links über „Angelegt“: Dein Weg. Rechts über dem großen Fenster: Fähigkeitspunkte, darunter Spielzeit.
+   Unten rechts unter dem Fenster: Stufe. Schrift in diesen Kästen etwas größer. */
+.schleier.koennen .kopfzeile,
+.schleier.koennen .fusszeile {
+  width: min(84.2rem, 100%);
+}
+
+.schleier.koennen .kopfzeile {
+  align-items: end;
+}
+
+.schleier.koennen .fusszeile {
+  align-items: start;
+}
+
+.schleier.koennen .wegkasten,
+.schleier.koennen .kopfrechts,
+.schleier.koennen .stufenkasten {
+  width: clamp(14rem, 21vw, 20rem);
+}
+
+.schleier.koennen .wegkasten small {
+  font-size: 0.85rem;
+}
+
+.schleier.koennen .wegkasten b {
+  font-size: 1.25rem;
+}
+
+.schleier.koennen .weglegende {
+  font-size: 0.8rem;
+}
+
+.schleier.koennen .kopfrechts .punktekasten small {
+  font-size: 0.88rem;
+}
+
+.schleier.koennen .kopfrechts .punktekasten b {
+  font-size: 2rem;
+}
+
+.schleier.koennen .spielzeitkasten small {
+  font-size: 0.86rem;
+}
+
+.schleier.koennen .spielzeitkasten b {
+  font-size: 1.2rem;
+}
+
+.schleier.koennen .spielzeitkasten svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.schleier.koennen .stufenkasten b {
+  font-size: 1.35rem;
+}
+
+.schleier.koennen .stufenkasten small {
+  font-size: 0.9rem;
+}
+
+.schleier.koennen .stufenkasten .leiste {
+  width: 100%;
+  height: 0.65rem;
+}
+
+.schleier.koennen .kopfrechts .punktekasten {
+  justify-self: stretch;
+  width: auto;
+}
+
+/* Reiter mit etwas Abstand unter dem Titel */
+.schleier.koennen > .reiter {
+  margin-top: 1.1rem;
+}
+
+/* Titel allein oben; darunter eine Reihe direkt über dem Inhalt: Dein Weg, Reiter, Fähigkeitspunkte mit Spielzeit */
+.schleier.koennen .kopfzeile {
+  display: flex;
+  justify-content: center;
+}
+
+.schleier.koennen .reiterzeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  width: min(84.2rem, 100%);
+  margin-top: 0.4rem;
+  margin-bottom: -0.3rem;
+}
+
+.schleier.koennen .reiterzeile .wegkasten {
+  justify-self: start;
+}
+
+.schleier.koennen .reiterzeile .kopfrechts {
+  justify-self: end;
+}
+
+.schleier.koennen .reiterzeile .reiter {
+  align-self: end;
+}
+
+@media (max-width: 1100px) {
+  .schleier.koennen .reiterzeile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .schleier.koennen .reiterzeile .reiter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+}
+
+/* "Dein Weg" genau so breit wie die Spalte "Angelegt" darunter; Reiter etwas höher */
+.schleier.koennen .reiterzeile .wegkasten {
+  width: 21rem;
+  box-sizing: border-box;
+}
+
+.schleier.koennen .reiterzeile .reiter {
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .schleier.koennen .reiterzeile .wegkasten {
+    width: 18.5rem;
+  }
+
+  .schleier.koennen .reiterzeile .reiter {
+    margin-bottom: 0;
+  }
+}
+
+/* Reiter größer und in der Reihe senkrecht mittig (weiter oben) */
+.schleier.koennen .reiterzeile {
+  align-items: center;
+}
+
+.schleier.koennen .reiterzeile .reiter {
+  align-self: center;
+  margin-bottom: 0;
+}
+
+.schleier.koennen .reiterzeile .reiter button {
+  font-size: 1.3rem;
+  padding: 0.75rem 1.7rem;
+}
+
+@media (max-height: 760px) {
+  .schleier.koennen .reiterzeile .reiter button {
+    font-size: 1.15rem;
+    padding: 0.55rem 1.3rem;
+  }
+}
+
+/* "Fähigkeitspunkte frei" in einer Zeile, etwas größer */
+.schleier.koennen .kopfrechts .punktekasten {
+  align-items: center;
+}
+
+.schleier.koennen .kopfrechts .punktekasten small:first-child {
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.schleier.koennen .kopfrechts .punktekasten small:first-child {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.schleier.koennen .spieluhr {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Münzen unten rechts im Kasten, größer */
+.inventar.modern .geld {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.inventar.modern .geld .muenzchip {
+  margin-left: auto;
+  gap: 0.55rem;
+  padding: 0.35rem 1.1rem 0.35rem 0.5rem;
+  font-size: 1.15rem;
+}
+
+.inventar.modern .geld .muenzchip i {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.inventar.modern .geld .muenzchip b {
+  font-size: 1.35rem;
+}
+
+/* Stufe im Inventar: unten rechts im Kasten neben den Münzen */
+.schleier.koennen .inventar .geld .stufenkasten {
+  width: 15rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 10px;
+  gap: 0.2rem;
+}
+
+.schleier.koennen .inventar .geld .stufenkasten b {
+  font-size: 1.1rem;
+}
+
+.schleier.koennen .inventar .geld .stufenkasten .leiste {
+  width: 100%;
+  height: 0.45rem;
+}
+
+.inventar.modern .geld {
+  flex-wrap: nowrap;
+}
+
+.inventar.modern .geld .tasten {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.inventar.modern .geld .muenzchip {
+  flex: none;
+}
+
+/* Namen in den Feldern größer und ganz ausgeschrieben (bis zu zwei Zeilen) */
+.inventar.modern .feld .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 2.3em;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  white-space: normal;
+  text-overflow: clip;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  text-align: center;
+  align-content: center;
+}
+
+.inventar.modern .raster .feld {
+  aspect-ratio: 1 / 1.15;
+}
+
+/* Gesamte Spielzeit: Uhr läuft rechts neben der Beschriftung, in einer Zeile wie die Fähigkeitspunkte */
+.schleier.koennen .kopfrechts .spielzeitkasten {
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto;
+  align-items: center;
+}
+
+.schleier.koennen .kopfrechts .spielzeitkasten svg,
+.schleier.koennen .kopfrechts .spielzeitkasten small,
+.schleier.koennen .kopfrechts .spielzeitkasten b {
+  grid-row: 1;
+  align-self: center;
+}
+
+.schleier.koennen .kopfrechts .spielzeitkasten svg { grid-column: 1; }
+.schleier.koennen .kopfrechts .spielzeitkasten small { grid-column: 2; }
+
+.schleier.koennen .kopfrechts .spielzeitkasten b {
+  grid-column: 3;
+  justify-self: end;
+  font-size: 1.5rem;
+}
+
+/* Fähigkeitspunkte: Stern links, Beschriftung, Zahl rechts – alles in einer Zeile */
+.schleier.koennen .kopfrechts .punktekasten {
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto;
+  column-gap: 0.6rem;
+}
+
+.schleier.koennen .kopfrechts .punktekasten svg {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: #ffb570;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.schleier.koennen .kopfrechts .punktekasten.frei svg {
+  fill: rgb(255 181 112 / 0.35);
+}
+
+.schleier.koennen .kopfrechts .punktekasten small:first-of-type {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.schleier.koennen .kopfrechts .punktekasten b {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+}
+
+/* Tastenhinweise als kleine Kärtchen */
+.inventar.modern .geld .tasten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 1;
+}
+
+.inventar.modern .geld .taste {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(244 237 226 / 0.8);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.inventar.modern .geld .taste kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border: 1px solid rgb(255 181 112 / 0.5);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgb(255 181 112 / 0.18), rgb(255 181 112 / 0.06));
+  color: #ffb570;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Fächerleiste: gleich breite Kacheln mit Symbol im Kreis, Zahl als Abzeichen, aktive mit Leuchtkante */
+.inventar.modern .faecher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.4rem;
+  border: 1px solid rgb(255 181 112 / 0.12);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.2));
+}
+
+.inventar.modern .faecher button {
+  --farbe: #ffb570;
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: max-content;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 0.98rem;
+  white-space: nowrap;
+}
+
+.inventar.modern .faecher button.fach-alle {
+  --farbe: #e9dcc6;
+}
+
+.inventar.modern .faecher button .symbol {
+  box-sizing: content-box;
+  width: 0.95rem;
+  height: 0.95rem;
+  padding: 0.3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--farbe) 16%, transparent);
+  color: var(--farbe);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.inventar.modern .faecher button small {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--farbe) 35%, transparent);
+  background: color-mix(in srgb, var(--farbe) 12%, transparent);
+  color: color-mix(in srgb, var(--farbe) 80%, white);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.inventar.modern .faecher button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 18%;
+  bottom: -1px;
+  left: 18%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--farbe);
+  box-shadow: 0 0 8px var(--farbe);
+}
+
+/* Fächerleiste kompakter, damit sie in eine Zeile passt; sonst mittig umbrechen statt strecken */
+.inventar.modern .faecher {
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.inventar.modern .faecher button {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.94rem;
+}
+
+.inventar.modern .faecher button .symbol {
+  padding: 0.22rem;
+}
+
+/* ---------- Felder: Symbol im leuchtenden Medaillon, Name auf eigenem Band ---------- */
+.inventar.modern .raster .feld {
+  grid-template-rows: 1fr auto;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--farbe) 22%, rgb(255 255 255 / 0.06));
+  border-radius: 12px;
+  background:
+    radial-gradient(70% 55% at 50% 38%, color-mix(in srgb, var(--farbe) 20%, transparent), transparent 80%),
+    linear-gradient(180deg, rgb(46 38 30 / 0.9), rgb(20 16 12 / 0.95));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+.inventar.modern .raster .feld .bild {
+  padding-top: 0.35rem;
+}
+
+.inventar.modern .raster .feld .bild .symbol {
+  box-sizing: content-box;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--farbe) 30%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--farbe) 22%, transparent), rgb(0 0 0 / 0.35) 80%);
+}
+
+.inventar.modern .feld .name {
+  width: 100%;
+  max-width: none;
+  padding: 0.3rem 0.3rem 0.35rem;
+  border-top: 1px solid color-mix(in srgb, var(--farbe) 18%, transparent);
+  background: rgb(0 0 0 / 0.32);
+  color: #efe6d6;
+}
+
+.inventar.modern .raster .feld.gewaehlt {
+  border-color: var(--farbe);
+  box-shadow: 0 0 0 1px var(--farbe), 0 0 16px color-mix(in srgb, var(--farbe) 45%, transparent);
+}
+
+.inventar.modern .raster .feld.gewaehlt .name {
+  background: color-mix(in srgb, var(--farbe) 22%, rgb(0 0 0 / 0.4));
+}
+
+.inventar.modern .feld b.anzahl {
+  border: 1px solid rgb(255 215 106 / 0.45);
+  background: linear-gradient(180deg, #3a2c16, #1c140a);
+  color: #ffd76a;
+}
+
+.inventar.modern .raster li.frei {
+  border: 1px solid rgb(255 255 255 / 0.04);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.025), transparent 60%),
+    rgb(0 0 0 / 0.18);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+/* ---------- Beschreibung: Kopf mit Farbband, Text lesbarer, Wirkungen als Liste mit Haken ---------- */
+.inventar.modern .beschreibung {
+  align-self: start;
+  border-color: color-mix(in srgb, var(--farbe) 40%, rgb(255 255 255 / 0.08));
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.inventar.modern .beschreibung .kopf {
+  border-top: 3px solid var(--farbe);
+}
+
+.inventar.modern .beschreibung h4 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.inventar.modern .beschreibung > p {
+  color: rgb(244 237 226 / 0.9);
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.inventar.modern .wirkung li {
+  position: relative;
+  padding: 0.35rem 0.6rem 0.35rem 1.7rem;
+  border: 1px solid rgb(111 191 106 / 0.25);
+  border-radius: 8px;
+  background: rgb(111 191 106 / 0.08);
+  color: #a6e0a1;
+  font-size: 0.88rem;
+}
+
+.inventar.modern .wirkung li::before {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 0.55rem;
+  color: #6fbf6a;
+  font-weight: 700;
+  transform: translateY(-50%);
+}
+
+/* Namensband überall gleich hoch (Platz für zwei Zeilen), Text darin mittig */
+.inventar.modern .feld .name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  height: 2.3em;
+  min-height: 0;
+  -webkit-line-clamp: unset;
+}
+
+.inventar.modern .feld .name > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Keine Bindestriche in den Feldnamen */
+.inventar.modern .feld .name,
+.inventar.modern .feld .name > span {
+  hyphens: manual;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Unterlängen (g, p, j) nicht abschneiden: mehr Zeilenhöhe, Band entsprechend höher */
+.inventar.modern .feld .name {
+  height: 2.6em;
+  line-height: 1.3;
+}
+
+.inventar.modern .feld .name > span {
+  line-height: 1.3;
+  padding-bottom: 0.08em;
+}
+
+/* Ziehen und Ablegen im Inventar */
+.inventar.modern .raster .feld[draggable='true'] {
+  cursor: grab;
+}
+
+.inventar.modern .raster .feld[draggable='true']:active {
+  cursor: grabbing;
+}
+
+.inventar.modern .raster li.ziel {
+  border-radius: 12px;
+  outline: 2px dashed rgb(255 181 112 / 0.85);
+  outline-offset: 2px;
+  background-color: rgb(255 181 112 / 0.08);
+}
+
+.inventar.modern .plaetze li.ziel {
+  border-radius: 10px;
+  outline: 2px dashed rgb(143 216 138 / 0.85);
+  outline-offset: 2px;
+}
+
+.inventar.modern .geld .taste.ziehen {
+  padding-left: 0.75rem;
+  opacity: 0.7;
+}
+
+/* Gegenstände farblich nach Art: Symbol, Medaillon und Unterkante in der Fachfarbe
+   (Nahkampfwaffen rot, Bögen gold, Pfeile blau, Tränke rot, Nahrung braun …) */
+.inventar.modern .fach-waffen { --farbe: #ef6f5c; }
+.inventar.modern .fach-boegen { --farbe: #f2c14e; }
+
+.inventar.modern .raster .feld .bild .symbol,
+.inventar.modern .plaetze .feld .symbol,
+.inventar.modern .beschreibung .gross .symbol {
+  color: color-mix(in srgb, var(--farbe) 85%, white);
+}
+
+.inventar.modern .raster .feld .bild .symbol {
+  border-color: color-mix(in srgb, var(--farbe) 55%, transparent);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--farbe) 32%, transparent), rgb(0 0 0 / 0.4) 80%);
+}
+
+.inventar.modern .raster .feld {
+  border-color: color-mix(in srgb, var(--farbe) 35%, rgb(255 255 255 / 0.05));
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--farbe) 70%, transparent), 0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+.inventar.modern .plaetze .feld:not(.leer) {
+  border-color: color-mix(in srgb, var(--farbe) 55%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--farbe) 20%, transparent), rgb(0 0 0 / 0.3) 80%);
+}
+
+/* Lorian-Fenster nutzt die ganze Bildschirmbreite */
+.schleier.koennen {
+  align-items: stretch;
+  padding-inline: 2rem;
+}
+
+.schleier.koennen > * {
+  box-sizing: border-box;
+}
+
+.schleier.koennen .kopfzeile,
+.schleier.koennen .reiterzeile,
+.schleier.koennen .fusszeile,
+.schleier.koennen > .baeume,
+.schleier.koennen > .tafeln,
+.schleier.koennen > .inventar {
+  width: 100%;
+  max-width: none;
+}
+
+.schleier.koennen > .tafeln.zwei {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.schleier.koennen > .baeume {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.schleier.koennen > .inventar {
+  grid-template-columns: 21rem minmax(0, 1fr);
+  justify-content: stretch;
+}
+
+.schleier.koennen .tafeln .gruppen,
+.schleier.koennen .tafeln .seiten {
+  justify-self: center;
+}
+
+@media (max-width: 1100px) {
+  .schleier.koennen {
+    padding-inline: 1rem;
+  }
+
+  .schleier.koennen > .inventar {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .schleier.koennen > .baeume {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Felder bei voller Breite flacher, damit drei Reihen ohne Scrollen passen */
+.schleier.koennen .inventar.modern .raster .feld {
+  aspect-ratio: 1 / 1;
+}
+
+.schleier.koennen .inventar.modern .raster {
+  max-height: none;
+}
+
+/* Feste Aufteilung statt Seitenverhältnis: Symbolbereich oben, Namensband unten – nichts überlappt */
+.schleier.koennen .inventar.modern .raster .feld {
+  aspect-ratio: auto;
+  grid-template-rows: 4.4rem auto;
+}
+
+/* Leere Felder so hoch wie belegte: Symbolbereich + Namensband (2,6 × 0,82rem + Polster + Rahmen) */
+.schleier.koennen .inventar.modern .raster li.frei {
+  min-height: calc(4.4rem + 2.132rem + 0.65rem + 3px);
+}
+
+/* Texte im Lorian-Fenster allgemein größer (gilt auch in schmaleren Fenstern) */
+.schleier.koennen .karten strong,
+.schleier.koennen .baum strong {
+  font-size: 1.15rem;
+}
+
+.schleier.koennen .karten small,
+.schleier.koennen .baum small {
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.schleier.koennen .baum h3 {
+  font-size: 1.4rem;
+}
+
+.schleier.koennen .herausforderungen li .gruppe {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+.schleier.koennen .herausforderungen .zahl,
+.schleier.koennen .herausforderungen .lohn {
+  font-size: 0.95rem;
+}
+
+.schleier.koennen .gruppen button {
+  font-size: 1.15rem;
+}
+
+.schleier.koennen .gruppen button small {
+  font-size: 0.95rem;
+}
+
+.schleier.koennen .seiten span {
+  font-size: 1.05rem;
+}
+
+.schleier.koennen .weglegende {
+  font-size: 0.88rem;
+}
+
+.schleier.koennen .wegkasten b {
+  font-size: 1.4rem;
+}
+
+.schleier.koennen .inventar .kennwerte dt,
+.schleier.koennen .inventar .kennwerte dd,
+.schleier.koennen .inventar .plaetze span {
+  font-size: 0.98rem;
+}
+
+.schleier.koennen .inventar .plaetze small {
+  font-size: 0.78rem;
+}
+
+.schleier.koennen .inventar.modern .feld .name {
+  font-size: 0.9rem;
+}
+
+.schleier.koennen .inventar.modern .raster li.frei {
+  min-height: calc(4.4rem + 2.34rem + 0.65rem + 3px);
+}
+
+.schleier.koennen .stufenkasten b {
+  font-size: 1.3rem;
+}
+
+.schleier.koennen .stufenkasten small {
+  font-size: 0.88rem;
+}
+
+/* Bis 1350px Breite: Reiter in eigener Zeile unter "Dein Weg" und den Kästchen rechts, damit nichts überlappt */
+@media (max-width: 1350px) {
+  .schleier.koennen .reiterzeile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .schleier.koennen .reiterzeile .reiter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+
+  .schleier.koennen .gruppen button {
+    font-size: 1.02rem;
+    padding-inline: 0.8rem;
+  }
+}
+
+/* "Dein Weg" ganz oben links, Fähigkeitspunkte und Spielzeit ganz oben rechts in den Ecken;
+   die Reiter stehen allein mittig unter dem Titel. */
+.schleier.koennen .reiterzeile {
+  display: flex;
+  justify-content: center;
+}
+
+.schleier.koennen .reiterzeile .wegkasten,
+.schleier.koennen .reiterzeile .kopfrechts {
+  position: absolute;
+  top: 1rem;
+  z-index: 1;
+  width: clamp(15rem, 20vw, 21rem);
+}
+
+.schleier.koennen .reiterzeile .wegkasten {
+  left: 2rem;
+}
+
+.schleier.koennen .reiterzeile .kopfrechts {
+  right: 2rem;
+}
+
+@media (max-width: 1100px) {
+  .schleier.koennen .reiterzeile .wegkasten { left: 1rem; }
+  .schleier.koennen .reiterzeile .kopfrechts { right: 1rem; }
+}
+
+/* Stufe oben rechts unter der Gesamten Spielzeit, so breit wie die beiden Kästchen darüber */
+.schleier.koennen .kopfrechts .stufenkasten {
+  justify-self: stretch;
+  width: auto;
+  padding: 0.35rem 0.9rem 0.4rem;
+  border-radius: 9px;
+  gap: 0.2rem;
+}
+
+.schleier.koennen .kopfrechts .stufenkasten .leiste {
+  width: 100%;
+}
+
+/* Felder dürfen schmaler werden als ihr Inhalt; kein waagerechtes Scrollen im Raster */
+.schleier.koennen .inventar.modern .raster {
+  overflow-x: hidden;
+}
+
+.schleier.koennen .inventar.modern .raster > li,
+.schleier.koennen .inventar.modern .raster .feld {
+  min-width: 0;
+}
+
+.schleier.koennen .reiterzeile {
+  align-items: flex-start;
+}
+
+@media (max-width: 1350px) {
+  .schleier.koennen .kopfzeile h2 {
+    font-size: clamp(2rem, 3.6vw, 3rem);
+  }
+}
+
+/* Herausforderungen: Kästchen kompakter (Schrift bleibt gleich groß) */
+.schleier.koennen .karten.herausforderungen {
+  justify-self: center;
+  width: min(100%, 92rem);
+  gap: 0.5rem 0.6rem;
+}
+
+.schleier.koennen .karten.herausforderungen.fuenf {
+  width: min(100%, 78rem);
+}
+
+.schleier.koennen .karten.herausforderungen li {
+  gap: 0.15rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+}
+
+.schleier.koennen .karten.herausforderungen .fortschritt {
+  margin-top: 0.15rem;
+}
+
+.schleier.koennen .karten.herausforderungen .fuss {
+  margin-top: 0.15rem;
+}
+
+/* Alle Karten im Speicherfenster gleich hoch: Autospeichern, belegte und leere Plätze */
+.speicherliste .spielkarte {
+  box-sizing: border-box;
+  min-height: 7.55rem;
+}
+
+/* Speichern und Laden: nie scrollen (das Fenster wird bei Bedarf kleiner gezeichnet) */
+.schleier.speicherschleier {
+  overflow: hidden;
+}
+
+/* Gleiche Spaltenbreiten in allen Karten, damit Autospeichern und Plätze genau übereinander stehen */
+.speicherliste .kartenknoepfe {
+  box-sizing: border-box;
+  width: 10.2rem;
+}
+
+.speicherliste .kartenknoepfe .kartenknopf {
+  width: 100%;
+}
+
+.speicherliste .autohinweis {
+  display: block;
+  text-align: center;
+}
+
+.speicherliste .spielkarte .kartenwerte {
+  box-sizing: border-box;
+  width: 11.6rem;
+}
+
+/* Stufe, Spielzeit und Datum: Inhalt mittig im Kästchen, mit Luft an beiden Rändern */
+.speicherliste .spielkarte .kartenwerte {
+  width: 12.6rem;
+}
+
+.speicherliste .spielkarte .kartenwerte em {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding-inline: 0.6rem;
+  white-space: nowrap;
+}
+
+/* Doch linksbündig, mit gleichem Abstand zum linken Rand in allen Kästchen */
+.speicherliste .spielkarte .kartenwerte em {
+  justify-content: flex-start;
+  padding-inline: 0.7rem 0.6rem;
+}
+
+/* Hinweis unter den Plätzen etwas größer */
+.speicherfenster .speicherhinweis {
+  font-size: 1.02rem;
+  opacity: 0.9;
+}
+
+.speicherfenster .speicherhinweis {
+  max-width: none;
+  white-space: nowrap;
+}
+
+/* Pausenmenü, Steuerung: Schrift, Tasten und Maussymbole größer, die Kästen bleiben gleich groß */
+.fenster.pause .steuerung {
+  --tasten: 8.4rem;
+  --zeile: 2.35rem;
+}
+
+.fenster.pause .steuergruppe h4 {
+  font-size: 1rem;
+}
+
+.fenster.pause .steuergruppe h4 span {
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 0.95rem;
+}
+
+.fenster.pause .steuergruppe dd {
+  font-size: 1.06rem;
+  line-height: 1.25;
+}
+
+.fenster.pause .steuergruppe dd small {
+  font-size: 0.84rem;
+}
+
+.fenster.pause .steuergruppe kbd {
+  min-width: 1.85rem;
+  height: 1.85rem;
+  font-size: 0.9rem;
+}
+
+.fenster.pause .steuergruppe .maus svg {
+  width: 1.15rem;
+  height: 1.55rem;
+}
+
+.fenster.pause .steuergruppe .halten,
+.fenster.pause .steuergruppe .folge em {
+  font-size: 0.88rem;
+}
+
+@media (max-width: 1150px) {
+  .fenster.pause .steuerung {
+    --tasten: 7.2rem;
+  }
+
+  .fenster.pause .steuergruppe dd {
+    font-size: 0.95rem;
+  }
+
+  .fenster.pause .steuergruppe kbd {
+    min-width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-height: 680px) {
+  .fenster.pause .steuerung {
+    --zeile: 1.8rem;
+  }
+}
+
+/* Etwas zurückgenommen: Textspalte breit genug, damit nichts umbricht und das Menü nicht scrollt */
+.fenster.pause .steuerung {
+  --tasten: 7.2rem;
+  --zeile: 2.1rem;
+}
+
+.fenster.pause .steuergruppe dd {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.fenster.pause .steuergruppe dd small {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.fenster.pause .steuergruppe kbd {
+  min-width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.86rem;
+}
+
+.fenster.pause .steuergruppe .maus svg {
+  width: 1.05rem;
+  height: 1.45rem;
+}
+
+.fenster.pause .steuergruppe .halten,
+.fenster.pause .steuergruppe .folge em {
+  font-size: 0.82rem;
+}
+
+.fenster.pause .steuergruppe h4 {
+  font-size: 0.95rem;
+}
+
+.fenster.pause .steuerung {
+  --tasten: 8.3rem;
+}
+
+.fenster.pause .steuergruppe kbd {
+  min-width: 1.65rem;
+  height: 1.65rem;
+}
+
+.fenster.pause .steuergruppe .halten,
+.fenster.pause .steuergruppe .folge em {
+  font-size: 0.78rem;
+}
+
+.fenster.pause .steuergruppe dl {
+  column-gap: 0.7rem;
+}
+
+/* Pausenmenü: nie scrollen (wird bei Bedarf kleiner gezeichnet) */
+.schleier.eingepasst {
+  overflow: hidden;
+}
+
+/* FPS-Anzeige: eigenes Kästchen links neben "Uhrzeit im Spiel" (Optionen → Spiel → FPS anzeigen) */
+.infospalte.mitfps {
+  grid-template-columns: repeat(3, 8.6rem);
+}
+
+.infospalte.mitfps > .fps { grid-column: 1; grid-row: 1; }
+.infospalte.mitfps > .tageszeit { grid-column: 2; grid-row: 1; }
+.infospalte.mitfps > .geldbeutel { grid-column: 3; grid-row: 1; }
+.infospalte.mitfps > :nth-child(n + 4):not(.spielzeit) { grid-column: 2; grid-row: 2; }
+.infospalte.mitfps > .spielzeit { grid-column: 3; grid-row: 2; }
+
+.fps {
+  box-sizing: border-box;
+  width: 8.6rem;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgb(200 200 210 / 0.45);
+  background: rgb(10 8 6 / 0.72);
+  color: #e6ebf2;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.fps small {
+  display: block;
+  margin-bottom: 0.05rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  opacity: 0.8;
+}
+
+.fps.gut { border-color: rgb(111 191 106 / 0.6); color: #8fd88a; }
+.fps.mittel { border-color: rgb(242 193 78 / 0.6); color: #f2c14e; }
+.fps.schwach { border-color: rgb(239 111 92 / 0.6); color: #ef6f5c; }
+
+/* Der Kompass macht dem zusätzlichen Kästchen Platz */
+:root:has(.infospalte.mitfps) .kompass {
+  --rechts: calc(3.3rem + 26.8rem * var(--hud-info, 1) + 12.5rem * var(--hud-minimap, 1));
+}
+
+/* FPS-Kästchen in Orange */
+.fps,
+.fps.gut,
+.fps.mittel,
+.fps.schwach {
+  border-color: rgb(255 160 70 / 0.6);
+  color: #ffa046;
+}
+
+/* "31 Münzen" genauso groß und genauso kräftig wie die Aktuelle Spielzeit */
+.geldbeutel span,
+.geldbeutel b {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.infospalte > .geldbeutel,
+.infospalte > .spielzeit,
+.infospalte > .tageszeit,
+.infospalte > .fps {
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+/* Meldungen unten rechts: nie abgeschnitten, lange Texte brechen um, jeder Satz in eigener Zeile */
+.meldungen {
+  max-width: min(36rem, 45vw);
+}
+
+.meldungen p {
+  margin: 0.25rem 0 0;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+}
+
+.meldungen p span {
+  display: block;
+}
+
+/* "VSYNC" als kleines Abzeichen neben der Zahl, damit alles im Kästchen bleibt */
+.fps {
+  overflow: hidden;
+}
+
+.fps .vsync {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border: 1px solid rgb(255 160 70 / 0.55);
+  border-radius: 4px;
+  font-size: 0.58rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  vertical-align: 0.2em;
+}
+
+/* ---------- Stufenaufstieg: „Stufe X erreicht!“ in goldener, animierter Schrift ---------- */
+.aufstieg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 30;
+  animation: aufstieg-ganz 4.5s ease forwards;
+}
+.aufstieg p {
+  position: relative;
+  margin: 0;
+  margin-top: -18vh;
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 6.5vw, 5.6rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  background: linear-gradient(100deg, #8a5a12 0%, #e8b23a 22%, #fff4c2 42%, #f6c64e 55%, #a8701a 75%, #f3cf6a 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.15rem 0 #4a2c06) drop-shadow(0 0 1.4rem rgba(255, 190, 70, 0.55));
+  animation: aufstieg-schrift 4.5s cubic-bezier(0.2, 0.9, 0.25, 1) forwards, aufstieg-glanz 2.2s linear infinite;
+}
+.aufstieg .strahlen {
+  position: absolute;
+  top: 32vh;
+  left: 50%;
+  width: min(70vw, 52rem);
+  height: 12rem;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(255, 205, 90, 0.42) 0%, rgba(255, 170, 40, 0.14) 40%, transparent 70%);
+  animation: aufstieg-strahlen 4.5s ease-out forwards;
+}
+@keyframes aufstieg-ganz {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes aufstieg-schrift {
+  0% { opacity: 0; transform: scale(0.4) translateY(1.5rem); letter-spacing: 0.4em; }
+  14% { opacity: 1; transform: scale(1.12); letter-spacing: 0.08em; }
+  22% { opacity: 1; transform: scale(1); letter-spacing: 0.06em; }
+  80% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 0; transform: scale(1.08) translateY(-1rem); }
+}
+@keyframes aufstieg-glanz {
+  0% { background-position: 100% 0; }
+  100% { background-position: -150% 0; }
+}
+@keyframes aufstieg-strahlen {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aufstieg p { animation: aufstieg-ganz 4.5s ease forwards; }
+  .aufstieg .strahlen { animation: none; opacity: 0.6; }
+}
+
+/* ---------- Fähigkeiten: Bäume mit Wappen, Karten mit Symbol, Pfadlinie und klaren Zuständen ---------- */
+.schleier.koennen .baeume {
+  gap: 0.75rem 1.3rem;
+}
+.schleier.koennen .baum h3 {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.15rem;
+  padding: 0.2rem 0 0.7rem;
+  border-bottom: 0;
+}
+.schleier.koennen .baum h3 .wappen {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 1px solid color-mix(in srgb, var(--farbe) 70%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--farbe) 32%, transparent), rgb(14 11 8 / 0.9) 70%);
+  box-shadow: 0 0 0.9rem color-mix(in srgb, var(--farbe) 25%, transparent), inset 0 0 0.5rem rgb(0 0 0 / 0.5);
+  color: var(--farbe);
+}
+.schleier.koennen .baum h3 .wappen svg { width: 1.6rem; height: 1.6rem; }
+.schleier.koennen .baum h3 .titel { min-width: 0; line-height: 1.15; }
+.schleier.koennen .baum h3 .titel small { margin-top: 0.15rem; font-size: 0.92rem; }
+.schleier.koennen .baum h3 .stand {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--farbe) 45%, transparent);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  color: #d9d2c4;
+  font-size: 0.9rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.schleier.koennen .baum h3 .stand b { color: var(--farbe); font-weight: 700; }
+.schleier.koennen .baum h3 .balken {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--farbe) calc(var(--anteil) * 100%), color-mix(in srgb, var(--farbe) 25%, transparent) calc(var(--anteil) * 100%));
+}
+
+.schleier.koennen .baum li {
+  position: relative;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 0.8rem;
+  row-gap: 0.45rem;
+  padding: 0.7rem 0.8rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--farbe) 30%, transparent);
+  border-radius: 0.55rem;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--farbe) 9%, transparent), transparent 55%),
+    rgb(16 13 10 / 0.94);
+  box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 0.35);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+/* Pfadlinie zur vorherigen Fähigkeit */
+.schleier.koennen .baum li + li::before {
+  content: '';
+  position: absolute;
+  left: calc(0.8rem + 1.5rem - 1px);
+  top: calc(-0.75rem - 1px);
+  width: 2px;
+  height: 0.75rem;
+  background: color-mix(in srgb, var(--farbe) 35%, transparent);
+}
+.schleier.koennen .baum li.hat + li::before { background: var(--farbe); }
+
+.schleier.koennen .baum li .symbol {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid color-mix(in srgb, var(--farbe) 40%, transparent);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--farbe) 10%, rgb(10 8 6));
+  color: color-mix(in srgb, var(--farbe) 75%, #fff 0%);
+}
+.schleier.koennen .baum li .symbol svg { width: 1.7rem; height: 1.7rem; }
+.schleier.koennen .baum li .text { display: grid; align-content: start; gap: 0.25rem; min-width: 0; }
+.schleier.koennen .baum li .fuss {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.schleier.koennen .baum .raenge { align-items: center; gap: 0.4rem; }
+.schleier.koennen .baum .raenge i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-width: 1.5px;
+  border-radius: 2px;
+}
+.schleier.koennen .baum .raenge i.an { box-shadow: 0 0 0.45rem color-mix(in srgb, var(--farbe) 70%, transparent); }
+.schleier.koennen .baum .raenge em {
+  margin-left: 0.35rem;
+  color: #a9a196;
+  font-size: 0.85rem;
+  font-style: normal;
+}
+
+.schleier.koennen .baum button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.3);
+  color: #b9b0a3;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.schleier.koennen .baum button svg { width: 0.95rem; height: 0.95rem; flex-shrink: 0; }
+.schleier.koennen .baum button:disabled { opacity: 1; }
+
+/* Gelernt */
+.schleier.koennen .baum li.hat { border-color: color-mix(in srgb, var(--farbe) 65%, transparent); box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 0.35), inset 3px 0 0 var(--farbe); }
+.schleier.koennen .baum li.hat .symbol {
+  border-color: var(--farbe);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--farbe) 38%, transparent), color-mix(in srgb, var(--farbe) 8%, rgb(10 8 6)) 75%);
+  color: #fff7e6;
+  box-shadow: 0 0 0.8rem color-mix(in srgb, var(--farbe) 35%, transparent);
+}
+
+/* Jetzt lernbar: leuchtet sanft, Knopf in der Baumfarbe */
+.schleier.koennen .baum li.kann {
+  border-color: var(--farbe);
+  animation: faehigkeit-lernbar 2.4s ease-in-out infinite;
+}
+.schleier.koennen .baum li.kann:hover { transform: translateY(-2px); }
+.schleier.koennen .baum li.kann button {
+  border-color: var(--farbe);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--farbe) 95%, #fff 5%), color-mix(in srgb, var(--farbe) 70%, #000));
+  color: #1a120a;
+  font-weight: 600;
+  cursor: pointer;
+}
+.schleier.koennen .baum li.kann button:hover { filter: brightness(1.12); }
+@keyframes faehigkeit-lernbar {
+  0%, 100% { box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 0.35), 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0.35rem 0.9rem rgb(0 0 0 / 0.35), 0 0 1rem color-mix(in srgb, var(--farbe) 40%, transparent); }
+}
+
+/* Gemeistert */
+.schleier.koennen .baum li.voll button { border-color: color-mix(in srgb, var(--farbe) 60%, transparent); background: color-mix(in srgb, var(--farbe) 14%, transparent); color: var(--farbe); }
+
+/* Noch gesperrt: Schloss statt Symbol, gedämpft */
+.schleier.koennen .baum li.zu { opacity: 1; filter: saturate(0.35) brightness(0.72); }
+.schleier.koennen .baum li.zu .symbol { color: #8d857a; border-style: dashed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .schleier.koennen .baum li.kann { animation: none; }
+}
+
+/* Fähigkeiten kompakter, damit alle vier Reihen ohne Scrollen passen */
+.schleier.koennen .baeume { gap: 0.55rem 1.2rem; grid-template-rows: auto repeat(4, auto); }
+.schleier.koennen .baum h3 { padding: 0 0 0.55rem; }
+.schleier.koennen .baum h3 .wappen { width: 2.6rem; height: 2.6rem; }
+.schleier.koennen .baum h3 .wappen svg { width: 1.45rem; height: 1.45rem; }
+.schleier.koennen .baum li {
+  grid-template-rows: auto auto;
+  align-content: space-between;
+  row-gap: 0.35rem;
+  padding: 0.55rem 0.75rem 0.5rem;
+}
+.schleier.koennen .baum li + li::before { top: calc(-0.55rem - 1px); height: 0.55rem; left: calc(0.75rem + 1.3rem - 1px); }
+.schleier.koennen .baum li .symbol { width: 2.6rem; height: 2.6rem; }
+.schleier.koennen .baum li .symbol svg { width: 1.5rem; height: 1.5rem; }
+.schleier.koennen .baum li .text { gap: 0.15rem; }
+.schleier.koennen .baum li .fuss { padding-top: 0.35rem; }
+.schleier.koennen .baum button { padding: 0.2rem 0.7rem; }
+
+/* Mehr Abstand zwischen den Reitern (Fähigkeiten …) und den Bäumen */
+.schleier.koennen > .baeume { margin-top: 1.4rem; }
+
+/* Überschriften „Hauptaufgaben“ / „Nebenaufgaben“ etwas größer */
+.aufgaben h3,
+.aufgaben.eng h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+}
+@media (max-height: 680px) {
+  .aufgaben h3,
+  .aufgaben.eng h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+}
+
+/* Mehr Luft zwischen den einzelnen Aufgaben */
+.aufgaben li + li { margin-top: 0.75rem; }
+.aufgaben.eng li + li { margin-top: 0.45rem; }
+.aufgaben section + section { margin-top: 1rem; }
+@media (max-height: 680px) {
+  .aufgaben li + li { margin-top: 0.4rem; }
+  .aufgaben.eng li + li { margin-top: 0.3rem; }
 }

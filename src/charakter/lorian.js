@@ -27,7 +27,6 @@ export const LORIAN = {
 // drehung der Figur (0 = von vorn), Höhe des Blickpunkts und Abstand der Kamera.
 export const START_AUSRUESTUNG = [
   { id: 'langbogen', typ: 'bogen', name: 'Einfacher Langbogen', anzahl: 1, ansicht: { drehung: 0.35, hoehe: 1.05, abstand: 2.7 } },
-  { id: 'jagdbogen', typ: 'bogen', name: 'Jagdbogen', anzahl: 1, ansicht: { drehung: 0.35, hoehe: 1.05, abstand: 2.7 } },
   { id: 'holzpfeil', typ: 'pfeil', name: 'Holzpfeile', anzahl: 20, ansicht: { drehung: 2.7, hoehe: 1.5, abstand: 1.7 } },
   { id: 'jagddolch', typ: 'dolch', name: 'Einfacher Jagddolch', anzahl: 1, ansicht: { drehung: 1.25, hoehe: 0.9, abstand: 1.5 } },
   { id: 'lederruestung', typ: 'ruestung', name: 'Alte Lederrüstung', anzahl: 1, ansicht: { drehung: -0.35, hoehe: 1.28, abstand: 1.9 } },

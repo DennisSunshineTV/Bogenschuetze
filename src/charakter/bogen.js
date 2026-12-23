@@ -3,7 +3,7 @@ import { AUSRUESTUNG } from './ausruestung.js'
 // Das Bogenschießen in Zahlen. Alles sind Faktoren auf einen gewöhnlichen Bogen, siehe GRUND.
 
 /** Gewöhnlicher Bogen: Spannzeit in Sekunden, Pfeiltempo in m/s, Schaden, Dauer des Nachlegens und des Ladens der Armbrust. */
-export const GRUND = { spannzeit: 0.85, tempo: 58, schaden: 48, nachlegen: 0.5, laden: 2.2 }
+export const GRUND = { spannzeit: 1.8, tempo: 58, schaden: 48, nachlegen: 0.5, laden: 2.2 }
 /** Erdanziehung in m/s², wie in Wirklichkeit. */
 export const ERDE = 9.81
 export const KOPFTREFFER = 3.2
@@ -39,8 +39,8 @@ export const PFEILE = {
 export const PFEILARTEN = Object.keys(PFEILE).filter((k) => k !== 'bolzen')
 /** Was gerade verschossen wird. */
 export const munition = (s) => (AUSRUESTUNG[s.bogen]?.bauart === 'armbrust' ? 'bolzen' : s.pfeilart)
-/** Was in jedem Köcher steckt, der die besonderen Pfeile noch nicht kennt. */
-export const ERSTE_PFEILE = { schwerpfeile: 5, durchpfeile: 4, brandpfeile: 4, giftpfeile: 3, seilpfeile: 2, sternpfeile: 1 }
+/** Besondere Pfeile zu Beginn: keine. Lorian startet nur mit 20 Holzpfeilen, alles andere findet, kauft oder baut er im Spiel. */
+export const ERSTE_PFEILE = { schwerpfeile: 0, durchpfeile: 0, brandpfeile: 0, giftpfeile: 0, seilpfeile: 0, sternpfeile: 0 }
 
 /** Pfeile am Lagerfeuer: Holzpfeile aus Holz und Federn, besondere Pfeile meist aus Holzpfeilen. aus: verbrauchter Vorrat. */
 export const REZEPTE = [
@@ -54,7 +54,8 @@ export const REZEPTE = [
 ]
 
 /** Alle Bögen, die Lorian besitzt. Jagdbogen und einfachen Langbogen hat er von Anfang an. */
-export const boegenVon = (s) => ['langbogen', 'jagdbogen', ...s.ausruestung.filter((id) => AUSRUESTUNG[id]?.art === 'bogen')]
+/** Den Einfachen Langbogen hat Lorian immer; alle anderen Bögen (auch den Jagdbogen) findet er, etwa in Truhen. */
+export const boegenVon = (s) => ['langbogen', ...s.ausruestung.filter((id) => AUSRUESTUNG[id]?.art === 'bogen')]
 
 const guete = (id) => {
   const a = AUSRUESTUNG[id]

@@ -41,3 +41,15 @@ export function pruefePasswort(passwort) {
 }
 
 export const istSysadmin = (name) => name === SYSADMIN
+
+/** Ränge: der Sysadmin (fest), Admins (vom Sysadmin oder einem Admin ernannt), alle anderen sind Mitglieder. */
+export const RAENGE = { sysadmin: 'Sysadmin', admin: 'Admin', mitglied: 'Mitglied' }
+/** Rang eines gespeicherten Mitglieds { name, rang }. */
+export const rangVon = (m) => (istSysadmin(m.name) ? 'sysadmin' : m.rang === 'admin' ? 'admin' : 'mitglied')
+/** Darf das Admin-Menu öffnen und Konten bearbeiten. */
+export const hatAdminRechte = (m) => rangVon(m) !== 'mitglied'
+
+/** Größte Münzzahl, die der Sysadmin eintragen darf. */
+export const MUENZEN_MAX = 10_000_000
+/** Schlüssel des laufenden Spielstands (wie in src/spiel/spielstand.js). */
+export const STAND_HAUPT = 'bogenschuetze-stand-1'

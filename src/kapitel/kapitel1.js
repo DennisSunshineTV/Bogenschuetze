@@ -116,7 +116,7 @@ export const PUNKTE = [
     ],
   },
   // Fundsachen
-  { id: 'f-jagd1', versteckt: true, x: -62, z: 76, aktion: 'Truhe öffnen', truhe: true, blick: 0, gibt: { pfeile: 10, kraeuter: 1 } },
+  { id: 'f-jagd1', versteckt: true, x: -62, z: 76, aktion: 'Truhe öffnen', truhe: true, blick: 0, gibt: { ausruestung: 'jagdbogen', pfeile: 10, kraeuter: 1 } },
   { id: 'f-lager', versteckt: true, x: 60, z: -97.5, aktion: 'Truhe öffnen', truhe: true, blick: 0, gibt: { schwert: true, pfeile: 5, kraeuter: 1 } },
   { id: 'f-hoehle', versteckt: true, x: 113.5, z: 61, aktion: 'Truhe öffnen', truhe: true, blick: -O, gibt: { pfeile: 10, kraeuter: 2 } },
   { id: 'f-ruine', versteckt: true, x: -63, z: -92, aktion: 'Truhe öffnen', truhe: true, blick: O, gibt: { pfeile: 6, kraeuter: 1 } },

@@ -5,10 +5,13 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypt
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { istSysadmin, pruefeEmail, pruefeName, pruefePasswort } from '../src/konto/regeln.js'
+import { MUENZEN_MAX, STAND_HAUPT, hatAdminRechte, istSysadmin, rangVon, pruefeEmail, pruefeName, pruefePasswort } from '../src/konto/regeln.js'
 import { mailKonfig, sendeMail } from './mail.js'
 
-const DATEI = join(dirname(fileURLToPath(import.meta.url)), 'daten', 'konten.json')
+// KONTEN_ORDNER: anderer Datenordner, z. B. für Tests
+const DATEI = join(process.env.KONTEN_ORDNER ?? join(dirname(fileURLToPath(import.meta.url)), 'daten'), 'konten.json')
+const STAENDE = join(dirname(DATEI), 'spielstaende') // je Mitglied eine Datei <id>.json
+const STAND_GRENZE = 2_000_000 // Zeichen je Spielstand
 const ONLINE_SEKUNDEN = 75 // so lange nach dem letzten Lebenszeichen gilt man als online
 const SITZUNG_TAGE = 30
 const FEHLVERSUCHE = 10 // je IP in zehn Minuten
@@ -84,7 +87,17 @@ function mitgliedVon(req) {
   const token = cookie(req, 'sitzung')
   const s = token && daten.sitzungen[token]
   if (!s || s.bis < Date.now()) return null
-  return daten.mitglieder.find((m) => m.id === s.id) ?? null
+  const m = daten.mitglieder.find((x) => x.id === s.id)
+  return m && !m.gesperrt ? m : null
+}
+
+/** Vom Admin gesperrte IP-Adressen (nicht zu verwechseln mit der Sperre nach Fehlversuchen). */
+const ipGesperrt = (ip) => Boolean(ip) && (daten.ipSperren ?? []).includes(ip)
+
+/** Beendet alle Sitzungen eines Mitglieds; es gilt sofort als offline. */
+function meldeAb(m) {
+  for (const [t, sitzung] of Object.entries(daten.sitzungen)) if (sitzung.id === m.id) delete daten.sitzungen[t]
+  m.zuletzt = 0
 }
 
 /** Merkt sich IP, Browser, System und Zeit des letzten Lebenszeichens. */
@@ -96,7 +109,33 @@ function lebenszeichen(req, m) {
   geaendert = true
 }
 
-const oeffentlich = (m) => ({ name: m.name, sysadmin: istSysadmin(m.name) })
+const istOnline = (m) => Date.now() - (m.zuletzt ?? 0) < ONLINE_SEKUNDEN * 1000
+
+function leseStand(m) {
+  try {
+    return JSON.parse(readFileSync(join(STAENDE, m.id + '.json'), 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+function schreibeStand(m, stand) {
+  if (!existsSync(STAENDE)) mkdirSync(STAENDE, { recursive: true })
+  const ziel = join(STAENDE, m.id + '.json')
+  writeFileSync(ziel + '.neu', JSON.stringify({ daten: stand, zeit: Date.now() }))
+  renameSync(ziel + '.neu', ziel)
+}
+
+/** Antwortet selbst mit 401/403 und gibt dann null zurück. */
+function adminPruefen(req, res) {
+  const m = mitgliedVon(req)
+  if (!m) return antworte(res, 401, { fehler: 'Bitte zuerst einloggen.' }), null
+  if (!hatAdminRechte(m)) return antworte(res, 403, { fehler: 'Nur Admins dürfen das.' }), null
+  lebenszeichen(req, m)
+  return m
+}
+
+const oeffentlich = (m) => ({ name: m.name, rang: rangVon(m), sysadmin: istSysadmin(m.name), admin: hatAdminRechte(m) })
 
 function neueSitzung(req, res, m) {
   const token = randomBytes(32).toString('hex')
@@ -125,12 +164,12 @@ function seitenAdresse(req) {
   return `${req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${req.headers.host}`
 }
 
-function leseKoerper(req) {
+function leseKoerper(req, grenze = 10_000) {
   return new Promise((gut, schlecht) => {
     let text = ''
     req.on('data', (stueck) => {
       text += stueck
-      if (text.length > 10_000) {
+      if (text.length > grenze) {
         schlecht(new Error('zu gross'))
         req.destroy()
       }
@@ -180,6 +219,7 @@ const WEGE = {
       fehlversuch(ip)
       return antworte(res, 401, { fehler: 'Benutzername oder Passwort stimmt nicht.' })
     }
+    if (m.gesperrt) return antworte(res, 403, { fehler: 'Dieses Konto ist gesperrt.' })
     lebenszeichen(req, m)
     neueSitzung(req, res, m)
     sichere()
@@ -244,6 +284,7 @@ const WEGE = {
     const h = sha(String(token))
     const m = daten.mitglieder.find((x) => x.zuruecksetzen?.hash === h && x.zuruecksetzen.bis > Date.now())
     if (!m) return antworte(res, 400, { fehler: 'Der Link ist abgelaufen oder wurde schon benutzt. Bitte einen neuen anfordern.' })
+    if (m.gesperrt) return antworte(res, 403, { fehler: 'Dieses Konto ist gesperrt.' })
     m.salz = randomBytes(16).toString('hex')
     m.hash = hash(passwort, m.salz)
     delete m.zuruecksetzen
@@ -254,12 +295,105 @@ const WEGE = {
     antworte(res, 200, { ich: oeffentlich(m) })
   },
 
+  /** Der Spielstand des Mitglieds: { stand, plaetze: { 1, 2, 3 } }, egal an welchem PC es spielt. */
+  'GET /api/spielstand': async (req, res) => {
+    const m = mitgliedVon(req)
+    if (!m) return antworte(res, 401, { fehler: 'Bitte zuerst einloggen.' })
+    antworte(res, 200, leseStand(m) ?? { daten: null })
+  },
+
+  'POST /api/spielstand': async (req, res) => {
+    const m = mitgliedVon(req)
+    if (!m) return antworte(res, 401, { fehler: 'Bitte zuerst einloggen.' })
+    const { daten: stand } = await leseKoerper(req, STAND_GRENZE)
+    if (!stand || typeof stand !== 'object' || Array.isArray(stand)) return antworte(res, 400, { fehler: 'Kein Spielstand.' })
+    schreibeStand(m, stand)
+    antworte(res, 200, { ok: true })
+  },
+
+  /** Sysadmin: ein Konto mit Spielstand ansehen. ?name=… */
+  'GET /api/admin/konto': async (req, res) => {
+    if (!adminPruefen(req, res)) return
+    const name = new URL(req.url, 'http://x').searchParams.get('name') ?? ''
+    const m = daten.mitglieder.find((x) => x.name === name)
+    if (!m) return antworte(res, 404, { fehler: 'Dieses Konto gibt es nicht.' })
+    antworte(res, 200, { name: m.name, email: m.email, rang: rangVon(m), sysadmin: istSysadmin(m.name), ip: m.ip ?? '', gesperrt: Boolean(m.gesperrt), ipGesperrt: ipGesperrt(m.ip), online: istOnline(m), daten: leseStand(m)?.daten ?? null })
+  },
+
+  /** Admins: Name, Email-Adresse, Passwort, Rang, Münzen, Sperren eines Kontos ändern. { name, neuName, neuEmail, neuPasswort, neuRang, muenzen, sperren, ipSperren } */
+  'POST /api/admin/konto': async (req, res) => {
+    const admin = adminPruefen(req, res)
+    if (!admin) return
+    const { name, neuName, neuEmail, neuPasswort, neuRang, muenzen, sperren, ipSperren } = await leseKoerper(req)
+    const m = daten.mitglieder.find((x) => x.name === name)
+    if (!m) return antworte(res, 404, { fehler: 'Dieses Konto gibt es nicht.' })
+    if (istSysadmin(m.name) && !istSysadmin(admin.name)) return antworte(res, 403, { fehler: 'Das Sysadmin-Konto kann nur der Sysadmin selbst bearbeiten.' })
+    if (sperren !== undefined || ipSperren !== undefined) {
+      if (istSysadmin(m.name)) return antworte(res, 400, { fehler: 'Das Sysadmin-Konto lässt sich nicht sperren.' })
+      if (m === admin) return antworte(res, 400, { fehler: 'Sich selbst kann man nicht sperren.' })
+    }
+    if (ipSperren === true && !ipGesperrt(m.ip)) {
+      if (!m.ip) return antworte(res, 400, { fehler: 'Von diesem Konto ist noch keine IP-Adresse bekannt.' })
+      if (m.ip === ipVon(req)) return antworte(res, 400, { fehler: `${m.ip} ist deine eigene IP-Adresse. Damit würdest du dich selbst aussperren.` })
+      const sys = daten.mitglieder.find((x) => istSysadmin(x.name))
+      if (sys?.ip === m.ip) return antworte(res, 400, { fehler: 'Diese IP-Adresse benutzt auch der Sysadmin. Sie lässt sich nicht sperren.' })
+    }
+    if (neuRang !== undefined && neuRang !== rangVon(m)) {
+      if (!['admin', 'mitglied'].includes(neuRang)) return antworte(res, 400, { fehler: 'Unbekannter Rang.' })
+      if (istSysadmin(m.name)) return antworte(res, 400, { fehler: 'Der Rang des Sysadmin bleibt fest.' })
+      if (m === admin) return antworte(res, 400, { fehler: 'Den eigenen Rang kann man nicht ändern.' })
+    }
+    if (neuName !== undefined && neuName !== m.name) {
+      const fehler = pruefeName(neuName)
+      if (fehler) return antworte(res, 400, { fehler })
+      if (istSysadmin(m.name) || istSysadmin(neuName)) return antworte(res, 400, { fehler: 'Der Name des Sysadmin-Kontos lässt sich nicht ändern oder vergeben.' })
+      if (daten.mitglieder.some((x) => x !== m && x.name.toLowerCase() === neuName.toLowerCase())) return antworte(res, 409, { fehler: 'Dieser Benutzername ist schon vergeben.' })
+    }
+    if (neuEmail !== undefined && neuEmail !== m.email) {
+      const fehler = pruefeEmail(neuEmail)
+      if (fehler) return antworte(res, 400, { fehler })
+      if (daten.mitglieder.some((x) => x !== m && x.email.toLowerCase() === neuEmail.toLowerCase())) return antworte(res, 409, { fehler: 'Mit dieser Email-Adresse gibt es schon ein Konto.' })
+    }
+    if (neuPasswort !== undefined) {
+      const fehler = pruefePasswort(neuPasswort)
+      if (fehler) return antworte(res, 400, { fehler })
+    }
+    let stand = null
+    if (muenzen !== undefined) {
+      if (!Number.isInteger(muenzen) || muenzen < 0 || muenzen > MUENZEN_MAX) return antworte(res, 400, { fehler: `Münzen: eine ganze Zahl von 0 bis ${MUENZEN_MAX.toLocaleString('de-DE')}.` })
+      stand = leseStand(m)
+      if (!stand?.daten?.[STAND_HAUPT]) return antworte(res, 400, { fehler: 'Dieses Konto hat noch keinen Spielstand.' })
+      stand.daten[STAND_HAUPT].muenzen = muenzen
+    }
+    // Erst alles prüfen, dann alles ändern
+    if (neuName !== undefined) m.name = neuName
+    if (neuEmail !== undefined) m.email = neuEmail
+    if (sperren === true) {
+      m.gesperrt = true
+      meldeAb(m)
+    } else if (sperren === false) delete m.gesperrt
+    if (ipSperren === true && !ipGesperrt(m.ip)) daten.ipSperren = [...(daten.ipSperren ?? []), m.ip]
+    else if (ipSperren === false) daten.ipSperren = (daten.ipSperren ?? []).filter((ip) => ip !== m.ip)
+    if (neuRang === 'admin') m.rang = 'admin'
+    else if (neuRang === 'mitglied') delete m.rang
+    if (neuPasswort !== undefined) {
+      m.salz = randomBytes(16).toString('hex')
+      m.hash = hash(neuPasswort, m.salz)
+      delete m.zuruecksetzen
+      // Überall abmelden, nur die eigene Sitzung des Sysadmin bleibt
+      const meine = cookie(req, 'sitzung')
+      for (const [t, sitzung] of Object.entries(daten.sitzungen)) if (sitzung.id === m.id && !(m === admin && t === meine)) delete daten.sitzungen[t]
+    }
+    if (stand) schreibeStand(m, stand.daten)
+    sichere()
+    antworte(res, 200, { name: m.name, email: m.email, rang: rangVon(m), gesperrt: Boolean(m.gesperrt), ipGesperrt: ipGesperrt(m.ip), passwortNeu: neuPasswort !== undefined })
+  },
+
   'GET /api/mitglieder': async (req, res) => {
     const m = mitgliedVon(req)
     if (!m) return antworte(res, 401, { fehler: 'Bitte zuerst einloggen.' })
-    if (!istSysadmin(m.name)) return antworte(res, 403, { fehler: 'Nur der Sysadmin darf die Mitglieder sehen.' })
+    if (!hatAdminRechte(m)) return antworte(res, 403, { fehler: 'Nur Admins dürfen die Mitglieder sehen.' })
     lebenszeichen(req, m)
-    const jetzt = Date.now()
     antworte(res, 200, {
       mitglieder: daten.mitglieder.map((x) => ({
         name: x.name,
@@ -269,7 +403,10 @@ const WEGE = {
         system: x.system,
         seit: x.seit,
         sysadmin: istSysadmin(x.name),
-        online: jetzt - (x.zuletzt ?? 0) < ONLINE_SEKUNDEN * 1000,
+        rang: rangVon(x),
+        gesperrt: Boolean(x.gesperrt),
+        ipGesperrt: ipGesperrt(x.ip),
+        online: istOnline(x),
       })),
     })
   },
@@ -284,6 +421,8 @@ export async function kontoMiddleware(req, res, weiter) {
   const pfad = (req.url ?? '').split('?')[0]
   const weg = WEGE[`${req.method} ${pfad}`]
   if (!weg) return pfad.startsWith('/api/') ? antworte(res, 404, { fehler: 'Unbekannt' }) : weiter?.()
+  // Vom Admin gesperrte IP-Adresse: kein Registrieren, Einloggen oder Spielstand
+  if (ipGesperrt(ipVon(req))) return antworte(res, 403, { fehler: 'Von deiner IP-Adresse ist kein Zugang möglich.' })
   try {
     await weg(req, res)
   } catch {

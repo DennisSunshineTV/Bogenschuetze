@@ -9,7 +9,7 @@ export const HAUPT = [
     ziel: 'Durchsuche das Elternhaus und finde die Aufzeichnungen des Vaters.',
     hinweis: 'Am Westrand von Schattenhain',
     orte: [{ id: 'elternhaus', name: 'Lorians Elternhaus', x: -54, z: -4, r: 8 }],
-    bauten: (bau) => bau.an(-54, -4, 0, () => bau.brandruine(9, 7)),
+    bauten: (bau) => bau.an(-54, -4, 0, () => bau.brandruine(9, 7, false)), // Die Dachbalken liegen als Quest-Schutt und verschwinden nach dem Wegräumen
     geber: {
       x: -46.6, z: -4, ding: 'brett', blick: O, wer: 'Lorians Elternhaus', aktion: 'Türschild ansehen', weit: 16, zeichenHoch: 2.2,
       text: ['„Halvard, Bogner“. Das Schild hat Lorians Vater selbst geschnitzt. Dahinter ist nicht mehr viel.', 'Zwei Winter ist Vater tot. Am letzten Abend hat er auf die Wand hinter der Werkbank gezeigt und gesagt: „Wenn du es brauchst.“ Lorian hat nie nachgesehen.'],

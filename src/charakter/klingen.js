@@ -15,7 +15,7 @@ export const KLINGEN = {
   axt: { name: 'Axt', text: 'bricht Schilde und Rüstungen, schlechte Deckung', schaden: 45, dauer: 0.74, weite: 2.3, winkel: 0.9, kraft: 18, deckung: 0.5, hinterhalt: 2.2, bricht: true },
 }
 
-export const AUSDAUER = { voll: 100, erholung: 30, warten: 0.7, ausweichen: 20 }
+export const AUSDAUER = { voll: 100, erholung: 20, warten: 0.7, ausweichen: 20 }
 /** Sekunden nach dem Heben der Waffe, in denen ein Block zum Konter wird. */
 export const KONTERZEIT = 0.24
 
