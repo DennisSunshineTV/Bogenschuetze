@@ -9660,3 +9660,168 @@
   .aufgaben li + li { margin-top: 0.4rem; }
   .aufgaben.eng li + li { margin-top: 0.3rem; }
 }
+
+/* Kapitelübersicht: Gesamtfortschritt unter Kapitel 10 */
+.weltkarte ol .gesamtzeile {
+  margin-top: 0.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(255 181 112 / 0.25);
+}
+.weltkarte ol .gesamtzeile > div {
+  display: grid;
+  grid-template-columns: 2.1rem 1fr 4rem 2.8rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+  border: 1px solid rgb(255 181 112 / 0.45);
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgb(255 181 112 / 0.12), rgb(255 181 112 / 0.03));
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.weltkarte ol .gesamtzeile span { color: #ffd9a8; font-family: Cinzel, Georgia, serif; font-size: 0.98rem; font-weight: 700; letter-spacing: 0.02em; }
+.weltkarte ol .gesamtzeile small {
+  display: block;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  background: none;
+  color: #b9ad98;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.weltkarte ol .gesamtzeile .nummer { color: #ffb570; }
+.weltkarte ol .gesamtzeile i { height: 5px; border-radius: 3px; overflow: hidden; }
+.weltkarte ol .gesamtzeile em { color: #ffb570; font-weight: 700; }
+.weltkarte ol .gesamtzeile .voll .nummer { background: #6ee07a; color: #b4f0bc; }
+.weltkarte ol .gesamtzeile .voll u { background: #6ee07a; }
+.weltkarte ol .gesamtzeile .voll em { color: #8fe89a; }
+
+/* ---------- Kapitelübersicht: Details schöner ---------- */
+.gebietsdetails { gap: 0.85rem; }
+.gebietsdetails .zeichen { width: 1em; height: 1em; flex-shrink: 0; }
+.gebietsdetails .detailkopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid rgb(255 181 112 / 0.18);
+}
+.gebietsdetails .detailkopf h3 { margin: 0.25rem 0 0 !important; text-shadow: 0 2px 12px rgb(255 160 80 / 0.25); }
+.gebietsdetails .kapitelring {
+  --p: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  background: conic-gradient(#ffb570 calc(var(--p) * 1%), rgb(255 255 255 / 0.09) 0);
+  box-shadow: 0 0 1.2rem rgb(255 170 80 / 0.15);
+  isolation: isolate;
+}
+.gebietsdetails .kapitelring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a2016, #120e0a 75%);
+}
+.gebietsdetails .kapitelring b { color: #ffd9a8; font-family: Cinzel, Georgia, serif; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.gebietsdetails .kapitelring small { margin-left: 0.1rem; font-size: 0.7rem; opacity: 0.75; }
+.gebietsdetails .kapitelring.voll { background: #6ee07a; }
+.gebietsdetails .kapitelring.voll b { color: #b4f0bc; }
+
+/* Kennzahlen mit Symbol in eigener Farbe */
+.gebietsdetails .kennzahl { --farbe: #ffb570; gap: 0.3rem; padding: 0.6rem 0.75rem; border-color: color-mix(in srgb, var(--farbe) 22%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--farbe) 10%, transparent), rgb(255 255 255 / 0.02)); }
+.gebietsdetails .kennzahl.art-quests { --farbe: #ffd666; }
+.gebietsdetails .kennzahl.art-orte { --farbe: #7fd3a0; }
+.gebietsdetails .kennzahl small { display: flex; align-items: center; gap: 0.35rem; color: color-mix(in srgb, var(--farbe) 70%, #e6ebf2); font-size: 0.82rem; }
+.gebietsdetails .kennzahl small .zeichen { width: 1rem; height: 1rem; }
+.gebietsdetails .kennzahl i { height: 5px; }
+.gebietsdetails .kennzahl u { background: var(--farbe); }
+.gebietsdetails .kennzahl.voll u { background: #6ee07a; }
+
+/* Gruppen als eigene Kästchen */
+.gebietsdetails .zielgruppe {
+  padding: 0.55rem 0.75rem 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.22);
+}
+.gebietsdetails .zielgruppe h4 { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; font-size: 0.8rem; }
+.gebietsdetails .zielgruppe h4 .zeichen { width: 1.05rem; height: 1.05rem; }
+.gebietsdetails .zielgruppe .gruppenzahl {
+  margin-left: auto;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 181 112 / 0.14);
+  color: #ffcf9a;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.weltkarte .gebietsdetails .zielgruppe .ziele { gap: 0; }
+.weltkarte .gebietsdetails .zielgruppe .ziele li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0 0.28rem 1.65rem;
+}
+.weltkarte .gebietsdetails .zielgruppe .ziele li + li { border-top: 1px solid rgb(255 255 255 / 0.05); }
+.weltkarte .gebietsdetails .zielgruppe .ziele li::before { top: 50%; translate: 0 -50%; }
+.weltkarte .gebietsdetails .zielgruppe .ziele li > span { flex: 1; min-width: 0; }
+.weltkarte .gebietsdetails .zielgruppe .ziele li.fertig > span { color: rgb(230 235 242 / 0.55); text-decoration: line-through; text-decoration-color: rgb(110 224 122 / 0.6); }
+.weltkarte .gebietsdetails .zielgruppe .ziele em { flex-shrink: 0; font-style: normal; color: #cfc6b6; }
+.weltkarte .gebietsdetails .zielgruppe .ziele em.zaehler { background: rgb(255 181 112 / 0.12); color: #ffcf9a; font-variant-numeric: tabular-nums; }
+.weltkarte .gebietsdetails .zielgruppe .ziele .fertig em { color: #8fe89a; }
+.weltkarte .gebietsdetails .ortliste { gap: 0.35rem; }
+
+/* Chronik: zehn Seitenmarken */
+.gebietsdetails .chronikzeile { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; padding-top: 0.75rem; border-top-color: rgb(255 181 112 / 0.18); }
+.gebietsdetails .chronikzeile > span:first-child { display: flex; align-items: center; gap: 0.4rem; }
+.gebietsdetails .chronikzeile .zeichen { width: 1.1rem; height: 1.1rem; color: #d9b98a; }
+.gebietsdetails .seitenmarken { display: flex; justify-content: flex-end; gap: 0.25rem; }
+.gebietsdetails .seitenmarken i { width: 0.55rem; height: 0.75rem; border: 1px solid rgb(217 185 138 / 0.45); border-radius: 1px 3px 3px 1px; }
+.gebietsdetails .seitenmarken i.an { border-color: #e8c27a; background: linear-gradient(180deg, #f3d9a0, #c9974a); box-shadow: 0 0 0.35rem rgb(232 194 122 / 0.5); }
+
+/* Knöpfe mit Symbol */
+.gebietsdetails nav { flex-wrap: wrap; }
+.gebietsdetails nav button { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.gebietsdetails nav button .zeichen { width: 1.05rem; height: 1.05rem; }
+
+/* Kapitelübersicht breiter: beide Fenster nutzen mehr vom Bildschirm */
+.weltkarte {
+  grid-template-columns: minmax(0, 36rem) minmax(0, 44rem);
+  width: min(100%, 84rem);
+  justify-content: center;
+  margin-inline: auto;
+  column-gap: 2rem;
+}
+.weltkarte ol button,
+.weltkarte ol .gesamtzeile > div { grid-template-columns: 2.1rem 1fr 7rem 3rem; }
+/* Rahmen im Stil des Spiels: feine goldene Kante mit Eckverzierung */
+.weltkarte > ol,
+.gebietsdetails {
+  position: relative;
+  border-color: rgb(255 181 112 / 0.3);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 220 170 / 0.08);
+}
+.weltkarte > ol::before,
+.gebietsdetails::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgb(255 181 112 / 0.1);
+  border-radius: 11px;
+  pointer-events: none;
+}
+.gebietsdetails .kennzahlen { gap: 0.7rem; }
+@media (max-width: 1150px) {
+  .weltkarte { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 1.2rem; }
+  .weltkarte ol button,
+  .weltkarte ol .gesamtzeile > div { grid-template-columns: 2.1rem 1fr 4rem 2.8rem; }
+}
